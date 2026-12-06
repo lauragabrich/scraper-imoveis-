@@ -9,12 +9,13 @@ Uso:
     python main.py --portal lugarcerto --all-estados
     python main.py --portal lugarcerto --estado MG --sem-detalhes
     python main.py --portal imovelweb --estado MG --workers 12 --passadas 2
+    python main.py --portal caixa --lista Lista_imoveis_geral.csv   # CAIXA (neste computador)
 """
 
 import argparse
 import sys
 
-PORTAIS = ["vivareal", "lugarcerto", "imovelweb", "chavesnamao"]
+PORTAIS = ["vivareal", "lugarcerto", "imovelweb", "chavesnamao", "caixa"]
 
 
 def parse_parte(texto: str) -> tuple[int, int]:
@@ -70,7 +71,22 @@ def main():
     parser.add_argument("--passadas", type=int, default=1,
                         help="Imovelweb: 2 = segunda passada com outra ordenação (+~3%% de cobertura, 2x requisições)")
 
+    parser.add_argument("--lista", type=str,
+                        help="CAIXA: caminho do CSV 'Lista de Imóveis da Caixa' baixado no site (todos os estados)")
+    parser.add_argument("--sem-s3", action="store_true",
+                        help="CAIXA: grava em ./saida_caixa em vez do S3 (teste)")
+
     args = parser.parse_args()
+
+    if args.portal == "caixa":
+        if not args.lista:
+            parser.error("--portal caixa precisa de --lista <arquivo.csv>")
+        from scrapers.caixa import CaixaColetor
+        storage = None
+        if not args.sem_s3:
+            from storage.s3_storage import S3Storage
+            storage = S3Storage()
+        sys.exit(CaixaColetor(storage=storage).run(args.lista, limite=args.limit, refazer=args.reset))
 
     if not args.estado and not args.all_estados:
         parser.print_help()

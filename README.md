@@ -104,6 +104,88 @@ python main.py --portal chavesnamao --estado SP --parte 2/6 --sem-detalhes   # s
 - **Busca × página do anúncio:** a busca já traz preço, condomínio e IPTU (quando informados), áreas, cômodos, endereço com número, CEP, coordenada, descrição, datas, anunciante (nome, CRECI, telefones, endereço) e pontos próximos (`pontos_interesse`, `transporte_proximo`). A página do anúncio (payload RSC, ~500 KB) só acrescenta a lista de características (`amenities` e `complex_amenities`, presentes em ~40% dos anúncios) e o condomínio quando a busca não traz. `--sem-detalhes` pula essa página.
 - **Onde roda:** GitHub Actions (`scraper-chavesnamao.yml`), em 12 jobs: SP em 6 partes, mais RS, SC, RJ, PR, MG e um job com os demais estados.
 
+## CAIXA: imóveis à venda (dez/2026)
+
+Todos os imóveis da lista da CAIXA (`venda-imoveis.caixa.gov.br`), das 4 modalidades: Venda Direta
+Online, Leilão SFI, Venda Online e Licitação Aberta (23.788 na lista de 04/12/2026). Código em
+`scrapers/caixa.py`; roda **no seu computador**.
+
+```powershell
+.\tools\rodar_caixa.ps1 "C:\caminho\Lista_imoveis_geral.csv"
+python main.py --portal caixa --lista Lista_imoveis_geral.csv --sem-s3 --limit 20   # teste, grava em ./saida_caixa
+```
+
+**Como é a coleta**
+
+1. **A lista é baixada à mão**, no site, pelo navegador (1 minuto). O site tem anti-robô (Radware) e
+   recusa o download automático. Não abra o CSV no Excel antes: ele estraga o nº do imóvel (o coletor
+   tira o nº do link, de qualquer forma).
+2. **A página de cada imóvel** é aberta no Chrome de verdade (Playwright), com a janela **fora da tela**.
+   O modo invisível (headless) é barrado pelo anti-robô; a janela normal passou em 100 de 100 páginas no
+   teste. Pausa de 2,5 a 4,5 s entre páginas: a primeira lista leva **~25 h**. Se parar, continua de onde
+   parou (`progress/caixa/<coleta>.json`). 3 bloqueios seguidos: para e o script tenta de novo em 10 min.
+3. A página é lida pelo **leitor do projeto de avaliação** (`projeto-imoveis-ia/services/caixa_pagina.py`,
+   pasta irmã; ou `PROJETO_AVALIACAO_DIR` no `.env`). O texto inteiro da página fica em `texto_pagina`.
+4. **Venda Online:** a página só tem o cronômetro; `data_encerramento` = hora da coleta + tempo
+   restante, arredondada para 5 min. **Em disputa:** os lances vêm do mesmo pedido que o botão
+   "Acompanhe aqui os lances" faz (`venda-online/carregaLances.asp`). **Os CPFs não são guardados.**
+5. **Lista da semana seguinte:** a página só é reaberta para imóvel novo, que mudou de preço,
+   avaliação ou modalidade, que falhou antes, ou que tem data (Leilão SFI, Licitação Aberta, Venda
+   Online). Venda Direta sem mudança reaproveita a página da coleta anterior (`pagina_coletada_em`
+   diz de quando ela é). Os PDFs (matrícula e edital) **não** são baixados: só os links.
+
+**No S3:** `caixa/coleta=<data de geração da lista>/lote_00001.parquet` (200 imóveis por arquivo,
+~5 KB por imóvel, ~120 MB por lista).
+
+**Colunas** (as da lista sem sufixo; as que também vêm da página têm `_pagina`):
+
+| Grupo | Colunas |
+|---|---|
+| Lista | `numero_imovel`, `uf`, `cidade`, `bairro`, `endereco`, `preco` (no Leilão SFI = lance do 1º leilão), `valor_avaliacao`, `desconto_pct`, `aceita_financiamento`, `descricao_lista`, `modalidade`, `link`, `data_lista`, `tipo`, `area_total`, `area_privativa`, `area_terreno`, `quartos`, `vagas`, `salas` |
+| Valores e datas | `valor_minimo_venda` (Venda Direta, Venda Online, Licitação), `lance_minimo_1`, `data_1_leilao`, `lance_minimo_2`, `data_2_leilao` (Leilão SFI), `data_encerramento` (Licitação, Venda Online), `tempo_restante` |
+| Leilão | `edital`, `numero_item`, `leiloeiro`, `pdf_edital_url` |
+| Disputa (Venda Online) | `em_disputa`, `lances_qtd`, `maior_lance`, `maior_lance_em`, `lances` (JSON com valor e data de cada lance) |
+| Imóvel (página) | `tipo_pagina`, `quartos_pagina`, `banheiros`, `vagas_pagina`, `area_total_pagina`, `area_privativa_pagina`, `area_terreno_pagina`, `descricao_pagina`, `indica_condominio`, `fotos` (links separados por `|`), `qtd_fotos` |
+| Endereço (página) | `rua`, `numero`, `complemento`, `bairro_pagina`, `cep`, `cidade_pagina`, `uf_pagina` |
+| Jurídico | `matricula`, `comarca`, `oficio`, `inscricao_imobiliaria`, `averbacao_leiloes_negativos`, `gravame`, `gravame_texto`, `pdf_matricula_url` |
+| Pagamento e despesas | `formas_pagamento`, `formas_pagamento_texto`, `regras_despesas` |
+| Coleta | `situacao_coleta` (`ok`, `pagina sem dados`, `erro: ...`), `campos_nao_achados`, `avisos_leitor`, `texto_pagina`, `pagina_coletada_em` (hora de Brasília), `data_coleta` (UTC) |
+
+```sql
+CREATE EXTERNAL TABLE imoveis.caixa (
+  `numero_imovel` string, `uf` string, `cidade` string, `bairro` string, `endereco` string,
+  `preco` double, `valor_avaliacao` double, `desconto_pct` double, `aceita_financiamento` boolean,
+  `descricao_lista` string, `modalidade` string, `link` string, `data_lista` string, `tipo` string,
+  `area_total` double, `area_privativa` double, `area_terreno` double,
+  `quartos` bigint, `vagas` bigint, `salas` bigint,
+  `valor_minimo_venda` double, `lance_minimo_1` double, `data_1_leilao` string,
+  `lance_minimo_2` double, `data_2_leilao` string, `data_encerramento` string, `tempo_restante` string,
+  `edital` string, `numero_item` string, `leiloeiro` string,
+  `em_disputa` boolean, `lances_qtd` bigint, `maior_lance` double, `maior_lance_em` string, `lances` string,
+  `tipo_pagina` string, `quartos_pagina` bigint, `banheiros` bigint, `vagas_pagina` bigint,
+  `area_total_pagina` double, `area_privativa_pagina` double, `area_terreno_pagina` double,
+  `rua` string, `numero` string, `complemento` string, `bairro_pagina` string, `cep` string,
+  `cidade_pagina` string, `uf_pagina` string, `indica_condominio` boolean,
+  `matricula` string, `comarca` string, `oficio` string, `inscricao_imobiliaria` string,
+  `averbacao_leiloes_negativos` string, `gravame` boolean, `gravame_texto` string,
+  `formas_pagamento` string, `formas_pagamento_texto` string, `regras_despesas` string,
+  `descricao_pagina` string, `fotos` string, `qtd_fotos` bigint,
+  `pdf_matricula_url` string, `pdf_edital_url` string,
+  `situacao_coleta` string, `campos_nao_achados` string, `avisos_leitor` string, `texto_pagina` string,
+  `pagina_coletada_em` string, `data_coleta` string
+)
+PARTITIONED BY (coleta string)
+STORED AS PARQUET
+LOCATION 's3://scraper-imoveis-data/caixa/';
+
+MSCK REPAIR TABLE imoveis.caixa;   -- depois de cada lista nova
+```
+
+Quem saiu da lista (provavelmente vendido) entre duas coletas:
+`SELECT a.* FROM imoveis.caixa a LEFT JOIN imoveis.caixa b ON b.numero_imovel = a.numero_imovel AND b.coleta = '<nova>' WHERE a.coleta = '<anterior>' AND b.numero_imovel IS NULL`.
+
+Testes sem rede: `python -m tests.test_caixa`.
+
 ---
 
 ## Arquitetura
