@@ -51,7 +51,8 @@ COLUNAS = {
     "categoria": "string", "tipo_imovel": "string", "titulo": "string", "descricao": "string",
     "observacao": "string",
     "uf": "string", "cidade": "string", "bairro": "string", "cep": "string", "endereco": "string",
-    "numero": "string", "complemento": "string",
+    "numero": "string", "complemento": "string", "latitude": "float64", "longitude": "float64",
+    "cidade_titulo": "string", "uf_titulo": "string",   # "…BRUSQUE/SC" no título (o campo do site às vezes erra)
     "area_terreno": "float64", "area_construida": "float64",
     "area_privativa_texto": "float64", "area_total_texto": "float64", "area_terreno_texto": "float64",
     "area_construida_texto": "float64",
@@ -68,6 +69,46 @@ COLUNAS = {
     "json_original": "string", "data_coleta": "string",
     "escopo_coleta": "string",           # "abertos" (padrão) ou "todos" (--incluir-encerrados)
 }
+
+
+def linha_vazia() -> dict:
+    """Todas as colunas com None: cada plataforma preenche o que tem."""
+    return dict.fromkeys(COLUNAS)
+
+
+# Lote que já saiu (vendido, retirado...), mesmo com o leilão ainda aberto.
+LOTE_SAIU_PALAVRAS = ("vendido", "arrematado", "retirado", "cancelado", "sem licitante", "suspenso",
+                      "prejudicado", "encerrad", "finalizado")
+
+
+def rotulo_saiu(*rotulos: str | None) -> bool:
+    texto = " ".join(r for r in rotulos if r).lower()
+    return any(p in texto for p in LOTE_SAIU_PALAVRAS)
+
+
+def lote_de_teste(titulo: str | None) -> bool:
+    """Lotes de demonstração dos sites ("Simulador de Leilão - Pratique!")."""
+    return bool(re.search(r"\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b",
+                          titulo or "", re.I))
+
+
+UFS = {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
+       "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"}
+
+
+def cidade_do_titulo(titulo: str | None) -> tuple[str | None, str | None]:
+    """'APTO | NOVO SÃO LUCAS | BELO HORIZONTE/MG' -> ('BELO HORIZONTE', 'MG');
+    'Apartamento em Jacarepaguá no Rio de Janeiro/RJ' -> ('Rio de Janeiro', 'RJ')."""
+    achados = [m for m in re.finditer(r"([^|/,;()\[\]]+?)\s*/\s*([A-Za-z]{2})\b", titulo or "")
+               if m.group(2).upper() in UFS]
+    if not achados:
+        return None, None
+    m = achados[-1]
+    cidade = re.split(r"\s+[-–]\s+", m.group(1).strip())[-1]
+    cidade = re.split(r"\s(?:em|no|na|nos|nas)\s", cidade, flags=re.I)[-1].strip(" -–:.")
+    if not cidade or len(cidade) > 40 or re.search(r"\d", cidade):
+        return None, m.group(2).upper()
+    return cidade, m.group(2).upper()
 
 
 # --- lista de sites ----------------------------------------------------------------------

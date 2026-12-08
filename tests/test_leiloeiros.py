@@ -9,7 +9,7 @@ import tempfile
 import pandas as pd
 
 sys.path.insert(0, ".")
-from scrapers.leiloeiros.comum import COLUNAS, Gravador, extrair_do_texto, num_br
+from scrapers.leiloeiros.comum import COLUNAS, Gravador, cidade_do_titulo, extrair_do_texto, lote_de_teste, num_br
 from scrapers.leiloeiros.suporteleiloes import eh_imovel, linha_do_lote, lote_aberto
 
 LOTE = {
@@ -120,6 +120,16 @@ def test_coletar_abertos_e_todos():
     assert [l["lote_id"] for l in abertos] == [24810] and abertos[0]["escopo_coleta"] == "abertos"
     assert [l["lote_id"] for l in todos] == [24810, 2] and todos[1]["escopo_coleta"] == "todos"
     assert falsa.params == [True, False]                  # filtro leilaoStatus só na coleta de abertos
+
+
+def test_cidade_do_titulo_e_lote_de_teste():
+    assert cidade_do_titulo("APARTAMENTO EM BRUSQUE/SC") == ("BRUSQUE", "SC")
+    assert cidade_do_titulo("Apartamento em Jacarepaguá no Rio de Janeiro/RJ") == ("Rio de Janeiro", "RJ")
+    assert cidade_do_titulo("Casa | CENTRO - IGUABA GRANDE/RJ") == ("IGUABA GRANDE", "RJ")
+    assert cidade_do_titulo("VEÍCULO FIAT/UNO 1990") == (None, None)            # UNO não é UF
+    assert cidade_do_titulo(None) == (None, None)
+    assert lote_de_teste("Simulador de Leilão - Pratique!")
+    assert not lote_de_teste("Casa em Testa Branca/SP")
 
 
 def test_gravar_e_progresso():

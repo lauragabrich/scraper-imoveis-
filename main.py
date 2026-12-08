@@ -79,7 +79,7 @@ def main():
     parser.add_argument("--sem-s3", action="store_true",
                         help="CAIXA/leiloeiros: grava em ./saida_caixa ou ./saida_leiloeiros em vez do S3 (teste)")
 
-    parser.add_argument("--plataforma", choices=["suporteleiloes"],
+    parser.add_argument("--plataforma", choices=["suporteleiloes", "suaplataforma"],
                         help="Leiloeiros: plataforma a coletar (um leitor por plataforma)")
     parser.add_argument("--sites", type=str,
                         help="Leiloeiros: só estes domínios, separados por vírgula (teste)")
@@ -94,16 +94,18 @@ def main():
     if args.portal == "leiloeiros":
         if not args.plataforma:
             parser.error("--portal leiloeiros precisa de --plataforma")
-        from scrapers.leiloeiros.suporteleiloes import SuporteLeiloesColetor, descobrir
+        import importlib
+        modulo = importlib.import_module(f"scrapers.leiloeiros.{args.plataforma}")
+        Coletor = {"suporteleiloes": "SuporteLeiloesColetor", "suaplataforma": "SuaPlataformaColetor"}[args.plataforma]
         dominios = [d.strip() for d in args.sites.split(",") if d.strip()] if args.sites else None
         if args.descobrir:
-            descobrir(dominios)
+            modulo.descobrir(dominios)
             return
         storage = None
         if not args.sem_s3:
             from storage.s3_storage import S3Storage
             storage = S3Storage()
-        coletor = SuporteLeiloesColetor(storage=storage, incluir_encerrados=args.incluir_encerrados)
+        coletor = getattr(modulo, Coletor)(storage=storage, incluir_encerrados=args.incluir_encerrados)
         sys.exit(coletor.run(dominios, limite=args.limit, refazer=args.reset))
 
     if args.portal == "caixa":

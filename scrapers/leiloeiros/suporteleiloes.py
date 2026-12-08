@@ -33,7 +33,7 @@ from datetime import datetime
 import pandas as pd
 import requests
 
-from .comum import RAIZ, Gravador, extrair_do_texto, ler_sites, limpar_html
+from .comum import RAIZ, Gravador, extrair_do_texto, ler_sites, limpar_html, linha_vazia, rotulo_saiu, cidade_do_titulo, lote_de_teste
 
 API = "https://api-v2.suporteleiloes.com.br/api/website/v2/lotes"
 SITES_PLATAFORMA = RAIZ / "dados" / "suporteleiloes_sites.csv"
@@ -44,8 +44,6 @@ POR_PAGINA = 100
 LEILAO_NAO_ENCERRADO = ",".join(str(i) for i in range(1, 96))
 # Lote que já saiu, mesmo com o leilão aberto (código da API e/ou nome da situação).
 LOTE_SAIU_CODIGOS = {8, 10, 11, 100}          # sem licitantes, retirado, cancelado, vendido
-LOTE_SAIU_PALAVRAS = ("vendido", "retirado", "cancelado", "sem licitante", "suspenso", "prejudicado",
-                      "encerrado", "arrematado")
 
 
 def _cabecalho(origin: str) -> dict:
@@ -56,8 +54,7 @@ def lote_aberto(lote: dict) -> bool:
     """O lote ainda recebe lance/proposta? (usado quando a coleta é só de abertos)."""
     if lote.get("status") in LOTE_SAIU_CODIGOS:
         return False
-    rotulo = (lote.get("statusLabel") or "").lower()
-    return not any(p in rotulo for p in LOTE_SAIU_PALAVRAS)
+    return not rotulo_saiu(lote.get("statusLabel"))
 
 
 def _get(origin: str, pagina: int, so_abertos: bool = True, tentativas: int = 4) -> dict:
@@ -199,7 +196,8 @@ def linha_do_lote(lote: dict, site: dict) -> dict:
     else:
         modalidade = (lei.get("classificacao") or {}).get("nome") or ("Judicial" if lei.get("judicial") else None)
 
-    linha = {
+    linha = linha_vazia()
+    linha.update({
         "plataforma": "suporteleiloes", "site": site["dominio"], "leiloeiros_site": site.get("leiloeiros"),
         "estados_site": site.get("estados"),
         "lote_id": lote.get("id"), "numero_lote": lote.get("numeroString") or lote.get("numero"), "url_lote": url,
@@ -238,8 +236,9 @@ def linha_do_lote(lote: dict, site: dict) -> dict:
         "fotos": " | ".join(fotos) or None, "qtd_fotos": len(fotos),
         "url_edital": url_edital, "url_matricula": url_matricula, "outros_documentos": outros,
         "json_original": json.dumps(lote, ensure_ascii=False),
-        "data_coleta": datetime.now().isoformat(timespec="seconds"), "escopo_coleta": None,
-    }
+        "data_coleta": datetime.now().isoformat(timespec="seconds"),
+    })
+    linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
     linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
     return linha
 
@@ -260,6 +259,8 @@ class SuporteLeiloesColetor:
             paginas = int(j.get("pages") or 0)
             for lote in j.get("result") or []:
                 if not eh_imovel(lote) or lote.get("id") in vistos:
+                    continue
+                if lote_de_teste((lote.get("bem") or {}).get("siteTitulo") or lote.get("descricao")):
                     continue
                 if so_abertos and not lote_aberto(lote):
                     continue

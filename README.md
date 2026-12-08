@@ -197,17 +197,21 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 | Plataforma | Sites | Como lê | Situação |
 |---|---|---|---|
 | suporteleiloes | 71 | API JSON central (`api-v2.suporteleiloes.com.br`), site escolhido pelo cabeçalho Origin | pronto |
-| Sua Plataforma de Leilão | ~65 | API JSON por site (`/ApiEngine/GetBusca`) | a fazer |
+| suaplataforma (Sua Plataforma de Leilão) | 64 | API JSON por site (`/ApiEngine/GetBusca` + `GetInfoLote` para a descrição; documentos da página do lote) | pronto |
 | SOLEON | ~116 | HTML (`/leilao/<id>/lotes` → `/item/<id>/detalhes`) | a fazer |
 | leilaopro | ~79 | HTML (`sitemap.leilao.xml` → lotes) | a fazer |
 
 **Só leilões abertos (padrão)** ou tudo com o histórico (`--incluir-encerrados`; a coluna
 `escopo_coleta` diz qual). Só imóveis (todos os tipos). Fotos, edital e matrícula: só os links.
 Área, quartos, vagas e nº da matrícula que só existem na descrição vão para colunas `*_texto`
-(tiradas do texto, podem errar). O JSON original de cada lote fica em `json_original`.
+(tiradas do texto, podem errar). Cidade/UF escritas no título ("…BRUSQUE/SC") vão para
+`cidade_titulo`/`uf_titulo`: o campo de cidade do site às vezes vem errado ou vazio.
+Lotes de demonstração ("Simulador de Leilão") são descartados. O JSON original de cada lote
+fica em `json_original`.
 
 ```powershell
-# 1. Achar os sites da plataforma (já feito em 08/12/2026: dados/suporteleiloes_sites.csv)
+# --plataforma suporteleiloes | suaplataforma
+# 1. Achar os sites da plataforma (já feito em 08/12/2026: dados/<plataforma>_sites.csv)
 python main.py --portal leiloeiros --plataforma suporteleiloes --descobrir
 # 2. Coletar (S3). Teste local: --sem-s3 --sites saraivaleiloes.com.br,vecchileiloes.com.br
 python main.py --portal leiloeiros --plataforma suporteleiloes
@@ -215,7 +219,7 @@ python main.py --portal leiloeiros --plataforma suporteleiloes
 
 Grava `s3://scraper-imoveis-data/leiloeiros/coleta=<data>/plataforma=<p>/<dominio>.parquet`;
 progresso em `progress/leiloeiros/<plataforma>.json` (se parar, continua do próximo site).
-Testes sem rede: `python -m tests.test_leiloeiros`.
+Testes sem rede: `python -m tests.test_leiloeiros` e `python -m tests.test_suaplataforma`.
 
 ---
 
