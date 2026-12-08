@@ -1,0 +1,977 @@
+dominio,url,abre_em,situacao,plataforma_pista,leiloeiros,estados
+mercado.bomvalor.com.br,https://mercado.bomvalor.com.br/lubreleiloes,,ok,CDN d335luupugsy2,LUIZ ROBERTO DE OLIVEIRA BRENNEKEN - JUCEES 111/2024 | PIETRANGELO ROSALÉM - JUCEES 061/2015 | KESLEY NUNES DE SOUZA - JUCEG 051/013 - 2013 | ANDRÉ DE ALMEIDA MALVEIRA - JUCEMG 1454/2025 | JOSÉ ARAKEN PAMPLONA BARROS - JUCEPA 20170212670/2017 | RODRIGO DA CONCEIÇÃO PRATA - JUCERJA 306/2022 | EVANDRO VIEGAS MARTINS - JUCISRS 442/2022 | DAFNE BISACHI DIAS - JUCESP 1425 | FABIANA GOLDHAR RAICHER - JUCESP 1314 | GEORGIA DE SOUZA CASTELO - JUCESP 1291 | HELCIO KRONBERG - JUCESP 1259 | MAURO JOSE ZECCHIN DE MORAIS - JUCESP 1007 | RAPHAEL DE SOUZA MENEGON - JUCESP 1381 | RENNAN DE SOUZA MENEGON - JUCESP 1155 | ROBERTO SIMÕES PEREIRA - JUCESP 1465 | MIRELLA BEATRIZ SCHEIDT - MATR. AARC 574 | DANILO APARECIDO DE OLIVEIRA - JUCETINS 030/2021 | GEORGIA DE SOUZA CASTRELO - JUCERN 120/24,"ESPÍRITO SANTO, GOIAS, MINAS GERAIS, PARÁ, RIO DE JANEIRO, RIO GRANDE DO SUL, SÃO PAULO, SANTA CATARINA, TOCANTINS, NACIONAL, RIO GRANDE DO NORTE"
+vipleiloes.com.br,https://www.vipleiloes.com.br,,ok,CDN d335luupugsy2,MARIANA GOUVEIA LESSA - JUCEAC NR. 8 | RUDIVAL ALMEIDA GOMES JUNIOR - JUCISRS 411/2021 | ERICO SOBRAL SOARES | MARIANA GOUVÊA LESSA | VICENTE DE PAULO ALBUQUERQUE COSTA FILHO | WIRNA CAMPOS CARDOSO,"NACIONAL, RIO GRANDE DO SUL"
+lancecertoleiloes.com.br,https://www.lancecertoleiloes.com.br,,ok,outro/sem pista,CRISTIANE BARROS DA MOTA BALBINO - JUCEAL 018/2018 | MARCO TÚLIO MONTENEGRO CAVALCANTI DIAS JUCEB 21/7684629 | FRANCISCO DOEGE ESTEVES FILHO | LUCIANO RESENDE RODRIGUES,NACIONAL
+pestanaleiloes.com.br,https://www.pestanaleiloes.com.br,"https://validate.perfdrive.com/?ssa=f2beaa80-2111-4343-a564-45db1444a043&ssb=10012209067&ssc=https%3A%2F%2Fwww.pestanaleiloes.com.br%2F&ssi=62a06df8-e2eq-4a59-89c2-6d5c388bf307&ssk=botmanager_support@radware.com&ssm=50867512451986504104230989988408&ssn=d0b1551a06aa5a7ae8e6173bb9fe13b2e08ef3f8d914-6824-4e6f-9a0b56&sso=787234c3-0bbedf2b934c1950ffeca8585ecd789ad4142c15ac87ebe2&ssp=82385445071796531369179653340553116&ssq=68237618017223967559180172755354230428526&ssr=MjAwLjE1MS4xOS42NA==&sst=Mozilla/5.0%20(Windows%20NT%2010.0;%20Win64;%20x64)%20AppleWebKit/537.36%20(KHTML,%20like%20Gecko)%20Chrome/130.0%20Safari/537.36&ssu=&ssv=&ssw=&ssx=eyJ1em14IjoiN2ZjMDAwNmY4NGYzYzctODM1OC00MWFiLWFlZTAtYWE2ODBiZjg2MDY5MS0xNzk2NTgwMTcyMDk3MC0wMTBkOTVjMDJmMmNjNTNmMWQ1MTAiLCJfX3V6bWYiOiI3ZjkwMDBmM2Y4ZDkxNC02ODI0LTRlNmYtOTRjMy0wYmJlZGYyYjkzNGMxLTE3OTY1ODAxNzIwOTcwLTAwMTcwZGJlNTIyMzkzN2UzODUxMCIsInJkIjoicGVzdGFuYWxlaWxvZXMuY29tLmJyIn0=",ok,outro/sem pista,AUGUSTO PARMEGGIANI PESTANA MARQUES GOMES-JUCEPAR 20/321-L /2020 | ISADORA PARMEGGIANI DA SILVA - JUCISRS 384/2018 | AUGUSTO PARMEGGIANI PESTANA MARQUES GOMES - JUCISRS 383/2018 | LILIAMAR FATIMA PARMEGGIANI PESTANA MARQUES GOMES,"NACIONAL, RIO GRANDE DO SUL"
+teza.com.br,https://www.teza.com.br/1/1/,,ok,B (suporteleiloes),ERICK SOARES TELES - JUCEB - 014/2024 | ALFIO CARLOS AFFONSO ZALLI NETO | DANIEL MELO CRUZ | JONAS RYMER,"BAHIA, NACIONAL, PARANÁ, SÃO PAULO"
+alfaleiloes.com,https://alfaleiloes.com,,ok,outro/sem pista,DAVI BORGES DE AQUINO - JUCEAL 04/2023 | DANIEL OLIVEIRA JUNIOR | DAVI BORGES AQUINO -,NACIONAL
+iarremate.com,https://www.iarremate.com,,ok,outro/sem pista,ALEXANDRE PAIVA FRADE - JUCEMG 828/2010 | LUIZ ANTONIO SILVEIRA ARENA - JUCESP 265 | NELSON REIS GAVAZZONI SILVA - JUCESP 818,"NACIONAL, SÃO PAULO"
+leilaobrasil.com.br,https://www.leilaobrasil.com.br/,,ok,B (suporteleiloes),IRANI FLORES - JUCEAL 210525 | ALINE SOUZA FLORES - JUCEB - 072/2024 | MURILO PAES LOPES LOURENÇO - JUCISRS 469/2024,"NACIONAL, RIO GRANDE DO SUL, RONDÔNIA"
+leiloesja.com.br,https://www.leiloesja.com.br/,,ok,outro/sem pista,JULIANA SEVIDANES DE ARAÚJO SAMICO | JULIANA SERVIDANES DE ARAUJO - JUCERJA 238/2018 | JULIANA SEVIDANES DE ARAUJO,"DISTRITO FEDERAL, RIO DE JANEIRO, NACIONAL"
+palaciodosleiloes.com.br,https://www.palaciodosleiloes.com.br/site/index.php,,ok,outro/sem pista,RAFAELA MELO FERREIRA MARZANO - JUCEB 20/2159098 | HELIANA MARIA OLIVEIRA MELO FERREIRA - JUCEMG 1016/2016 | IZABELLA MELO FERREIRA PRAES,"BAHIA, NACIONAL"
+sumareleiloes.com.br,https://www.sumareleiloes.com.br,,ok,outro/sem pista,LEONETE MORAES AGUIAR - JUCESP 911 | GIOVANNI LUCA TISSIANO MARTINS - JUCESP 1162 | SERGIO SANCHEZ JUNIOR - JUCESP 907,"NACIONAL, SÃO PAULO"
+vecchileiloes.com.br,https://www.vecchileiloes.com.br/,,ok,B (suporteleiloes),CAMILA CORREIA VECCHI AGUIAR - JUCEB 22/5602423 | CAMILLA CORREIA VECCHI AGUIAR JUCEG 057/016 - 2016 | MARCIANO AGUIAR CARNEIRO,"BAHIA, NACIONAL"
+agostinholeiloes.com.br,https://www.agostinholeiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,PAULO CESAR AGOSTINHO - JUCEES 100/2024 | CARLA KARINE SANTOS AGOSTINHO - JUCEMG 1163/2020,"ESPÍRITO SANTO, NACIONAL"
+amtleiloes.com.br,https://www.amtleiloes.com.br/,,ok,A (leilaopro / pusher),ÁLVARO MARQUES TEIXEIRA - JUCISRS 274/2011 | RUBEM RODRIGUES GARCIA - JUCISRS 017/1976,RIO GRANDE DO SUL
+apabrfleiloes.com.br,https://www.apabrfleiloes.com.br,,ok,B (suporteleiloes),ADRIANA PIRES AMANCIO - JUCEMG 1062/52017 | BRENO CÉSAR OLIVEIRA FARIAS - JUCISRS 507/2025,"NACIONAL, RIO GRANDE DO SUL"
+apiceleiloes.com.br,https://www.apiceleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,FÁBIO PRANDO FAGUNDES GÓES - JUCEMG 1391/2024 | FABIO FRANCO FAGUNDES GÓES - JUCEA NR. 43/2025,"MINAS GERAIS, NACIONAL"
+arnoldoleiloes.com.br,https://www.arnoldoleiloes.com.br/,,ok,A (leilaopro / pusher),FELIPE ELEMAR SCHOLL - JUCISRS 406/2021 | HENRIQUE ARNOLDO JUNIOR - JUCISRS 311/2015,RIO GRANDE DO SUL
+balbinoleiloes.com.br,https://balbinoleiloes.com.br/,,ok,outro/sem pista,JOABE BALBINO DA SILVA - JUCEG 143/024 - 2024 | CIRLEI FREITAS BALBINO DA SILVA - MATR. AARC 487,"GOIAS, SANTA CATARINA"
+bastosleiloes.com.br,https://bastosleiloes.com.br,,ok,CDN du2us4f94qfno,BRENO RIBEIRO PENNA BASTOS - JUCERJA 297/2022 | DANIEL RIBEIRO PENNA BASTOS -JUCERJA 269/2020,RIO DE JANEIRO
+bronzattoleiloes.com.br,https://www.bronzattoleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,LISIANE ZEIFERT- JUCISRS 416/2021 | ROGÉRIO BRONZATTO - JUCISRS 108/1995,RIO GRANDE DO SUL
+cargneluttileiloes.com.br,https://www.cargneluttileiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,CAMILA LAIS CARGNELUTTI - JUCISRS 223/2008 | JOÃO ANTÔNIO CARGNELUTTI - JUCISRS 44/1985,RIO GRANDE DO SUL
+casadeleiloes.com.br,https://www.casadeleiloes.com.br,,ok,outro/sem pista,REINALDO RODRIGUES PERDOMO - JUCEMS 083/2024 | TARCILIO LEITE - JUCEMS 003/1982,MATO GROSSO DO SUL
+ccjleiloes.com.br,https://www.ccjleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,ANTÔNIO ROMERO FERREIRA DA SILVA - JUCEB 07/1556567 | MIGUEL PAULO RODRIGUES DA SILVA - JUCEB 0017691/97,"BAHIA, NACIONAL"
+centralsuldeleiloes.com.br,https://www.centralsuldeleiloes.com.br,,ok,outro/sem pista,ELIZABETE UBIALLI - MATR. AARC 305 | LUAN UBIALLI - JUCISRS 476/2024,"NACIONAL, RIO GRANDE DO SUL"
+cesarbritoleiloes.com.br,https://cesarbritoleiloes.com.br,,ok,outro/sem pista,CÉSAR JÚNIOR DE BRITO JUCEG 099/021 - 2021 | CESAR JUNIOR BRITO - JUCEMS 044/2020,"GOIAS, MATO GROSSO DO SUL"
+claudiokussleiloes.com.br,https://www.claudiokussleiloes.com.br/,,ok,CDN d335luupugsy2,FERNANDO DE OLIVEIRA KUSS - JUCEMG 1445/2025 | ANDRÉ DE OLIVEIRA KUSS - JUCEMG 1446/2025,"MINAS GERAIS, NACIONAL"
+clebercardosoleiloes.com.br,https://www.clebercardosoleiloes.com.br,,ok,outro/sem pista,RENATO CLEBER CARDOSO - JUCIC 34/2005 | CLEBER CARDOSO PEREIRA,NACIONAL
+clicleiloes.com.br,https://www.clicleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,EDUARDO SCHMITZ - JUCEAL 01/2024 | GIOVANA NORMA BÓLICO SCHMITZ,"NACIONAL, RIO GRANDE DO SUL"
+confiancaleiloes.leilao.br,https://www.confiancaleiloes.leilao.br/,,ok,G (e-leiloes),VALENTINA BORGES DE PAULA - JUCEG 141/024 - 2024 | MARILAINE BORGES DE PAULA - JUCEMG 1249/2021,"GOIAS, NACIONAL"
+cunhaleiloeiro.com.br,https://www.cunhaleiloeiro.com.br,,ok,outro/sem pista,HUGO LEONARDO ALVARENGA CUNHA - JUCESP 870 | ROBERTO LEITE DE CAMARGO RUSSO - JUCESP 1450,SÃO PAULO
+deboramullerleiloes.com.br,http://www.deboramullerleiloes.com.br/,,ok,A (leilaopro / pusher),DÉBORA JANAÍNA MÜLLER CORTES - JUCISRS 458/2023 | DÉBORA REGINA BARZ - JUCISRS 306/2015,RIO GRANDE DO SUL
+destakleiloes.com.br,https://www.destakleiloes.com.br/proximos_leiloes/1/1/,,ok,B (suporteleiloes),MARCUS VINÍCIUS YOSHIMI UEBARA - JUCEB - 010/2025 | MARIANGELA BELLISSIMO UEBARA,"BAHIA, NACIONAL, RIO GRANDE DO SUL"
+fariasleiloes.com.br,https://www.fariasleiloes.com.br,,ok,A (leilaopro / pusher),CAMILA PIRES DE OLIVEIRA FARIA - JUCEMG 1186/2020 | DEDIANA FARIAS - JUCISRS 331/2016,"MINAS GERAIS, RIO GRANDE DO SUL"
+faroonline.com.br,https://faroonline.com.br,,ok,outro/sem pista,RENATO MORAIS FARO JUCESP 431 | RONALDO SÉRGIO MONTENEGRO RODRIGUES FARO JUCESP 191,SÃO PAULO
+focoleiloes.com.br,https://focoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ANNA KAROLINE SANTOS AMARAL - JUCEB - 050/2024 | ANNA KAROLINE SANTOS DO AMARAL - JUCEP 45/2025,"BAHIA, PARAIBA, RIO DE JANEIRO, NACIONAL"
+frazaoleiloes.com.br,https://www.frazaoleiloes.com.br,,ok,outro/sem pista,ANA CLAUDIA CAROLINA CAMPOS FRAZÃO - JUSCEP 836 | CARLOS ALBERTO FERNANDO SANTOS FRAZÃO,NACIONAL
+globoleiloes.com.br,https://www.globoleiloes.com.br,,ok,outro/sem pista,VANDERLIA DE ASSIS CARVALHO FREITAS - JUCEMG 1372/2023 | JOABE BALBINO DA SILVA - JUCER 050/2024,"MINAS GERAIS, NACIONAL"
+grupolance.com.br,https://www.grupolance.com.br/,,ok,outro/sem pista,DANIEL MELO CRUZ - JUCEB - 024/2024 | THIAGO DE MIRANDA CARVALHO - JUCEB 20/4502942,"BAHIA, CEARÁ, NACIONAL"
+gspleiloes.com.br,https://gspleiloes.com.br/,,ok,CDN d335luupugsy2,FERNANDO CAETANO MOREIRA FILHO JUCEG 078/020 - 2020 | FERNANDO CAETANO MOREIRA - JUCESP 1156,"GOIAS, SÃO PAULO"
+gustavomorettoleiloeiro.com.br,https://gustavomorettoleiloeiro.com.br/,,ok,outro/sem pista,GUSTAVO MORETTO G. DE OLIVEIRA - JUCEB - 013/2025 | GUSTAVO MORETTO GUIMARÃES DE OLIVEIRA JUCEC - 51,"BAHIA, CEARÁ, GOIAS, NACIONAL"
+hoppeleiloes.com.br,https://www.hoppeleiloes.com.br,,ok,outro/sem pista,ALEX WILLIAN HOPPE - JUCEAC NR.6 | ALEX WILLIAN HOPE,"NACIONAL, RIO GRANDE DO SUL"
+jritta.lel.br,https://www.jritta.lel.br,,ok,A (leilaopro / pusher),JORGE ERLI RITTA - JUCISRS 121/1996 | LUIS FILIPE GEYER FLORES - JUCISRS 424/2021,RIO GRANDE DO SUL
+jvleiloes.lel.br,https://www.jvleiloes.lel.br/,,ok,CDN d1mdxpzu4pgcoh,JULIANA VETTORAZZO RODRIGUES BARROS - JUCIS 215/2024 | JULIANA VETTORAZZO RODRIGUES BARRROS - JUCERJA 155/2009,"DISTRITO FEDERAL, RIO DE JANEIRO"
+kcleiloes.com.br,https://www.kcleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ALTRAN SANTANA DE CARVALHO - JUCEAL 02/2022 / JUCESE 104 | KÁTIA CERQUEIRA DA SILVA CASAES - JUCEB 15/0995300,"ALAGOAS, BAHIA"
+lancevip.com.br,https://www.lancevip.com.br,,ok,outro/sem pista,EVANILDE AQUINO PIMENTEL - JUCEAC NR.17 | ANA CAROLINA ZANINETTI ROSA - JUCEPAR 413/2025,"NACIONAL, PARANÁ"
+leffaleiloes.com.br,http://www.leffaleiloes.com.br,,ok,outro/sem pista,CATIELE BORGES LEFFA - JUCEMG 1413/2024 | DANIEL CARDOSO CERON - JUCISRS 501/2024,"MINAS GERAIS, NACIONAL"
+leilaobutia.com.br,https://www.leilaobutia.com.br/,,ok,A (leilaopro / pusher),ANDRÉ BAZACAS VELHO - JUCIRS 244 | MANOEL LUIZ NEVES VELHO - JUCISRS 84/1993,RIO GRANDE DO SUL
+leilaoeletronico.com.br,https://www.leilaoeletronico.com.br/,,ok,outro/sem pista,EDUARDO DA SILVA PINTO - JUCESP 980 (LEILOEIRO COM + DE 01 SITE) | FELIPE RODRIGUES DE SOUZA - JUCESP 1462,SÃO PAULO
+leilaoinvestment.com.br,https://www.leilaoinvestment.com.br/leilao/51/lotes,,ok,CDN d1mdxpzu4pgcoh,LUIZ CARLOS LEVOTO - JUCESP 942 | LUIZ CARLOS LEVOTO-JUCESP 942,SÃO PAULO
+leilaopernambuco.com.br,https://www.leilaopernambuco.com.br,,ok,CDN d1mdxpzu4pgcoh,DANIEL CINTRA ZANELLA - JUCEPE 373/2007 (26700000374/2007) | FLÁVIA PEREIRA BONNA - JUCEPE 471/2013,PERNAMBUCO
+leilaovip.com.br,https://www.leilaovip.com.br/,,ok,outro/sem pista,ERICO SOBRAL SOARES - JUCEG 146/024 - 2024 | ERICO LAGES SOARES - JUCEMS 046/2021,NACIONAL
+leilo.com.br,https://leilo.com.br/,,ok,outro/sem pista,SÉRGIO FLEURY BATISTA - JUCIS 150/2022 | FELIPE GUIMARÃES CARRIJO - JUCEA 017/2012,"DISTRITO FEDERAL, NACIONAL, PARÁ"
+leiloeiro.online,https://www.leiloeiro.online,,ok,CDN d1mdxpzu4pgcoh,PAULO MARIO LOPES MACHADO - MATR. AARC 029 | ROSA LÚCIA LOPES CARSTENS - MATR. AARC 312,SANTA CATARINA
+leiloeiroeduardo.com.br,https://www.leiloeiroeduardo.com.br/,,ok,outro/sem pista,EDUARDO GOMES - JUCEMG 1490/2025 | LUIZ EDUARDO GOMES - JUCEC 47,"MINAS GERAIS, NACIONAL"
+leiloesalbino.com.br,https://www.leiloesalbino.com.br,,ok,outro/sem pista,CASSIO RENATO DIAS ALBINO - JUCESP 745 | JOSE ROBERTO KUWAOKA ALBINO - JUCESP 837,SÃO PAULO
+leiloesaraujo.com.br,https://www.leiloesaraujo.com.br/,,ok,outro/sem pista,FELIPE PEDRO DE ARAÚJO - JUCEC 55 | FILIPE PEDRO DE ARAÚJO - JUCEP 26/2021,"CEARÁ, PARAIBA"
+leiloesfreire.com.br,https://www.leiloesfreire.com.br,,ok,outro/sem pista,ALEXANDRE ALMEIDA DE SOUZA E SILVA - JUCEAL NR. 2057/2018 | OSMAN SOBRAL E SILVA,NACIONAL
+leiloesjudiciais.com.br,https://leiloesjudiciais.com.br,,ok,wordpress (site proprio),CONCEIÇÃO MARIA FIXER - JUCEMA 029/2021 | DANIEL OLIVEIRA JÚNIOR - JUCESP 1145,"MARANHÃO, SÃO PAULO"
+leilofacil.lel.br,https://www.leilofacil.lel.br,,ok,wordpress (site proprio),FLÁVIA DE OLIVEIRA ROCHA - JUCEES 063/2018 | MAURO CESAR ROCHA - JUCEES 037/1993,ESPÍRITO SANTO
+liderleiloes.com.br,https://www.liderleiloes.com.br,,ok,B (suporteleiloes),CAROLINE DE SOUSA RIBAS - JUCIS 132/2022 | TATIANA PAULA ZANI DE SOUSA,NACIONAL
+liraleiloes.com.br,https://www.liraleiloes.com.br,,ok,outro/sem pista,ELENICE LIRA SALES DE SOUZA - JUCIS 142/2022 | ELENICE LIRA SALES DE SOUSA,NACIONAL
+lunellileiloes.com.br,https://www.lunellileiloes.com.br,,ok,outro/sem pista,LEONIR ADELINO LUNELLI - JUCISRS 60/1987 | MAURÍCIO ANDRÉ LUNELLI - JUCISRS 265/2010,RIO GRANDE DO SUL
+lutheroleiloes.com.br,https://www.lutheroleiloes.com.br,,ok,outro/sem pista,CEZAR AUGUSTO BADOLATO SILVA - JUCESP 602 | LUTHERO CAIXETA BARBOSA JUNIOR - JUCESP 1479,SÃO PAULO
+marcoantonioleiloeiro.com.br,https://www.marcoantonioleiloeiro.com.br/,,ok,B (suporteleiloes),MARCO ANTÔNIO BARBOSA DE OLIVEIRA JR - JUCEB 23/2590168 | MARCO ANTONIO BARBOSA DE OLIVEIRA JUNIOR - JUCEMA 026/2020,"BAHIA, NACIONAL"
+marcusviniciusleiloes.com.br,https://marcusviniciusleiloes.com.br,,ok,outro/sem pista,MARCUS VINÍCIUS DA SILVA - JUCEMG 107/1983 | MARCUS VINICIUS YOSHIMI UEBARA,"MINAS GERAIS, NACIONAL"
+mariafixerleiloes.com.br,https://www.mariafixerleiloes.com.br/,,ok,C (leiloesjudiciais.com.br),CONCEIÇÃO MARIA FIXER - JUCEC 37 17/02/2021 | MARIA CONCEIÇÃO MARIA FIXER - JUCEC 37/2021,"CEARÁ, NACIONAL"
+megaleiloes.com.br,https://www.megaleiloes.com.br,,ok,CDN d335luupugsy2,FERNANDO JOSÉ CERELLO GONÇALVES PEREIRA JUCEG110/22 - 2022 | THAIS CRISTINA KICH - JUCISRS 511/2025,"NACIONAL, RIO GRANDE DO SUL"
+megaleiloesms.com.br,https://www.megaleiloesms.com.br,,ok,CDN d335luupugsy2,FERNANDO JOSE CERELLO GONÇALVES PEREIRA - JUCEMS 052/2021 | MILENA ROSA DI GIACOMO ADRI FAVERÃO,"MATO GROSSO DO SUL, NACIONAL"
+mgl.com.br,https://www.mgl.com.br/online/1/4/,,bloqueou o robo (403),bloqueou o robo,LUCAS RAFAEL ANTUNES MOREIRA - JUCEC 55 | FERNANDO CAETANO MOREIRA FILHO - JUCEA NR. 36/2024,"CEARÁ, NACIONAL"
+montenegroleiloes.com.br,https://montenegroleiloes.com.br/,,ok,CDN d335luupugsy2,GEORGIA DE SOUZA CASTELO - 206/2024 | DANIELA DE SOUZA CASTELO - JUCEC 23/2012,"DISTRITO FEDERAL, NACIONAL"
+moraesleiloes.com.br,https://www.moraesleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,MOYSES PEDROSO DE MORAES - JUCISRS 09/1971 | TIAGO BRUNELLI DE MORAES - JUCISRS 205/2004,RIO GRANDE DO SUL
+mpleilao.com.br,https://www.mpleilao.com.br,,ok,A (leilaopro / pusher),MARCELLO PEREIRA DE OLIVEIRA - JUCISRS 112/1995 | MARCELLO SILVA DE OLIVEIRA - JUCISRS 396/2019,RIO GRANDE DO SUL
+mullerleiloes.com.br,https://www.mullerleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,DIEGO COSTA MULLER - JUCEPAR 423/2025 | DANIEL COSTA MÜLLER - JUCISRS 389/2019,"NACIONAL, RIO GRANDE DO SUL"
+nogarileiloes.com.br,https://www.nogarileiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,JORGE FERLIN DALE NOGARI DOS SANTOS - JUCEPAR 606/1988 | ARTUR NOGARI DOS SANTOS - JUCEPAR 415/2025,"NACIONAL, PARANÁ, RIO GRANDE DO SUL"
+nsleiloes.leilao.br,https://www.nsleiloes.leilao.br/,,ok,A (leilaopro / pusher),BRUNO HENRIQUE DOS SANTOS - JUCISRS 509/2025 | NEILA ROSANE RIBEIRO DOS SANTOS - MATR. AARC 498,"NACIONAL, SANTA CATARINA"
+rafaelleiloeiro.com.br,https://www.rafaelleiloeiro.com.br/,,ok,outro/sem pista,RAFAEL ARAUJO GOMES - JUCEG 144/024 - 2024 | RAFAELA MELO FERREIRA MARZANO - JUCEMG 1076/2018,"GOIAS, MINAS GERAIS, NACIONAL"
+realizaleiloes.com.br,https://www.realizaleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,CRISTIANE DE ALMEIDA RABELO GÓIS -JUCESE 08/001291-4/2009 | JOSÉ IVAN DE SOUZA RABELO - JUCESE 96/001530-2,SERGIPE
+rjleiloes.com.br,https://www.rjleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,RUDIVAL ALMEIDA GOMES JUNIOR - JUCEAL 03/2022 | NINA CHAMADOIRO MATOS - JUCEB 19/7459676,NACIONAL
+rofremleiloes.com.br,https://www.rofremleiloes.com.br/,,ok,outro/sem pista,LETICIA DOS SANTOS ZANIN - JUCEMG 1394/2024 | RONALD DE FREITAS MOREIRA - JUCEES 069/2020,"MINAS GERAIS, NACIONAL"
+sandrasantosleiloes.com.br,https://www.sandrasantosleiloes.com.br,,ok,B (suporteleiloes),PÂMELA DE SOUZA ALVES - JUCEES 083/2022 | SANDRA DE FATIMA SANTOS,NACIONAL
+saraivaleiloes.com.br,https://www.saraivaleiloes.com.br/,,ok,B (suporteleiloes),ANGELA SARAIVA PORTES SOUZA - JUCEB 21/8292996 | ANA SARAIVA PORTES SOUZA,"BAHIA, MINAS GERAIS, NACIONAL"
+scheidleiloes.com.br,https://www.scheidleiloes.com.br,,ok,wordpress (site proprio),LUCIANO SCHEID - JUCISRS 101/1994 | MATIAS SCHEID - JUCISRS 435/2022,RIO GRANDE DO SUL
+sfrazao.com.br,https://www.sfrazao.com.br,,ok,outro/sem pista,ANTONIO CARLOS CELSO SANTOS FRAZÃO JUCEG 124/023 - 2023 | VICTOR ALBERTO SEVERINO FRAZÃO -,NACIONAL
+sodresantoro.com.br,https://www.sodresantoro.com.br/,,ok,outro/sem pista,OTAVIO LAURO SODRÉ SANTORO JUCEG 138/023 - 2023 | LUIZ FERNANDO DE ABREU SODRÉ SANTORO,"GOIAS, NACIONAL"
+stefanellileiloes.com.br,https://www.stefanellileiloes.com.br,,ok,B (suporteleiloes),GISELLE FERNANDA STEFANELLI CAMPOS SOUZA - JUICEMG 655/2007 | THIAGO LUIS STEFANELLI CAMPOS - JUCEMG 1469/2025,MINAS GERAIS
+tenleilao.com.br,https://www.tenleilao.com.br,,ok,CDN d1mdxpzu4pgcoh,GIOVANNA TAVARES MARTINS KERRY . JUCESP 1324 | ROBERTO MAURO . JUCESP 456,SÃO PAULO
+tmleiloes.com.br,https://www.tmleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,THAIS SILVA MOREIRA DE SOUZA - JUCEB - 017/2024 | THAIS SILVA MOREIRA DE SOUSA - JUCEMG 1279/2022,"BAHIA, MINAS GERAIS, NACIONAL"
+topoleiloes.com.br,https://topoleiloes.com.br/,,ok,outro/sem pista,CATIA FERNANDA ALIEVI TOPOROSKI - JUCIS 203/2024 | GUILHERME EDUARDO STUTZ TOPOROSKI - JUCIC 201/2024,"DISTRITO FEDERAL, NACIONAL, PARANÁ"
+vivaleiloes.com.br,https://www.vivaleiloes.com.br/,,ok,B (suporteleiloes),FLÁVIO ALEXANDRE ALVES DA COSTA E SILVA - JUCEPE 34/2009 (26700000315/2005) | ALETHEA CARVALHO LOPES - JUCESP 899,"PERNAMBUCO, SÃO PAULO"
+wrleiloes.com.br,https://www.wrleiloes.com.br,,ok,outro/sem pista,FLÁVIA CORREA DUARTE FEITOSA - JUCEAC NR. 19 | WESLEY SILVA RAMOS,NACIONAL
+zuccalmaglioleiloes.com.br,https://www.zuccalmaglioleiloes.com.br/,,ok,A (leilaopro / pusher),FERNANDA VON ZUCCALMAGLIO - JUCISRS 208/2005 | GERALDO VON ZUCCALMAGLIO - MATR. AARC 528,"RIO GRANDE DO SUL, SANTA CATARINA"
+123leiloes.com.br,https://www.123leiloes.com.br,,ok,B (suporteleiloes),THAÍS CRISTINA KICH- MATR. AARC 500,SANTA CATARINA
+3torresleiloes.com.br,https://www.3torresleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,MARCOS ROBERTO TORRES - JUCEMG 1241/2021,MINAS GERAIS
+7xleiloes.com.br,https://7xleiloes.com.br,,ok,outro/sem pista,EDER SOUZA OLIVEIRA - JUCESP 1504,SÃO PAULO
+abaleiloes.com.br,https://www.abaleiloes.com.br,,ok,outro/sem pista,ADILSON BENTO DE ARAUJO JUCEAL 016/2013,ALAGOAS
+abrantesleiloes.com,https://abrantesleiloes.com,,ok,D (leilotech),JOSÉ GONÇALVES ABRANTES FILHO - JUCEP 11/2015,PARAIBA
+absolutaleiloes.com.br,https://www.absolutaleiloes.com.br,,ok,B (suporteleiloes),RAFAEL CICOLIN - JUCEMA 057/2025,"MARANHÃO, NACIONAL"
+actleiloes.com.br,https://www.actleiloes.com.br,,ok,B (suporteleiloes),ADEMILSON CESAR TEIXEIRA - JUCESP 1165,SÃO PAULO
+adaianagarcialeiloes.com.br,https://www.adaianagarcialeiloes.com.br,,ok,outro/sem pista,ADAIANA GARCIA - MATR. AARC 523,SANTA CATARINA
+adelanepedrozoleiloes.com.br,https://www.adelanepedrozoleiloes.com.br,,ok,outro/sem pista,ADELANE PEDROZO FERREIRA - JUCESE 02/2021,SERGIPE
+adrianoleiloeiro.com.br,https://www.adrianoleiloeiro.com.br,,ok,outro/sem pista,ADRIANO APOLINÁRIO LEÃO DE OLIVEIRA - JUCEMG 820/2010,MINAS GERAIS
+adringleiloes.com.br,https://www.adringleiloes.com.br,,ok,outro/sem pista,ADRIANO CARLOS OLIVEIRA SILVA - JCDF 87/2018,DISTRITO FEDERAL
+agencialeilao.com.br,https://www.agencialeilao.com.br/,,ok,CDN d1mdxpzu4pgcoh,VICENTE ALVES PEREIRA NETO MATR. AARC 028,SANTA CATARINA
+agilileiloes.com.br,https://www.agilileiloes.com.br/,,ok,outro/sem pista,DAIANE FUCKS PELENTIR - JUCISRS 428/2021,"RIO GRANDE DO SUL, SANTA CATARINA"
+agilleiloes.com.br,https://www.agilleiloes.com.br,https://www.maraurzedoleilao.com.br,ok,CDN d1mdxpzu4pgcoh,ANDRÉ FONSECA DIAS - JUCEMG 1377/2023,NACIONAL
+agleiloes.com.br,https://www.agleiloes.com.br,,ok,B (suporteleiloes),EDMAR OLIVEIRA ANDRADE NETO - JUCESP 971,SÃO PAULO
+agsleiloes.com.br,https://www.agsleiloes.com.br,,ok,B (suporteleiloes),LETÍCIA DE ANDRADE VERRONE - JUCEMG 1356/2023,NACIONAL
+aguialeiloes.com.br,https://www.aguialeiloes.com.br/externo/,,ok,outro/sem pista,ADILSON GUIMARÃES ARAÚJO - JUCEB 04/0894479,BAHIA
+aguiamontebelense.com.br,https://www.aguiamontebelense.com.br,,ok,CDN d2khfqh5bqnqgx,JONATAN RAFAEL DA SILVA - JUCESP 1255,SÃO PAULO
+akimotoleiloes.com.br,https://www.akimotoleiloes.com.br,,ok,C (leiloesjudiciais.com.br),ZULEIKA MATSUMURA AKIMOTO - JUCESP N.º 1253 (LEILOEIRO COM + 1 SITE),SÃO PAULO
+alanleiloeiro.lel.br,https://www.alanleiloeiro.lel.br,,ok,outro/sem pista,ALAN MACHADO RIBEIRO - JUCERJA 163/2010,RIO DE JANEIRO
+albaleiloes.com.br,https://www.albaleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,ANA LÚCIA BORBA ASSUNÇÃO - JCDF - 05/1979,DISTRITO FEDERAL
+albertolopesleiloeiro.com.br,https://www.albertolopesleiloeiro.com.br,,ok,CDN d2khfqh5bqnqgx,ALBERTO CRISTIANO RAMOS LOPES DA SILVA - JUCERJA 202/2015,RIO DE JANEIRO
+albertomacedoleiloes.com.br,https://www.albertomacedoleiloes.com.br,,ok,outro/sem pista,ALBERTO JOSÉ MARCHI MACEDO - JUCEB - 071/2024,BAHIA
+albuquerquelins.com.br,https://www.albuquerquelins.com.br,,ok,outro/sem pista,FERNANDO GUSTAVO ALENCAR DE ALBUQUERQUE LINS - JUCEAL 013/2006,ALAGOAS
+alegranzzileiloes.com.br,https://www.alegranzzileiloes.com.br/,,ok,A (leilaopro / pusher),RAFAEL CERETTA ALEGRANZZI - JUCIS 220/2025,"DISTRITO FEDERAL, PARANÁ, NACIONAL"
+alemaoleiloeiro.com.br,https://www.alemaoleiloeiro.com.br/,,ok,CDN d1mdxpzu4pgcoh,FRANCISCO HILLESHEIM - JUCISRS 221/2007,"RIO GRANDE DO SUL, SANTA CATARINA"
+alencastroleiloes.com.br,https://www.alencastroleiloes.com.br,,ok,wordpress (site proprio),JOSÉ ALMIRO CHAGAS DE ALENCASTRO - JUCISRS 31/1982,RIO GRANDE DO SUL
+alessandraleiloes.com.br,https://www.alessandraleiloes.com.br/,,ok,C (leiloesjudiciais.com.br),ALESSANDRA CRISTINE APARECIDA DE CARLOS - JUCEB - 020/2024,"BAHIA, PARAIBA"
+alessandroteixeiraleiloes.com.br,https://www.alessandroteixeiraleiloes.com.br,,ok,C (leiloesjudiciais.com.br),ALESSANDRO DE ASSIS TEIXEIRA - JUCEES 092/2023,NACIONAL
+alexandrecostaleiloes.com.br,https://www.alexandrecostaleiloes.com.br,,ok,outro/sem pista,ADRIANA YUAN DA COSTA - JUCERJA 291/2022,NACIONAL
+alexandrepedrosaleiloeiro.com.br,https://www.alexandrepedrosaleiloeiro.com.br,,ok,CDN d1mdxpzu4pgcoh,AÉCIO REIS PEDROSA - JUCEMG 1283/2022,MINAS GERAIS
+alexandridisleiloes.com.br,https://www.alexandridisleiloes.com.br,https://www.alexandridis.leilao.br/,ok,outro/sem pista,GEORGIOS JOSÉ ILIAS BERNABÉ ALEXANDRIDIS - JUCESP 914,SÃO PAULO
+alexsandroleiloes.com.br,https://www.alexsandroleiloes.com.br/,,ok,outro/sem pista,ALEXSANDRO PEREIRA - JUCISRS 300,RIO GRANDE DO SUL
+alienajud.com.br,https://www.alienajud.com.br,,ok,B (suporteleiloes),MAURO DA CRUZ - JUCESP 912,SÃO PAULO
+alinemarquesleiloeira.lel.br,https://www.alinemarquesleiloeira.lel.br,,ok,outro/sem pista,ALINE FREITAS BASTOS MARQUES DE ALMEIDA - JUCERJA 219/2016,RIO DE JANEIRO
+alleiloes.com.br,https://alleiloes.com.br,,ok,D (leilotech),ALEX SANDRO VIEIRA FELIX JUCEPAR 18/297-L/2018,PARANÁ
+allianceleiloes.com.br,https://www.allianceleiloes.com.br,,ok,outro/sem pista,CLAUDIO SOUSA DOS SANTOS - JUCESP 857,SÃO PAULO
+almoedaleiloes.com.br,https://www.almoedaleiloes.com.br,,ok,outro/sem pista,IONEIDE MARIA FERNANDES SAMPAIO - JUCIS 102/2021,DISTRITO FEDERAL
+aloisiocravo.com.br,https://aloisiocravo.com.br,,ok,wordpress (site proprio),ALOISIO CRAVO CARDOSO - JUCESP 387,SÃO PAULO
+altitcasadearteeleiloes.com.br,https://www.altitcasadearteeleiloes.com.br,,ok,outro/sem pista,SERGIO ALTIT - JUCESP 440,SÃO PAULO
+alvaroferreiraleiloeiro.com.br,https://alvaroferreiraleiloeiro.com.br/,,ok,outro/sem pista,ALVARO LUIZ FERREIRA - JUCERJA 170/2012,RIO DE JANEIRO
+alvaroleiloes.com.br,https://www.alvaroleiloes.com.br,,ok,C (leiloesjudiciais.com.br),ÁLVARO SÉRGIO FUZO - JCDF 59/2013,NACIONAL
+alvesleiloes.com.br,https://www.alvesleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ÉRICA CRISTINA ALVES - JUCEMG 1353/2023,MINAS GERAIS
+amaralleiloes.com.br,https://www.amaralleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,EDER AMARAL DE OLIVEIRA - JUCESP 966,SÃO PAULO
+amarquesleiloes.com.br,https://www.amarquesleiloes.com.br,,ok,outro/sem pista,AURIANNYE MARQUES - MATR. AARC 395,SANTA CATARINA
+amazonasleiloes.com.br,https://www.amazonasleiloes.com.br,,ok,B (suporteleiloes),BRIAN GALVÃO FROTA - JUCEA 018/2015,NACIONAL
+americaleiloes.com.br,https://americaleiloes.com.br,,ok,CDN d335luupugsy2,GUILHERME ROBERTO DORTA DA SILVA - JUCESP 1346,SÃO PAULO
+amleiloeiro.com.br,https://amleiloeiro.com.br,,ok,D (leilotech),ADRIANO MELNISKI - JUCEPAR 07/010-L /2007,PARANÁ
+amleiloes.lel.br,https://www.amleiloes.lel.br,,ok,CDN d1mdxpzu4pgcoh,ADRIANO MAZANATTI - JUCESP 622,SÃO PAULO
+amxleiloes.com.br,https://www.amxleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,ALOISIO LAHYRE DE MAGALHAES - JUCESP 461,SÃO PAULO
+anabrasilleiloes.com.br,https://anabrasilleiloes.com.br,,ok,CDN d335luupugsy2,ANA CAROLINA BRASIL DE OLIVEIRA MAIA - JUCIS 96/2020,DISTRITO FEDERAL
+anaclaraleiloes.lel.br,https://www.anaclaraleiloes.lel.br,,ok,CDN d2khfqh5bqnqgx,ANA CLARA DE MELLO E SILVA - JUCESP 716,SÃO PAULO
+analucialeiloeira.com.br,https://www.analucialeiloeira.com.br,,ok,outro/sem pista,ANA LUCIA GOMES DE SÁ - JUCERJA 135/2007,RIO DE JANEIRO
+anamelloleiloeira.com.br,https://www.anamelloleiloeira.com.br,,ok,CDN du2us4f94qfno,ANA PAULA DEFANTI FARIAS MELLO - JUCERJA 214/2016,RIO DE JANEIRO
+anandaleiloes.com.br,https://anandaleiloes.com.br,,ok,B (suporteleiloes),ANANDA PORTES SOUZA - JUCEMG 872/2012,MINAS GERAIS
+ananiasgodoyleiloes.com.br,https://www.ananiasgodoyleiloes.com.br,,ok,outro/sem pista,ANANIAS GODOI -JUCESP 1463,SÃO PAULO
+andradeleiloes.com.br,https://www.andradeleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,LUIS ALEXANDRE ANDRADE - JUCESP 591,SÃO PAULO
+andraleiloes.com.br,https://www.andraleiloes.com.br/,,ok,B (suporteleiloes),MAURICIO SAMBUGARI APPOLINARIO - JUCEMG 1420/2024,"MINAS GERAIS, PARANÁ, NACIONAL"
+andreadiniz.com.br,https://www.andreadiniz.com.br,,ok,CDN d2khfqh5bqnqgx,LUCIA ANDREA DINIZ HADDAD - JUCERJA 208/2015,RIO DE JANEIRO
+andrearaujoleiloes.com.br,https://andrearaujoleiloes.com.br,,ok,outro/sem pista,ANDRE MARIO ARAUJO - JUCESP 962,SÃO PAULO
+andreluizleiloes.com.br,https://www.andreluizleiloes.com.br/,,ok,outro/sem pista,ANDRE LUIZ WUITSCHIK - JUCEPAR 20/327-L /2020,"PARANÁ, RIO GRANDE DO SUL, NACIONAL"
+angelabecharaleiloes.com.br,https://www.angelabecharaleiloes.com.br,,ok,outro/sem pista,ANGELA DE ASSIS OLIVEIRA BECHARA - JUCEMG 77/1981,MINAS GERAIS
+annaluizaleiloeira.com.br,https://annaluizaleiloeira.com.br,,ok,B (suporteleiloes),ANNA LUIZA BRÁULIO SANTOS DE OLIVEIRA - JUCEMG 1040/2016,MINAS GERAIS
+antiquariocaminhoto.com.br,https://www.antiquariocaminhoto.com.br,,ok,CDN d2khfqh5bqnqgx,CRISTIANE MEDINA AMORIM CAMINHOTO- JUCESP 1446,SÃO PAULO
+antonioferreira.lel.br,https://www.antonioferreira.lel.br,,ok,CDN d2khfqh5bqnqgx,ANTONIO CARLOS DA COSTA FERREIRA - JUCERJA 83/2000,RIO DE JANEIRO
+aplleiloes.com.br,https://www.aplleiloes.com.br,,ok,B (suporteleiloes),ELIZABETH CHRISTINA AMORIM DE ALMEIDA - JUCERJA 317/2023,RIO DE JANEIRO
+aragaoleiloes.com.br,https://www.aragaoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,CESAR AUGUSTO ARAGÃO PEREIRA - JUCEPE 384/2009 (26700000471/2009),PERNAMBUCO
+arenaleilao.com.br,https://www.arenaleilao.com.br,,ok,CDN d1mdxpzu4pgcoh,DANILO CARDOSO DA SILVA - JUCESP 906,SÃO PAULO
+argonetworkleiloes.com.br,https://www.argonetworkleiloes.com.br,,ok,outro/sem pista,PHILLIPE SANTOS INIGUEZ OMELLA - JUCESP 960,SÃO PAULO
+arnaldoleiloes.com.br,https://arnaldoleiloes.com.br,,ok,outro/sem pista,ARNALDO EMÍLIO COLOMBAROLLI - JUCEMG 813-2010,MINAS GERAIS
+arquimedesleiloes.com.br,https://www.arquimedesleiloes.com.br,,ok,outro/sem pista,JOSÉ ARQUIMEDES CÂMARA - JUCEMG 232/1993,MINAS GERAIS
+arrematabem.com.br,https://arrematabem.com.br,,ok,D (leilotech),LEONARDO COELHO AVELAR - JUCIS 155-/2022,NACIONAL
+arremate.lel.br,https://www.arremate.lel.br,,ok,outro/sem pista,MARCOS VINICIUS MENEZES QUADROS - JUCISRS 123/1996,RIO GRANDE DO SUL
+arremateleiloesjudiciais.com.br,https://arremateleiloesjudiciais.com.br,,ok,outro/sem pista,FREDERICO HORÁCIO DE LUIZ LOPES - 107/022 - 2022,GOIAS
+arremax.com.br,https://www.arremax.com.br,https://www.arremaxleiloes.com.br/,ok,B (suporteleiloes),LIGIA SEIXAS - JUCESP 000892,SÃO PAULO
+arteemmovimentoleiloes.com.br,https://www.arteemmovimentoleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,SANDRA REGINA DE MACEDO - JUCESP 1301,SÃO PAULO
+arthurnunes.leilao.br,https://arthurnunes.leilao.br,,ok,outro/sem pista,ARTHUR FERREIRA NUNES - JUC ESP 1435,SÃO PAULO
+asamileiloes.com.br,https://www.asamileiloes.com.br,,ok,outro/sem pista,JIMMY ASAMI - JUCEA 010/09,AMAZONAS
+assertivaleiloes.com.br,https://www.assertivaleiloes.com.br,,ok,A (leilaopro / pusher),SORAYA NASS NART - MATR. AARC 477,SANTA CATARINA
+atlanticoleiloes.com.br,https://www.atlanticoleiloes.com.br,,ok,B (suporteleiloes),TATIANA GADELHA DE PAIVA - JUCEP 32/2022,PARAIBA
+atrioleiloes.com.br,https://www.atrioleiloes.com.br,,ok,B (suporteleiloes),ANA CLAUDIA CAMARGO DE OLIVEIRA - JUCESP 1.129,SÃO PAULO
+auroraleiloes.com.br,https://www.auroraleiloes.com.br/,,ok,A (leilaopro / pusher),PAULO HENRIQUE GOMES DE SOUZA - JUCIS 218/2025,DISTRITO FEDERAL
+awleiloes.com.br,https://www.awleiloes.com.br/,,ok,CDN d2khfqh5bqnqgx,ALEXANDRE WEYH - JUCISRS 410,RIO GRANDE DO SUL
+balboleiloes.com.br,https://www.balboleiloes.com.br,,ok,outro/sem pista,SILVANIA BALBO SOARES-JUCESP 1069,SÃO PAULO
+baldisseraleiloeiros.com.br,https://www.baldisseraleiloeiros.com.br,,ok,outro/sem pista,RUY WALTER BALDISSERA - MATR. AARC 013,SANTA CATARINA
+baldisseraleiloes.com.br,https://www.baldisseraleiloes.com.br,,ok,outro/sem pista,ANDRÉA BALDISSERA - MATR. AARC 375,SANTA CATARINA
+bampileiloes.com.br,https://www.bampileiloes.com.br,,ok,outro/sem pista,RICARDO BAMPI - MATR. AARC 324,SANTA CATARINA
+baronleiloes.com.br,http://www.baronleiloes.com.br,,ok,outro/sem pista,GABRIEL BARON JUNIOR - JUCEPAR 585/1998,PARANÁ
+barretoleiloes.com.br,https://www.barretoleiloes.com.br,,ok,B (suporteleiloes),BRUNO BARRETO SANCHES JUCEG 119/022 - 2022,NACIONAL
+barrosleiloes.com.br,https://www.barrosleiloes.com.br/,,ok,outro/sem pista,ELTON LUIS SOUZA BARROS - JUCISRS 513/2025,RIO GRANDE DO SUL
+bartmannleiloes.com.br,https://www.bartmannleiloes.com.br/,,ok,A (leilaopro / pusher),IVAN LEOCI BARTMANN - JUCISRS 248/2010,RIO GRANDE DO SUL
+bastonleiloes.leilao.br,https://bastonleiloes.leilao.br/,,ok,outro/sem pista,MOUZAR BASTON FILHO - JUCEB - 033/2024,"BAHIA, NACIONAL"
+batistaleiloes.com.br,https://www.batistaleiloes.com.br,,ok,outro/sem pista,ALEXSANDRO BATISTA - JUCESP 1097,SÃO PAULO
+battaglialeiloeiro.com.br,https://battaglialeiloeiro.com.br,,ok,outro/sem pista,LUIS FERNANDO BATTAGLIA - JUCESP 815,SÃO PAULO
+bcoleiloes.com.br,https://www.bcoleiloes.com.br,,ok,B (suporteleiloes),MARCELE ARIANE PAULINO LEITE GARCIA - JUCESP 1402,SÃO PAULO
+beltrameleiloes.com.br,https://www.beltrameleiloes.com.br/,,ok,A (leilaopro / pusher),WALLASON SILVA BELTRAME - JUCER 057/2024,RONDÔNIA
+benedettoleiloes.com.br,https://www.benedettoleiloes.com.br/,,ok,outro/sem pista,JEFÉRSON BENEDETTO - JUCISRS 215/2006,RIO GRANDE DO SUL
+benitosolucoesjudiciais.com.br,https://benitosolucoesjudiciais.com.br,,ok,wordpress (site proprio),BENITO TOMAZ VICENSOTTI - JUCESP 1268,SÃO PAULO
+benozzati.com.br,https://www.benozzati.com.br,,ok,CDN d1mdxpzu4pgcoh,GEORGE HENRIQUE RIBEIRO BENOZZATI - JUCESP 262,SÃO PAULO
+bertoncello.lel.br,https://www.bertoncello.lel.br,,ok,outro/sem pista,VILMAR BERTONCELLO - JUCISRS 135/1996,RIO GRANDE DO SUL
+bessaleiloes.com.br,https://www.bessaleiloes.com.br,,ok,outro/sem pista,PAULO ROBERTO ARAÚJO DE OLIVEIRA BESSA - JUCEMG 1020/2016,MINAS GERAIS
+bestleiloes.com.br,https://www.bestleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,EDUARDO ABREU ALVES BARBOSA - JUCISRS 444/2023,"RIO GRANDE DO SUL, SANTA CATARINA, NACIONAL"
+bezerraleiloes.com.br,https://www.bezerraleiloes.com.br,,ok,outro/sem pista,JOÃO PAULO MINEIRO BEZERRA - JUCEB 18/8478183,BAHIA
+bianchileiloes.com.br,https://www.bianchileiloes.com.br/,,ok,outro/sem pista,DIONIR BIANCHI - JUCISRS 304/2015,"RIO GRANDE DO SUL, SANTA CATARINA"
+biasileiloes.com.br,https://www.biasileiloes.com.br,,ok,outro/sem pista,EDUARDO CONSENTINO - JUCESP 616,"SÃO PAULO, NACIONAL"
+bidgo.com.br,https://www.bidgo.com.br,,ok,A (leilaopro / pusher),PAULO ALEXANDRE HEISLER - JUCEB - 061/2024,NACIONAL
+bigleilao.com.br,https://www.bigleilao.com.br,,ok,outro/sem pista,MARCELO FUAD CAVALLI YARID - JUCESP 768,SÃO PAULO
+bisleiloeiro.com.br,https://www.bisleiloeiro.com.br/,,ok,A (leilaopro / pusher),VALDOMIRO BIS - JUCISRS 468/2024,RIO GRANDE DO SUL
+bl.leilao.br,https://bl.leilao.br/,,ok,B (suporteleiloes),DANILO RODRIGUES BRAGA - JUCESP 1492,SÃO PAULO
+blm.leilao.br,https://www.blm.leilao.br/,,ok,A (leilaopro / pusher),BRENO LOUREIRO DE MENEZES - JUCISRS 453/2023,RIO GRANDE DO SUL
+blog.leiloesbr.com.br,https://blog.leiloesbr.com.br,,ok,wordpress (site proprio),MAIRA MACIEL DA SILVA - JUCESP 1208,SÃO PAULO
+blombo.com,https://blombo.com,,ok,CDN d335luupugsy2,DANIEL REBOUÇO DA SILVA - JUCEMG 1276/2022,MINAS GERAIS
+bmleiloes.com.br,https://www.bmleiloes.com.br/,,ok,outro/sem pista,BRENO AUGUSTO MAGALHÃES DA ANUNCIAÇÃO - JUCEMG 1364/2023,MINAS GERAIS
+bnirio.com.br,https://bnirio.com.br,,ok,outro/sem pista,RONALDO JORDÃO BUSSIÈRE - JUCERJA 146/2008,RIO DE JANEIRO
+bnleiloes.com.br,https://www.bnleiloes.com.br,,ok,outro/sem pista,RENAN FIRMO DE CAMPOS - JUCESP 1194,SÃO PAULO
+bolsadeleiloes.com.br,https://www.bolsadeleiloes.com.br,,ok,outro/sem pista,VIVIANE GARZON CORRÊA - JUCEMG 387/2000,MINAS GERAIS
+bomnegocioleiloes.com.br,https://www.bomnegocioleiloes.com.br,,ok,C (leiloesjudiciais.com.br),MARY FRANCINE AMARAL DA SILVA - JUCESP 1237,SÃO PAULO
+borgerthteixeiraleiloeiros.com.br,https://www.borgerthteixeiraleiloeiros.com.br,,ok,CDN d2khfqh5bqnqgx,EDUARDO RENZULLO BORGERTH TEIXEIRA -JUCERJA 272/2021,RIO DE JANEIRO
+borgesleiloes.com.br,https://www.borgesleiloes.com.br,,ok,outro/sem pista,JESSICA SILVA MARQUES - JUCESP 1186,SÃO PAULO
+br.canvasgaleriadearte.com.br,https://br.canvasgaleriadearte.com.br,,ok,CDN du2us4f94qfno,BRUNO DE MENDONÇA OLIVEIRA - JUCESP 1322,SÃO PAULO
+br.ernanileiloeiro.com.br,https://br.ernanileiloeiro.com.br,,ok,CDN du2us4f94qfno,HORACIO ERNANI RODRIGUES DE MELLO - JUCESP 1362,SÃO PAULO
+brameleiloes.com.br,https://www.brameleiloes.com.br,,ok,outro/sem pista,LEANDRO DIAS BRAME - JUCERJA 130/2006,RIO DE JANEIRO
+brancalliao.com.br,https://brancalliao.com.br,,ok,B (suporteleiloes),NILTON BRANCALLIÃO - JUCESP 728,SÃO PAULO
+brancoperonleiloeiro.com.br,https://www.brancoperonleiloeiro.com.br,,ok,CDN du2us4f94qfno,JOSE ANTONIO PERON - JUCESP 1334,SÃO PAULO
+brasilialeiloes.com.br,https://www.brasilialeiloes.com.br,,ok,E (leiloar),ANDRE GUSTAVO BOUÇAS IGNÁCIO - JCDF 16/2015,DISTRITO FEDERAL
+brasilsulleiloes.com.br,https://www.brasilsulleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,JEAN FERNANDO RIBEIRO PAVESI - MATR. AARC 262,SANTA CATARINA
+brassianileiloes.com.br,https://www.brassianileiloes.com.br,,ok,outro/sem pista,VIVIANE APARECIDA BRASSIANI ENGICHT - MATR. AARC 504,SANTA CATARINA
+braunaleiloes.blogspot.com,https://braunaleiloes.blogspot.com/,,ok,outro/sem pista,BRÁULIO FERREIRA NETO - JCDF 152/2022,"DISTRITO FEDERAL, GOIAS"
+brenolopesleiloes.com.br,https://www.brenolopesleiloes.com.br,,ok,outro/sem pista,BRENO LOPES - JUCESP 1466,SÃO PAULO
+bringelleiloes.com.br,https://www.bringelleiloes.com.br,,ok,D (leilotech),RODRIGO PAES CAMAPUM BRINGEL JUCEG 115/022 - 2022,GOIAS
+britesleiloeiro.com.br,https://www.britesleiloeiro.com.br,,ok,outro/sem pista,ANTONIO CLAUDIO BRITES - JUCERJA 183/2014,RIO DE JANEIRO
+brunameloleiloeira.com.br,https://www.brunameloleiloeira.com.br/,,ok,CDN du2us4f94qfno,BRUNA DE MELO DOS SANTOS - JUCERJA 342/2024,RIO DE JANEIRO
+brunoleiloes.com.br,https://www.brunoleiloes.com.br,,ok,C (leiloesjudiciais.com.br),BRUNO HENRIQUE LOPES - JUCIS 113/2021,"DISTRITO FEDERAL, PARANÁ, NACIONAL"
+bsbleiloes.com.br,https://www.bsbleiloes.com.br,,ok,outro/sem pista,JOSILENE ALVES ARANTES - JUCIS 166/2022,DISTRITO FEDERAL
+bspleiloes.com.br,https://www.bspleiloes.com.br,,ok,outro/sem pista,BIANCA SOARES PAIS DE CARVALHO - JUCERJA 156/2010,RIO DE JANEIRO
+buaizleiloes.com.br,https://www.buaizleiloes.com.br,,ok,B (suporteleiloes),ALEXANDRE BUAIZ NETO - JUCEES 005/1978,ESPÍRITO SANTO
+budanoleiloeiro.com.br,https://www.budanoleiloeiro.com.br,,ok,CDN du2us4f94qfno,FRANCESCO BUDANO JUNIOR - JUCESP 880,SÃO PAULO
+burihamleiloes.com.br,https://www.burihamleiloes.com.br,,ok,outro/sem pista,LAERTE IWAKI BURIHAM - JUCESP Nº 997,SÃO PAULO
+bvcolecionismo.lel.br,https://www.bvcolecionismo.lel.br/,,ok,CDN d2khfqh5bqnqgx,AURÉLIA MARIA SANTOS - MATR. AARC 618,SANTA CATARINA
+bzleiloes.com.br,http://www.bzleiloes.com.br,,ok,outro/sem pista,CAROLINE FERREIRA BARBOZA - JUCEPAR 392/2024,PARANÁ
+c3leiloes.com.br,https://www.c3leiloes.com.br,,ok,outro/sem pista,CARLOS GUSTAVO SANTOS FIEL - JUCESE 01/2008,SERGIPE
+caiapoleiloes.com.br,https://www.caiapoleiloes.com.br,,ok,outro/sem pista,ROSSANA PAIVA BORGES DE OLIVEIRA - JUCIS 141/2022,"DISTRITO FEDERAL, TOCANTINS"
+calilleiloes.com.br,http://www.calilleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,JULIO ABDO COSTA CALIL - JUCEMG 1452/2025,"MINAS GERAIS, NACIONAL"
+camilagaialeiloes.com.br,http://www.camilagaialeiloes.com.br,,ok,outro/sem pista,CAMILA DE MOURA GAIA PELLISSARI - JUCEPAR 376/2023,PARANÁ
+camilaleiloes.com.br,https://www.camilaleiloes.com.br,,ok,outro/sem pista,CAMILA NOGUEIRA LIMA - JUCERJA 297/2022,RIO DE JANEIRO
+canaljudicial.com.br,https://www.canaljudicial.com.br,,ok,outro/sem pista,RENATO SCHLOBACH MOYSÉS - JUCESP 654,SÃO PAULO
+canezinleiloes.com.br,https://www.canezinleiloes.com.br/,,ok,outro/sem pista,SIDNEY CANEZIN - MATR. 07/2003,AMAPÁ
+capitalleiloes.com.br,https://www.capitalleiloes.com.br,,ok,outro/sem pista,ADRIANO DE SOUZA CARDOSO - JCDF 33/2004,DISTRITO FEDERAL
+capitalvalorleiloes.com.br,https://www.capitalvalorleiloes.com.br,,ok,C (leiloesjudiciais.com.br),LEONICE FIXER - JUCEPAR 23/386-L /2023,PARANÁ
+cardosoleiloes.com.br,https://www.cardosoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,EMERSON LOPES CARDOSO - JUCESP 939,SÃO PAULO
+carloferrarileiloes.com.br,https://www.carloferrarileiloes.com.br,,ok,C (leiloesjudiciais.com.br),CARLO FERRARI - JUCIS 183/2023,"DISTRITO FEDERAL, MATO GROSSO DO SUL, NACIONAL"
+carrollruralleiloes.com.br,https://www.carrollruralleiloes.com.br/,,ok,outro/sem pista,UESLEY DA SILVA OLIVEIRA DOS SANTOS - JUCEB 21-8569165,"BAHIA, TOCANTINS"
+casa8leiloes.com.br,https://casa8leiloes.com.br,,ok,outro/sem pista,CAROLINA BARBOSA DA SILVA GAVINO FIGUEIREDO - JUCESP 1170,SÃO PAULO
+casaamarelaleiloes.net.br,https://www.casaamarelaleiloes.net.br,,ok,CDN du2us4f94qfno,FERNANDO PELLONI BARROS DA SILVEINA - JCDF 83/2018,NACIONAL
+casadoleilao.com,https://www.casadoleilao.com,,ok,outro/sem pista,PAULO CASTELAN MINATTO - MATR. AARC 104,SANTA CATARINA
+casaforteleiloes.com.br,https://www.casaforteleiloes.com.br/,,ok,outro/sem pista,JEAN MIGUEL CORRÊA - JUCISRS 354/2017,RIO GRANDE DO SUL
+casaleiloeira.com.br,https://www.casaleiloeira.com.br,,ok,outro/sem pista,DÍLSON MARCOS MOREIRA - JUCEMG 267/1995,MINAS GERAIS
+casapaladino.com.br,https://www.casapaladino.com.br,,ok,CDN du2us4f94qfno,PAULA PALADINO CURIA CONDE SANTOS - JUCESP 1176,SÃO PAULO
+casareisleiloes.com.br,https://www.casareisleiloes.com.br,,ok,B (suporteleiloes),EDUARDO DOS REIS - JUCESP 748,SÃO PAULO
+casarionegroleiloes.com.br,https://www.casarionegroleiloes.com.br,,ok,CDN du2us4f94qfno,JOSE ANTONIO MATTOS SILVA DE MOTTA MAIA - JUCERJA 307/2023,RIO DE JANEIRO
+cassianoleiloes.com.br,https://www.cassianoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,CASSIANO RICARDO DALL AGO E SILVA - JUCEPE 020/2005 (26700000323/2005),PERNAMBUCO
+castrolealleiloes.com.br,https://www.castrolealleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,WALTER FONSECA REZENDE FILHO - JUCERJA98/2002,RIO DE JANEIRO
+catarinaleiloes.com.br,https://www.catarinaleiloes.com.br,https://www.djleilao.com.br/,ok,A (leilaopro / pusher),DIÓGENES VALÉRIO JORGE - MATR. AARC 332,SANTA CATARINA
+ceciliadelzeirleiloes.com.br,https://www.ceciliadelzeirleiloes.com.br,,ok,A (leilaopro / pusher),CECILIA DELZEIR SOBRINHO - JUCEMS 069/2022,"MATO GROSSO DO SUL, NACIONAL"
+celsocunhaleiloes.com.br,https://celsocunhaleiloes.com.br/,,ok,outro/sem pista,CELSO ALVES CUNHA - JUCEC 13/2006,"CEARÁ, PARÁ, PARAIBA, NACIONAL"
+cencin.com.br,https://www.cencin.com.br,,ok,CDN d1mdxpzu4pgcoh,ANDRE CENCIN - JUCESP Nº 1143,SÃO PAULO
+centraldosleiloes.com.br,https://www.centraldosleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,PÉRICLES LUCIANO SANTOS DE JESUS - JUCEB 13/0038512,BAHIA
+centraljudicial.com.br,https://www.centraljudicial.com.br,,ok,outro/sem pista,ANDRÉ SOBREIRA DA SILVA - JUCESP 898,SÃO PAULO
+chuileiloes.com.br,https://www.chuileiloes.com.br,,ok,outro/sem pista,FERNANDO CHUI - JUCIS 172/2023,NACIONAL
+cianacionalleiloes.com.br,https://www.cianacionalleiloes.com.br,,ok,outro/sem pista,ROGERIO RODRIGUES SILVA - JUCESP 1100,SÃO PAULO
+cidafixerleiloes.com.br,https://www.cidafixerleiloes.com.br,,ok,C (leiloesjudiciais.com.br),APARECIDA MARIA FIXER - JUCEMS 016/2008,NACIONAL
+ckleiloes.com.br,https://www.ckleiloes.com.br,,ok,A (leilaopro / pusher),GUILHERME DA COSTA - JUCISRS 167/2000,RIO GRANDE DO SUL
+clademirleiloeiro.com.br,https://www.clademirleiloeiro.com.br,,ok,A (leilaopro / pusher),CLADEMIR DOS SANTOS FLORES - JUCISRS 138/1997,RIO GRANDE DO SUL
+claudiofirminoleiloeiro.com.br,https://www.claudiofirminoleiloeiro.com.br,,ok,CDN du2us4f94qfno,CLAUDIO FIRMINO DE CASTRO - JUCERJA 313/2023,RIO DE JANEIRO
+claudiosantanaleiloeiro.com.br,https://www.claudiosantanaleiloeiro.com.br/,,ok,CDN du2us4f94qfno,CLAUDIO SANTANA DE MORAES - JUCERJA 295/2022,RIO DE JANEIRO
+clovisleiloeiro.com.br,https://www.clovisleiloeiro.com.br,,ok,outro/sem pista,JOSÉ CLÓVIS VAZ DE SOUZA - JUCISRS 126/1996,RIO GRANDE DO SUL
+coimbraleiloes.com.br,https://www.coimbraleiloes.com.br,,ok,outro/sem pista,JONAS COIMBRA DELLA TONIA VICENTE - JUCESP 1228,SÃO PAULO
+colettoleiloes.com.br,https://colettoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,LUIZ GUSTAVO SALLES COLETTO - JUCESP 1516,SÃO PAULO
+coliseumleiloes.com.br,https://www.coliseumleiloes.com.br,,ok,outro/sem pista,ADRIANO SANTOS VENCESLAU DA SILVA - JUCEPE 32/1999 (26700000081),PERNAMBUCO
+colodeteleiloes.com.br,https://colodeteleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,MAURO COLODETE - JUCEES 051/2006,"ESPÍRITO SANTO, PERNAMBUCO"
+colossoleiloes.com.br,https://www.colossoleiloes.com.br,,ok,outro/sem pista,SAMARA BARBOSA ARAÚJO - JUCEP 23/2019,PARAIBA
+compassoleiloes.com.br,https://compassoleiloes.com.br,,ok,outro/sem pista,LUCAS BERNARDES DA SILVA - MATR. AARC 525,SANTA CATARINA
+comunidades.bomvalor.com.br,https://comunidades.bomvalor.com.br/casa-leiloeira/sr-leiloes/,,ok,outro/sem pista,SOSTENES DE ALMEIDA RABELO - JUCESE 003/2013,SERGIPE
+conceitoleiloes.com.br,https://www.conceitoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,MIRIAM APARECIDA TRINDADE GIR - 617,SÃO PAULO
+conradoleiloeiro.com.br,https://www.conradoleiloeiro.com.br,,ok,outro/sem pista,FELIX CONRADO GASSIEBAYLE - JUCERJA 181/2012,RIO DE JANEIRO
+construbemleiloes.com.br,https://www.construbemleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,REGILANE DE ALENCAR MONTEIRO - JUCEC 60,CEARÁ
+corleiloes.com.br,https://corleiloes.com.br,,ok,CDN d335luupugsy2,CINTIA REGINA MARTINS ROMA - JUCESP 1403,SÃO PAULO
+correaleiloes.com.br,https://www.correaleiloes.com.br,,ok,outro/sem pista,ADEMIR MIGUEL CORRÊA - JUCISRS 173,RIO GRANDE DO SUL
+correaquinhonesleiloes.com.br,https://www.correaquinhonesleiloes.com.br,,ok,outro/sem pista,ELOISA AUXILIADORA MENEGASSI CORREA - MATR. AARC 421,SANTA CATARINA
+costanetoleiloeiro.com.br,https://costanetoleiloeiro.com.br,,ok,CDN d335luupugsy2,SEBASTIÃO FELIX DA COSTA NETO - JCDF 09/1990,DISTRITO FEDERAL
+costasalmanleiloes.com.br,https://www.costasalmanleiloes.com.br/,,ok,A (leilaopro / pusher),SOLANGE FIORAVANTE COSTA - JUCISRS 452/2023,RIO GRANDE DO SUL
+cpkleiloes.com.br,https://www.cpkleiloes.com.br/,,ok,A (leilaopro / pusher),CARLOS PINNA DA CONCEIÇÃO - JUCISRS 407,RIO GRANDE DO SUL
+cravoleiloes.com.br,https://www.cravoleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,VIRIATO DOMINGUES CRAVO - JUCEB 15/0559640,"BAHIA, SÃO PAULO"
+crepaldileiloes.com.br,https://www.crepaldileiloes.com.br,,ok,wordpress (site proprio),AMANDA PRISCILA PENA CREPALDI - JUCESP 1001,SÃO PAULO
+crisleiloes.com.br,https://www.crisleiloes.com.br,,ok,B (suporteleiloes),CRISTIANE FRANKLIN SIMÕES - JUCESP 1058,SÃO PAULO
+cristianoescolaleiloes.com.br,https://www.cristianoescolaleiloes.com.br/,,ok,outro/sem pista,CRISTIANO BRANCHIERI ESCOLA - JUCISRS 285/2013,RIO GRANDE DO SUL
+cristinanegreirosleiloes.com.br,https://www.cristinanegreirosleiloes.com.br,,ok,CDN du2us4f94qfno,CRISTINA CRUZ DE NEGREIROS - JUCESP 1224,SÃO PAULO
+crleiloes.com.br,https://www.crleiloes.com.br,,ok,outro/sem pista,CLÁUDIO LUIZ REIS ARAUJO - JUCEMG 658/2008,MINAS GERAIS
+ctmleiloes.com.br,https://ctmleiloes.com.br,,ok,CDN d335luupugsy2,CARINA TOMÉ MATTAR - JUCESP 1400,SÃO PAULO
+curiauleiloes.com.br,https://www.curiauleiloes.com.br,,ok,E (leiloar),JOSÉ CARLOS ZINGRA - MATR. 09/2017,AMAPÁ
+custodioleiloes.leilao.br,https://custodioleiloes.leilao.br/,,ok,outro/sem pista,MARCOS RODRIGO CUSTODIO SOARES - JUCEES 102/2024,"ESPÍRITO SANTO, DISTRITO FEDERAL, MATO GROSSO DO SUL, NACIONAL"
+d1lance.com.br,https://www.d1lance.com.br,,ok,wordpress (site proprio),JOSÉ ROBERTO NEVES AMORIM - JUCESP 1106,SÃO PAULO
+dalaqualeiloes.com.br,https://www.dalaqualeiloes.com.br/,,ok,B (suporteleiloes),ANA MARIA DAL'AQUA PAZ - JUCISRS 409,RIO GRANDE DO SUL
+dalcanaleleiloes.com.br,https://www.dalcanaleleiloes.com.br,,ok,outro/sem pista,LUCAS EDUARDO DALCANALE - JUCEPAR 20/319-L /2020,"PARANÁ, SÃO PAULO, NACIONAL"
+dallagnolleiloes.com.br,https://www.dallagnolleiloes.com.br,,ok,outro/sem pista,LUIZ CARLOS DALL’AGNOL JUCEPAR 639 /2000,PARANÁ
+damasioleiloes.com.br,https://www.damasioleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ROGÉRIO DAMÁSIO DE OLIVEIRA - JUCESP 1021,SÃO PAULO
+damianileiloes.com.br,https://www.damianileiloes.com.br,,ok,outro/sem pista,ROGERIO DAMIANI - MATR. AARC 042,SANTA CATARINA
+danielchaiebleiloeiro.com.br,https://www.danielchaiebleiloeiro.com.br/,,ok,CDN du2us4f94qfno,DANIEL SCHNEIDER CHAIEB - JUCISRS 113/1995,RIO GRANDE DO SUL
+danielgarcialeiloes.com.br,https://danielgarcialeiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,DANIEL ELIAS GARCIA - MATR.15/2021,"AMAPÁ, NACIONAL, PERNAMBUCO"
+dantasleiloes.com.br,https://www.dantasleiloes.com.br,,ok,outro/sem pista,ROBERTA FREITAS DA COSTA DANTAS - JUCESP 1422,SÃO PAULO
+dargentleiloes.net.br,https://www.dargentleiloes.net.br,,ok,CDN d2khfqh5bqnqgx,MARCELO BRIDI - JUCESP 986,SÃO PAULO
+daux.com.br,https://www.daux.com.br,,ok,outro/sem pista,FELIPE GONZAGA DAUX - MATR. AARC 102,SANTA CATARINA
+dbmleiloes.com.br,https://www.dbmleiloes.com.br,,ok,outro/sem pista,DANILLO FABRICIO BALLINI MIANI - JUCESP 1148,SÃO PAULO
+dbsleiloes.com.br,https://www.dbsleiloes.com.br,,ok,outro/sem pista,DANIELLA BIANCHINI SPULDARO - MATR. AARC 214,SANTA CATARINA
+dcmleiloes.com.br,https://www.dcmleiloes.com.br,,ok,B (suporteleiloes),DANIEL CERQUEIRA MENDONÇA - JUCEMA 023/2019,MARANHÃO
+dearaujoleiloes.com.br,https://dearaujoleiloes.com.br,,ok,outro/sem pista,DENISE ARAÚJO DOS SANTOS - JCDF 117/2021,DISTRITO FEDERAL
+deborabarzleiloes.com.br,https://www.deborabarzleiloes.com.br/,,ok,A (leilaopro / pusher),DEBORA REGINA BARZ - MATR. AARC 610,SANTA CATARINA
+dedaloleiloes.com.br,https://dedaloleiloes.com.br,,ok,wordpress (site proprio),JOSE ROBERTO BORTOLETTO JUNIOR - JUCESP 791,SÃO PAULO
+delanoleiloes.com.br,https://delanoleiloes.com.br,,ok,outro/sem pista,ERWIN DELANO FRANCI DI BROTTO - JUCESP 793,SÃO PAULO
+delttaleiloes.com.br,https://www.delttaleiloes.com.br,,ok,outro/sem pista,MARCUS ROGÉRIO ARAÚJO SAMOEL - MATR. AARC 335,SANTA CATARINA
+deluccaleiloes.com.br,https://www.deluccaleiloes.com.br,,ok,A (leilaopro / pusher),GUILHERME ANTONIO SCARPARI DE LUCCA - MATR. AARC 391,SANTA CATARINA
+deonizialeiloes.com.br,https://www.deonizialeiloes.com.br/,,ok,C (leiloesjudiciais.com.br),DEONÍZIA KIRATCH - JUCIS 210/2024,"DISTRITO FEDERAL, NACIONAL"
+depaulaonline.com.br,https://www.depaulaonline.com.br,,ok,outro/sem pista,DANIELE DE LIMA DE PAULA -JUCERJA 131/2007,RIO DE JANEIRO
+desantileiloes.com.br,https://www.desantileiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,FARAH CATARINA VASCONCELOS DE SANTI - JUCESP 949,SÃO PAULO
+deseulance.com,https://deseulance.com,,ok,outro/sem pista,PERSIO BOSCHETTI JUNIOR - JUCESP 678,SÃO PAULO
+deseulance.com.br,https://www.deseulance.com.br,,ok,outro/sem pista,RODRIGO ESPESSATO PEREIRA DA COSTA DANTAS - JUCESP 1455,SÃO PAULO
+desiderioleiloes.com.br,https://www.desiderioleiloes.com.br,,ok,CDN du2us4f94qfno,EMERSON DESIDERIO DOS SANTOS - JUCESP 1456,SÃO PAULO
+desouzaleiloes.com.br,https://www.desouzaleiloes.com.br,,ok,C (leiloesjudiciais.com.br),IGOR ALEXANDRE DE SOUZA SILVA - JUCEMS 061/2021,MATO GROSSO DO SUL
+dfleiloes.com.br,https://www.dfleiloes.com.br,,ok,outro/sem pista,FERNANDO CÉZAR TOBIAS DA SILVA - JCDF 13/1999,DISTRITO FEDERAL
+dhleiloes.com.br,https://dhleiloes.com.br,,ok,CDN d335luupugsy2,DANIEL HAMOUI - JUCISRS 489/2024,RIO GRANDE DO SUL
+diasleiloes.com.br,https://www.diasleiloes.com.br,,ok,C (leiloesjudiciais.com.br),EVERTON DIAS MEDEIROS - JUCEMG 1485/2025,MINAS GERAIS
+diegoaraujoleiloeiro.com.br,https://www.diegoaraujoleiloeiro.com.br,,ok,CDN du2us4f94qfno,DIEGO GONÇALVES ARAUJO - JUCISRS 512/2025,RIO GRANDE DO SUL
+diegoleiloes.com.br,https://diegoleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,DIEGO WOLF DE OLIVEIRA - JUCEG 147/024 - 2024,"GOIAS, PARANÁ, SANTA CATARINA"
+djanirleiloes.com.br,https://www.djanirleiloes.com.br,https://www.darosleiloes.com.br/,ok,outro/sem pista,DJANIR DA RÓS - JUCEES 002/1976,ESPÍRITO SANTO
+dldleiloeiro.com.br,https://www.dldleiloeiro.com.br/,,ok,A (leilaopro / pusher),DANIEL LAZOWNIK DUARTE - JUCISRS 197,RIO GRANDE DO SUL
+dmleiloesjudiciais.com.br,https://www.dmleiloesjudiciais.com.br,https://rosioliveiraleiloes.com.br/,ok,C (leiloesjudiciais.com.br),DANYLLO DE OLIVEIRA MAIA - JUCIC 111/2021,"NACIONAL, TOCANTINS"
+doleiloes.com.br,https://doleiloes.com.br,,ok,C (leiloesjudiciais.com.br),DANIEL OLIVEIRA JÚNIOR - JUCIS 114/2021,DISTRITO FEDERAL
+donhaleiloes.com,https://www.donhaleiloes.com,,ok,wordpress (site proprio),MIGUEL DONHA JUNIOR - JUCEPAR 14/256-L /2014,PARANÁ
+donizetteleiloes.com.br,https://www.donizetteleiloes.com.br,,ok,outro/sem pista,ULISSES DONIZETE RAMOS - JUCEMG 1242/2021,"NACIONAL, GOIAS"
+douglasleiloeiro.com.br,https://www.douglasleiloeiro.com.br,,ok,B (suporteleiloes),DOUGLAS TUPINAMBÁ CAMARGO - JUCESP 424,SÃO PAULO
+doulhetresleiloes.com.br,https://doulhetresleiloes.com.br,,ok,CDN d335luupugsy2,EDUARDA GODOY DE SOUZA - JUCESP 1373,SÃO PAULO
+drleiloes.com.br,https://www.drleiloes.com.br,,ok,outro/sem pista,CARLOS ALBERTO MADUREIRA DE OLIVEIRA - JUCESP 838,SÃO PAULO
+dsleiloes.com.br,https://www.dsleiloes.com.br,,ok,D (leilotech),DEYSE SCHEERER PIERNOZKA KULTZ - JUCEPAR 19/310-L/2019,PARANÁ
+du-ze.com,https://www.du-ze.com,,ok,CDN d2khfqh5bqnqgx,LUCAS DE OLIVEIRA MANGUALDE - JUCEMG 1159/2019,MINAS GERAIS
+duarteleiloes.com.br,https://www.duarteleiloes.com.br,,ok,outro/sem pista,TATIANE DOS SANTOS DUARTE - MATR. AARC 301,SANTA CATARINA
+duplaleiloes.com.br,https://www.duplaleiloes.com.br,,ok,CDN du2us4f94qfno,BERNARDO CUNHA DE AGUIAR - JUCERJA 126/2017,RIO DE JANEIRO
+dutraleiloes.com,https://dutraleiloes.com,,ok,wordpress (site proprio),LUIZ FERNANDO MOREIRA DUTRA - JUCESP 329,SÃO PAULO
+duxleiloes.com.br,https://www.duxleiloes.com.br/externo/,,ok,outro/sem pista,KAIO ALBUQUERQUE ROSA BOTELHO - JUCIS 167/2022,"DISTRITO FEDERAL, GOIAS"
+e-leiloeiro.leilao.br,https://www.e-leiloeiro.leilao.br/,,ok,G (e-leiloes),ANDERSON LOPES DE PAULA - JUCEG 160/024 - 2024,"GOIAS, NACIONAL, DISTRITO FEDERAL"
+e-leiloes.com.br,https://www.e-leiloes.com.br,,ok,wordpress (site proprio),ANDERSON LOPES DE PAULA - MATR. AARC 469,SANTA CATARINA
+eckertleiloes.com.br,https://www.eckertleiloes.com.br,,ok,outro/sem pista,MARCIANO MAURO PAGLIARINI - JUCEPAR 23/365-L /2023,"PARANÁ, NACIONAL"
+ecoleiloes.com.br,http://www.ecoleiloes.com.br/,,ok,outro/sem pista,ALESSANDRA BENEDITA DE SOUSA CASADO - JUCEMG 1289/2022,MINAS GERAIS
+edgarcarvalholeiloeiro.com.br,https://www.edgarcarvalholeiloeiro.com.br,,ok,outro/sem pista,EDGAR DE CARVALHO JUNIOR -JUCERJA 32/1983,RIO DE JANEIRO
+ednleiloes.com.br,https://www.ednleiloes.com.br,,ok,CDN d335luupugsy2,EDILENE NAZARÉ SILVA - JUCEPA 20160067480/2016,PARÁ
+eduardocalixto.com.br,https://eduardocalixto.com.br,,ok,wordpress (site proprio),EDUARDO CALIXTO DE SOUZA - JUCESP 883,SÃO PAULO
+eduardosorgileiloeiro.com.br,https://www.eduardosorgileiloeiro.com.br,,ok,outro/sem pista,CARLOS EDUARDO SORGI DA COSTA - JUCESP 1039,SÃO PAULO
+eduardovivian.com.br,https://www.eduardovivian.com.br,,ok,A (leilaopro / pusher),EDUARDO VIVIAN - JUCISRS 132/1996,RIO GRANDE DO SUL
+eixoleiloes.com.br,https://www.eixoleiloes.com.br,,ok,outro/sem pista,FREDERICO GUSTAVO FONSECA IUNES - JCDF 91/2018,DISTRITO FEDERAL
+elance.com.br,https://www.elance.com.br,,ok,outro/sem pista,CRISTINA ANDRADE POMPEU - JUCESP 1510,SÃO PAULO
+elydaluzramos.com.br,https://www.elydaluzramos.com.br,,ok,outro/sem pista,ELY DA LUZ RAMOS - MATR. AARC 373,SANTA CATARINA
+emersonoliveira.com.br,https://emersonoliveira.com.br,,ok,CDN d335luupugsy2,EMERSON MOREIRA DE OLIVEIRA - JUCEMG 386/2000,MINAS GERAIS
+emiliomatos.com.br,https://emiliomatos.com.br/,,ok,outro/sem pista,EMÍLIO MATOS ROCHA -JUCEB 22/4483030,BAHIA
+ericosobral.com.br,https://www.ericosobral.com.br/home,,ok,outro/sem pista,ÉRICO SOBRAL SOARES - 207/2024,"DISTRITO FEDERAL, NACIONAL, TOCANTINS"
+errolflynnleiloes.com.br,https://www.errolflynnleiloes.com.br,,ok,CDN du2us4f94qfno,ERROL FLYNN LOPES PEREIRA DOS REIS - JUCEMG 653/2008,MINAS GERAIS
+esleiloes.com.br,https://www.esleiloes.com.br,,ok,B (suporteleiloes),SÉRGIO DE PAULA PEREIRA - JUCEES 008/1984,ESPÍRITO SANTO
+espressoleiloes.com.br,https://www.espressoleiloes.com.br,https://www.michelesandorleiloes.com.br/,ok,A (leilaopro / pusher),MICHELE PACHECO DA ROSA SANDOR - MATR. AARC 358,SANTA CATARINA
+ethosleiloes.com.br,https://www.ethosleiloes.com.br,,ok,B (suporteleiloes),JULIANA HERNANDEZ BORGES - JUCESP 1160,SÃO PAULO
+euamoleilao.com.br,https://www.euamoleilao.com.br,,ok,outro/sem pista,BRUNO DE CAMPOS - JUCESP 1417,NACIONAL
+euroleiloes.com.br,https://euroleiloes.com.br,,ok,outro/sem pista,FRANCISCO VILANOVA ALVES - JUCEMS 051/2021,MATO GROSSO DO SUL
+eustacio.com.br,https://eustacio.com.br/,,bloqueou o robo (429),bloqueou o robo,EUSTÁCIO MEDEIROS NEVES - JUCEB 01/0920285,BAHIA
+evaleiloes.com.br,https://www.evaleiloes.com.br/,,ok,outro/sem pista,EVA DELMINDA STANGHERLIN - JUCISRS 192/2003,RIO GRANDE DO SUL
+evandromuckleiloes.blogspot.com,https://evandromuckleiloes.blogspot.com,,ok,outro/sem pista,EVANDRO SCHAEFFER MUCK - JUCISRS 166/2000,RIO GRANDE DO SUL
+evanioalvesleiloeiro.com.br,https://www.evanioalvesleiloeiro.com.br,,ok,CDN d2khfqh5bqnqgx,EVANIO ALVES PEREIRA - JUCERJA 275/2021,RIO DE JANEIRO
+extrajustleiloes.com.br,https://www.extrajustleiloes.com.br,,ok,CDN d335luupugsy2,ANGELA EIKO INOUE DOS SANTOS - JUCESP 1144,SÃO PAULO
+fabianebaldisseraleiloes.com.br,https://www.fabianebaldisseraleiloes.com.br,,ok,outro/sem pista,FABIANE TISSIANI BALDISSERA DE SOUZA - MATR. AARC 086,SANTA CATARINA
+fabianoayuppleiloeiro.com.br,https://www.fabianoayuppleiloeiro.com.br,,ok,outro/sem pista,FABIANO AYUPP MAGALHÃES - JUCERJA 182/2013,RIO DE JANEIRO
+fabiobarbosaleiloes.com.br,https://www.fabiobarbosaleiloes.com.br,,ok,C (leiloesjudiciais.com.br),FÁBIO GONÇALVES BARBOSA - JUCEPAR 12/042-L/2012,NACIONAL
+fabioguimaraesleiloes.com.br,https://www.fabioguimaraesleiloes.com.br,,ok,wordpress (site proprio),FÁBIO GUIMARÃES DE CARVALHO - JUCEMG 446/2001,MINAS GERAIS
+fabioleiloes.com.br,https://fabioleiloes.com.br/,,ok,C (leiloesjudiciais.com.br),FÁBIO MANOEL GUIMARÃES - JUCEB 23/2228302,"BAHIA, DISTRITO FEDERAL, RIO DE JANEIRO, NACIONAL"
+fabriccaleiloes.com.br,https://www.fabriccaleiloes.com.br,,ok,outro/sem pista,VANESSA PRISCILA BRASSIANI - MATR. AARC 451,SANTA CATARINA
+facanhaleiloes.com.br,https://www.facanhaleiloes.com.br,,ok,B (suporteleiloes),CRISTINA FAÇANHA - JUCERJA 175/2012,RIO DE JANEIRO
+faleiloes.com.br,https://www.faleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,FLARES AGUIAR DA SILVA - JUCEMS 073/2023,MATO GROSSO DO SUL
+falleirosleiloes.com.br,https://www.falleirosleiloes.com.br/,,ok,B (suporteleiloes),ANDERSON DOUGLAS GALI FALLEIROS - JUCEB 20/3111893,"BAHIA, SANTA CATARINA, NACIONAL"
+fantinattoleiloes.com.br,https://www.fantinattoleiloes.com.br/externo/,,ok,E (leiloar),CARLOS ROBERTO FANTINATO - 06/2002,AMAPÁ
+fauthleiloes.com.br,https://fauthleiloes.com.br,,ok,wordpress (site proprio),ANTÔNIO CARLOS FAUTH - JUCISRS 136/1997,RIO GRANDE DO SUL
+favaretoleiloes.com.br,https://www.favaretoleiloes.com.br,,ok,outro/sem pista,LUIZ FERNANDO FAVARETO - JUCEPAR 05/002-L /2005,PARANÁ
+fbleiloes.com.br,https://www.fbleiloes.com.br,,ok,outro/sem pista,FRIDA CRISTIAN PEREIRA BECKER - MATR. AARC 353,SANTA CATARINA
+felipefrazao.com.br,https://felipefrazao.com.br,,ok,outro/sem pista,CARLOS FELIPE AUGUSTO SANTOS FRAZAO PEREIRA BORGES JUCESP 855,SÃO PAULO
+feliperottaleiloes.com.br,https://www.feliperottaleiloes.com.br,,ok,A (leilaopro / pusher),FELIPE ROTTA - JUCISRS 246/2009,RIO GRANDE DO SUL
+fernandafreireleiloes.com.br,https://www.fernandafreireleiloes.com.br,,ok,outro/sem pista,FERNANDA JOSE DA SILVA FREIRE - JUCERJA 276/2021,RIO DE JANEIRO
+fernandaleiloes.lel.br,https://www.fernandaleiloes.lel.br/,,ok,A (leilaopro / pusher),FERNANDA TERRES DE PAULA - JUCISRS 148/1998,RIO GRANDE DO SUL
+fernandobraga.lel.br,https://www.fernandobraga.lel.br,,ok,outro/sem pista,FERNANDO MOREIRA BRAGA - JUCERJA 74/1997,RIO DE JANEIRO
+fernandoleiloeiro.com.br,https://www.fernandoleiloeiro.com.br/online/1/1/,,ok,B (suporteleiloes),FERNANDO CAETANO MOREIRA FILHO - JUCEAC NR. 26,"ACRE, NACIONAL"
+ferrarileiloes.com.br,https://www.ferrarileiloes.com.br,,ok,outro/sem pista,ALESSANDRO FERRARI - JUCESP 1219,SÃO PAULO
+ferrazleiloes.com.br,https://www.ferrazleiloes.com.br,,ok,CDN du2us4f94qfno,ANDREA FERRAZ DE ALBUQUERQUE - MATR. AARC 508,SANTA CATARINA
+ferreiraleiloes.com.br,https://www.ferreiraleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,PRISCILLA LOPES RIBEIRO FERREIRA - JUCEMG 1052/2017,"MINAS GERAIS, SANTA CATARINA"
+ferronatoleiloes.com.br,https://www.ferronatoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,LEANDRO FERRONATO - JUCISRS 127/1996,RIO GRANDE DO SUL
+fidalgoleiloes.com.br,https://fidalgoleiloes.com.br/index.php,,ok,outro/sem pista,DOUGLAS JOSÉ FIDALGO - JUCIS 222/2025,"DISTRITO FEDERAL, NACIONAL"
+fidelisleiloes.com.br,https://www.fidelisleiloes.com.br,,ok,C (leiloesjudiciais.com.br),EDEYLSON PEIXOTO FIDELIS - JUCEP 22/2019,"PARAIBA, RIO GRANDE DO NORTE, NACIONAL"
+finattoleiloes.com.br,https://www.finattoleiloes.com.br/,,ok,outro/sem pista,ARGEMIRO LUIZ FINATTO - JUCISRS 231/2008,RIO GRANDE DO SUL
+fkleiloes.com.br,http://www.fkleiloes.com.br/,,ok,outro/sem pista,FLAVIA KLOCKNER RODRIGUES - JUCEPAR 411/2025,PARANÁ
+flaviocostaleiloes.com.br,https://flaviocostaleiloes.com.br/,,ok,outro/sem pista,FLÁVIO ALEXANDRE ALVES DA COSTA E SILVA - JUCEB - 029/2024,BAHIA
+flaviogarcia.lel.br,http://www.flaviogarcia.lel.br,,ok,outro/sem pista,FLÁVIO BITTENCOURT GARCIA - JUCISRS 93/1994,RIO GRANDE DO SUL
+flexleiloes.com.br,https://www.flexleiloes.com.br,,ok,F (softgt),JOSÉ LUIZ PEREIRA VIZEU - JCDF 37/2005,NACIONAL
+flowleiloes.com.br,https://flowleiloes.com.br/home,,bloqueou o robo (522),bloqueou o robo,TIAGO VASCONCELOS SILVA - JUCEMA 054/2025,MARANHÃO
+formulaleiloes.com.br,https://www.formulaleiloes.com.br,,ok,outro/sem pista,ARÍDINA MARIA DO AMARAL - MATR. AARC,SANTA CATARINA
+foxleiloes.com.br,https://www.foxleiloes.com.br,,ok,outro/sem pista,MAURICIO GUERRA ALVES - MATR. AARC 422,SANTA CATARINA
+franciscodavidleiloeiro.com.br,https://franciscodavidleiloeiro.com.br,,ok,CDN d335luupugsy2,FRANCISCO DAVID BATISTA DE SOUZA - JUCEMG 1187/2020,MINAS GERAIS
+francoleiloes.com.br,https://www.francoleiloes.com.br,,ok,B (suporteleiloes),FERNANDA DE MELLO FRANCO,MINAS GERAIS
+frankfurtleiloes.com.br,https://www.frankfurtleiloes.com.br,,ok,CDN du2us4f94qfno,ALEXANDRE JOSE MENESES FRANÇA DOS SANTOS - JUCEPAR Nº 23/366-L/2023,PARANÁ
+franklinleiloes.com.br,https://www.franklinleiloes.com.br,,ok,B (suporteleiloes),RENATA FRANKLIN SIMÕES - JUCESP Nº 1.040,SÃO PAULO
+fredericofaria.com.br,https://fredericofaria.com.br,,ok,outro/sem pista,FREDERICO DE ASSIS FARIA - JUCEMG 1171/2020,MINAS GERAIS
+fredericoleiloes.com.br,https://www.fredericoleiloes.com.br,,ok,outro/sem pista,FREDERICO ALBERT KRAUSEGG NEVES JUCEG: 090/021 - 2021,GOIAS
+freitasleiloeiro.com.br,https://www.freitasleiloeiro.com.br,,ok,outro/sem pista,ALESSANDRA CRISTHINA MACEDO DE FREITAS - JUCESP 668,NACIONAL
+fumagallileiloes.com.br,https://www.fumagallileiloes.com.br/,,ok,outro/sem pista,ODILSON FUMAGALLI AVILA - JUCISRS 357/2017,RIO GRANDE DO SUL
+fvleiloes.com.br,https://www.fvleiloes.com.br,,ok,outro/sem pista,FLAVIA CARDOSO SOARES - JUCESP 948,SÃO PAULO
+gabrielamartinsleiloeira.com.br,https://www.gabrielamartinsleiloeira.com.br,,ok,CDN du2us4f94qfno,GABRIELA BENTO DE BRITO MARTINS - JUCERJA 327/2023,RIO DE JANEIRO
+gabrielleiloeiro.com.br,https://www.gabrielleiloeiro.com.br,,ok,outro/sem pista,GABRIEL COSTA MENDES DA SILVA -JUCERJA 244/2019,RIO DE JANEIRO
+gabrielleiloes.com.br,https://www.gabrielleiloes.com.br/,,ok,A (leilaopro / pusher),GABRIEL SILVA DA ROSA - JUCISRS 276/2011,RIO GRANDE DO SUL
+gabrielrota.com.br,https://gabrielrota.com.br,,ok,CDN du2us4f94qfno,GABRIEL ROTA GOTS GUIMARÃES - JUCESP 1438,SÃO PAULO
+gabrieltorresleiloes.com.br,https://gabrieltorresleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,GABRIEL ROBERTO TORRES TRIVILATO -JUCESP 12174,SÃO PAULO
+gaialeiloes.com.br,https://www.gaialeiloes.com.br,,ok,outro/sem pista,PRISCILA DA SILVA JORDÃO - JUCESP 1.081,SÃO PAULO
+galeriaalphaville.com.br,https://www.galeriaalphaville.com.br,,ok,outro/sem pista,CRISTINA MARIA ANTUNES GOSTON -JUCERJA 108/2004,RIO DE JANEIRO
+galvanileiloes.com.br,https://www.galvanileiloes.com.br/,,ok,C (leiloesjudiciais.com.br),RAFAEL GALVANI FERREIRA - MATR. 10/2021,"AMAPÁ, PARÁ, PARANÁ, NACIONAL"
+gbleiloes.com.br,https://www.gbleiloes.com.br,,ok,outro/sem pista,GUSTAVO BOLZAN - JUCEES 073/2020,ESPÍRITO SANTO
+gdleiloes.com.br,https://www.gdleiloes.com.br,,ok,outro/sem pista,GUILHERME DE ARAÚJO DOMINGOS - JUCEPAR 245/2013,PARANÁ
+gelsonleiloes.com.br,https://gelsonleiloes.com.br,https://shopleiloes.leilao.br/,ok,D (leilotech),GELSON BOURSCHIET - JUCEPAR 23/379-L/2023,PARANÁ
+geraldasouzaleiloes.com.br,https://www.geraldasouzaleiloes.com.br/,,ok,A (leilaopro / pusher),GERALDA LAUDELINA DE SOUZA - JUCEG 165/025 - 2025,GOIAS
+gestaodeleiloes.com.br,https://www.gestaodeleiloes.com.br,,ok,B (suporteleiloes),AYRTON DE SOUZA PORTO FILHO - JUCEES 058/2014,ESPÍRITO SANTO
+gestordeleiloes.com.br,https://www.gestordeleiloes.com.br,,ok,outro/sem pista,EDUARDO DE WERK - MATR. AARC 190,SANTA CATARINA
+gestorleiloes.com.br,http://www.gestorleiloes.com.br/,,ok,A (leilaopro / pusher),SÉRGIO RICARDO DE BRITO BORGES - JUCISRS 398/2019,RIO GRANDE DO SUL
+gfleiloes.com.br,https://www.gfleiloes.com.br,,ok,B (suporteleiloes),BRIAN GALVÃO FROTA JUCEG 134/023 - 2023,NACIONAL
+ghisimachadoleiloes.com.br,https://ghisimachadoleiloes.com.br,,ok,wordpress (site proprio),MARCO ANTÔNIO GHISI MACHADO - MATR.AARC 304,SANTA CATARINA
+ghvmleiloes.com.br,https://www.ghvmleiloes.com.br,,ok,outro/sem pista,GUSTAVO HENRIQUE VALENÇA DE MELO - JUCEPE 08/2009,PERNAMBUCO
+gilsonleiloes.com.br,https://www.gilsonleiloes.com.br,,ok,C (leiloesjudiciais.com.br),GILSON KENITI INUMARU - JUCEPAR 22/349-L/2022,PARANÁ
+giordanoleiloes.com.br,https://www.giordanoleiloes.com.br,,ok,C (leiloesjudiciais.com.br),GIORDANO BRUNO COAN AMADOR - JUCEMG 1219/2021,NACIONAL
+giulianoferronato.com.br,https://www.giulianoferronato.com.br/,https://www.ferronato.leilao.br/,ok,outro/sem pista,GIULIANO FERRONATO - JUCISRS 388/2018,RIO GRANDE DO SUL
+glleiloes.com.br,https://www.glleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,MAURICIO GOMES LEITEIRO - JUCESP 665,SÃO PAULO
+gmleiloes.com.br,https://www.gmleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,OSVALDO APARECIDO ALBINO - JUCESP 699,SÃO PAULO
+goldenbrazilleiloes.com.br,https://goldenbrazilleiloes.com.br,,ok,A (leilaopro / pusher),ANDERSON LUCHTENBERG - JUCEPAR 427/25,"PARANÁ, SANTA CATARINA, NACIONAL"
+goldenlance.com.br,https://www.goldenlance.com.br,,ok,B (suporteleiloes),CRISTIANO GOMES FERREIRA - JUCESP 1191,SÃO PAULO
+gondololeiloes.lel.br,https://www.gondololeiloes.lel.br,,ok,CDN d2khfqh5bqnqgx,LUCAS ROLNIK DE CARVALHO - JUCESP 979,SÃO PAULO
+gpleiloes.com.br,https://www.gpleiloes.com.br,,ok,outro/sem pista,CAROLINA CAMARGOS MARQUES FLORENTINO -JUCEMG 997/2015,NACIONAL
+granadoleiloes.com.br,https://www.granadoleiloes.com.br,,ok,CDN d335luupugsy2,RICARDO LUCAS GRANADO DA SILVA - JUCESP 974,SÃO PAULO
+grandesleiloes.com.br,https://www.grandesleiloes.com.br,,ok,outro/sem pista,JACQUES JOCHIMS FERNANDES - JUCISRS 154/1999,NACIONAL
+grimaldileiloeiro.com.br,https://www.grimaldileiloeiro.com.br,,ok,CDN du2us4f94qfno,FELIPE BARRA PINTO - JUCERJA 250/2019,RIO DE JANEIRO
+grleiloes.com,https://www.grleiloes.com,,ok,CDN d1mdxpzu4pgcoh,GUSTAVO MARTINS ROCHA - JUCEES 090/2023,NACIONAL
+grupoarremateleiloes.com.br,https://www.grupoarremateleiloes.com.br,,ok,outro/sem pista,FERNANDO CABEÇAS BARBOSA - JUCESP 833,SÃO PAULO
+grupobraleiloes.com.br,https://www.grupobraleiloes.com.br,,bloqueou o robo (403),bloqueou o robo,ANDRE AMARAL BARROS - JUCESP 1164,SÃO PAULO
+grupocarvalholeiloes.com.br,https://www.grupocarvalholeiloes.com.br,,ok,outro/sem pista,BEATRIZ SILVA CARVALHO - JUCEPAR 22/342-L /2022,PARANÁ
+gsleiloes.com.br,https://gsleiloes.com.br,,ok,outro/sem pista,GIOVANE SPANNER - JUCISRS 519/2025,RIO GRANDE DO SUL
+gtleiloes.com.br,https://www.gtleiloes.com.br,,ok,A (leilaopro / pusher),GILMAR THUME - JUCISRS 238/2009,RIO GRANDE DO SUL
+guariglialeiloes.com.br,https://www.guariglialeiloes.com.br/,,ok,outro/sem pista,ANTONIO LUIZ GUARIGLIA - JUCEB 22/4693786,"BAHIA, SÃO PAULO"
+gustavoleiloeiro.lel.br,https://www.gustavoleiloeiro.lel.br,https://gustavoleiloeiro.com.br,ok,outro/sem pista,GUSTAVO PORTELLA LOURENÇO - JUCERJA 105/2004,RIO DE JANEIRO
+gustavoreisleiloes.com.br,https://www.gustavoreisleiloes.com.br,,ok,B (suporteleiloes),GUSTAVO CRISTIANO SAMUEL DOS REIS - MATR. AARC 407,SANTA CATARINA
+gutembergaraujoleiloes.com.br,https://www.gutembergaraujoleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,GUTEMBERG DA SILVA ARAÚJO - JUCEB 19/5268148,BAHIA
+hallalleiloes.com.br,https://www.hallalleiloes.com.br/,,ok,outro/sem pista,VIVIANE TEIXEIRA PRATES HALLAL - JUCISRS 479/2024,"RIO GRANDE DO SUL, SANTA CATARINA"
+hammer.lel.br,https://www.hammer.lel.br/,,ok,CDN d1mdxpzu4pgcoh,RODRIGO SCHMITZ - JUCEB 21/7511260,NACIONAL
+hansleiloeiro.com.br,https://www.hansleiloeiro.com.br,,ok,CDN d1mdxpzu4pgcoh,ANTONIO EMIDIO DOS SANTOS - JUCEMG 1328/2022,MINAS GERAIS
+hastaleiloes.com.br,https://www.hastaleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,HILDA EMÍLIA DE SOUZA COSTA LIMA -JUCEB- 01910/86,BAHIA
+hastapublica.com.br,https://www.hastapublica.com.br,,ok,outro/sem pista,"EUCLIDES MARASCHI JUNIOR, JUCESP 819","NACIONAL, RIO GRANDE DO SUL, SANTA CATARINA"
+hastapublica.lel.br,https://www.hastapublica.lel.br,,ok,A (leilaopro / pusher),GIOVANNI SILVA WERSDOERFER-MATR. AARC 141,SANTA CATARINA
+hatoryleiloes.com.br,https://www.hatoryleiloes.com.br/externo/,,ok,E (leiloar),CLAUBERTO FERNANDES NASCIMENTO JÚNIOR - JUCEB 14/0473866,"BAHIA, MINAS GERAIS"
+hcleiloes.com.br,https://hcleiloes.com.br,,ok,outro/sem pista,HERCULES VALAZUELA COUTINHO - JUCEMS 059/2021,MATO GROSSO DO SUL
+hdleiloes.com.br,https://www.hdleiloes.com.br,,ok,C (leiloesjudiciais.com.br),HIDIRLENE DUSZEIKO - JUCEES 052/2007,ESPÍRITO SANTO
+ibecleiloes.com.br,https://www.ibecleiloes.com.br,,ok,B (suporteleiloes),LUIZ FERNANDO FRANGE ABRAHÃO - JUCEMS 076/2023,"MATO GROSSO DO SUL, NACIONAL"
+impactoleiloes.com.br,https://impactoleiloes.com.br,,ok,B (suporteleiloes),RENATA FRANKLIN SIMÕES - JUCESP Nº 1.040,SÃO PAULO
+ineuleiloes.com.br,https://www.ineuleiloes.com.br/,,ok,outro/sem pista,LUANA VIDAL INEU - JUCISRS 272/2011,RIO GRANDE DO SUL
+infinityleiloes.com.br,https://infinityleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,CARLOS AUGUSTO RIBEIRO LIMA - JUCEC 48,"CEARÁ, NACIONAL"
+iniciativabr.com.br,https://www.iniciativabr.com.br,,ok,outro/sem pista,IGOR BARROS DE MIRANDA CARVALHO - JUCESP N° 1300,SÃO PAULO
+innovaleiloes.com.br,https://www.innovaleiloes.com.br,,ok,outro/sem pista,VILTON PEREIRA DA SILVA - JUCEG 008/095 - 1995,GOIAS
+inovaleilao.com.br,https://www.inovaleilao.com.br,,ok,B (suporteleiloes),DIOGO MATTOS DIAS MARTINS - JUCEAL 02/2023 / JUCEPE 381,NACIONAL
+insigneleiloes.com.br,https://www.insigneleiloes.com.br,,ok,B (suporteleiloes),CESAR AUGUSTO DE SOUZA SANTOS -´JUCESP 1458,SÃO PAULO
+ipcleiloes.com.br,https://www.ipcleiloes.com.br,,ok,E (leiloar),CIBELE RIGOLIN PEREIRA DE FIGUEIREDO - JUCEMS 038/2019,MATO GROSSO DO SUL
+isabelleiloes.com.br,https://isabelleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,MARIA ISABEL BRITO MENDES PALMA SOEIRO - JUCEB 20/2734854,BAHIA
+isacleiloes.com.br,https://www.isacleiloes.com.br,,ok,outro/sem pista,ISAC VICENTE DA SILVA - JUCEMG 890/2012,MINAS GERAIS
+isaiasleiloes.com.br,https://www.isaiasleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ISAÍAS ROSA RAMOS JÚNIOR - JUCEMG 831/2010,MINAS GERAIS
+israelleiloes.com.br,https://www.israelleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,MARCOS ALVES DOS SANTOS - JUCESP 1467,SÃO PAULO
+italoleiloes.com,https://www.italoleiloes.com/,,ok,CDN d1mdxpzu4pgcoh,ÍTALO TRINDADE MOURA - JUCEPI 11/2006,PIAUÍ
+jacleiloes.com.br,https://www.jacleiloes.com.br,,ok,outro/sem pista,JEFFERSON ADRIANO DA COSTA- JUCEPAR 20/325-L /2020,PARANÁ
+jbiglesias.com.br,https://www.jbiglesias.com.br,,ok,CDN d2khfqh5bqnqgx,JOSE MANOEL BOTANA IGLESIAS - JUCESP 257,SÃO PAULO
+jdleiloes.com.br,https://www.jdleiloes.com.br/,,ok,C (leiloesjudiciais.com.br),JOSÉ DAVID GONÇALVES DE MELO JUCEB 19/5569504,"BAHIA, PERNAMBUCO, PIAUÍ, NACIONAL"
+jeleiloes.com.br,https://www.jeleiloes.com.br,,ok,outro/sem pista,JORGE VITORIO ESPOLADOR - JUCEPAR 13/246-L/2013,PARANÁ
+jfleiloeira.com.br,https://www.jfleiloeira.com.br,,ok,CDN d2khfqh5bqnqgx,JULIA SILVA ALVES DA FONSECA - JUCESP 1420,SÃO PAULO
+jgcargneluttileiloes.com.br,https://www.jgcargneluttileiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,JOÃO GUILHERME CARGNELUTTI - JUCISRS 326/2016,RIO GRANDE DO SUL
+jhcleiloeirooficial.lel.br,https://www.jhcleiloeirooficial.lel.br,,ok,A (leilaopro / pusher),JOÃO HONOR COIROLLO DE SOUZA - JUCISRS 118/1995,RIO GRANDE DO SUL
+jjleiloeiro.com.br,https://www.jjleiloeiro.com.br,,ok,outro/sem pista,JOSE ANTONIO DE SOUZA AMADOR JUNIOR - JUCERJA 322/2023,RIO DE JANEIRO
+jmfleiloes.com.br,https://www.jmfleiloes.com.br,,ok,outro/sem pista,JOÃO VITOR MARTINS FERREIRA - JUCEPAR 21/331-L /2021,PARANÁ
+jmleiloes.com.br,https://www.jmleiloes.com.br,https://www.jmleiloes.leilao.br/,ok,outro/sem pista,JONEY MARCELO LOPES FERREIRA - JUCEPAR 19/302-L /2019,PARANÁ
+joaodefrancoleiloeiro.com.br,https://www.joaodefrancoleiloeiro.com.br,,ok,CDN d2khfqh5bqnqgx,JOÃO MACIEL FERNANDES DE FRANCO - JUCERJA 252/2019,RIO DE JANEIRO
+joaoemilio.com.br,https://www.joaoemilio.com.br,,ok,CDN d1mdxpzu4pgcoh,JOÃO EMILIO DE OLIVEIRA FILHO - JUCDRJA 45/1986,RIO DE JANEIRO
+joaoluizleiloes.com.br,https://www.joaoluizleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,JOÃO LUIZ DE OLIVEIRA - JUCEPAR 11/041-L /2012,PARANÁ
+jocaleiloesagro.com.br,https://www.jocaleiloesagro.com.br/,,ok,CDN d1mdxpzu4pgcoh,JOÃO LUIZ DE FRANÇA NETO JUCEB 17/0395634,"BAHIA, TOCANTINS"
+jonas.lel.br,https://www.jonas.lel.br,,ok,outro/sem pista,JONAS ROSA PEREIRA - JUCESP 1060,SÃO PAULO
+jonasleiloeiro.com.br,https://www.jonasleiloeiro.com.br/online/1/1/,,ok,B (suporteleiloes),JONAS GABRIEL ANTUNES MOREIRA - JUCEAC NR. 27,NACIONAL
+jorgebrasil.lel.br,https://www.jorgebrasil.lel.br,,ok,outro/sem pista,JORGE SIDIRLEI DE GODOY BRASIL - JUCISRS 160/2000,RIO GRANDE DO SUL
+jorgemarcoleiloes.com.br,https://www.jorgemarcoleiloes.com.br,,ok,D (leilotech),JORGE MARCO AURELIO BIAVATI - JUCEMG 1299/2022,NACIONAL
+joserodovalholeiloes.com.br,https://www.joserodovalholeiloes.com.br,,ok,C (leiloesjudiciais.com.br),JOSÉ ANTÔNIO RODOVALHO JÚNIOR - JUCEMG 862/2012,"MINAS GERAIS, NACIONAL"
+josimarleiloeiro.com.br,https://www.josimarleiloeiro.com.br,,ok,outro/sem pista,JOSIMAR DE AZEVEDO SANTOS - JUCERJA 81/1999,RIO DE JANEIRO
+jpjoiasepedrasleiloes.com.br,https://www.jpjoiasepedrasleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,ADRIANA RODRIGUES CONRADO - JUCESP 1212,SÃO PAULO
+jrleiloes.com.br,http://www.jrleiloes.com.br/,,ok,outro/sem pista,JOYCE RIBEIRO - JUCISRS 222/2018,"RIO GRANDE DO SUL, SANTA CATARINA, NACIONAL"
+jsilvaleiloes.com.br,https://www.jsilvaleiloes.com.br/,,ok,C (leiloesjudiciais.com.br),JUNIOR CÉSAR DA SILVA - JUCEAC NR. 23,ACRE
+judiciali.com,https://www.judiciali.com,,ok,outro/sem pista,FRANCISCO ZACCARINO JUNIOR -JUCESP 1025,SÃO PAULO
+juleiloes.com.br,https://www.juleiloes.com.br/,,ok,A (leilaopro / pusher),JUCENARA DE MELLO VIEIRA BORDIGNON - JUCISRS 371/2018,RIO GRANDE DO SUL
+junkesleiloes.com.br,https://www.junkesleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ANDRÉ LUCAS JUNKES - MATR. AARC 486,SANTA CATARINA
+jussiaraleiloes.com,https://jussiaraleiloes.com/externo/,,ok,outro/sem pista,JUSSIARA SANTOS ERMANO SUKIENNIK - JUCEB - 013/2024,"BAHIA, NACIONAL"
+jvlclassics.com.br,https://www.jvlclassics.com.br,,ok,CDN du2us4f94qfno,MARCOS PAULO DOS SANTOS ALVES LIMA - JUCESP 1498,SÃO PAULO
+jzleiloes.com.br,https://www.jzleiloes.com.br,,ok,outro/sem pista,JULIANO ZENZELUK - JUCEPAR 23/369-L/2023,PARANÁ
+kanandaleiloes.com.br,https://www.kanandaleiloes.com.br/,,ok,outro/sem pista,KANANDA SOFIA SILVA MACEDO - JUCEMG 1422/2024,MINAS GERAIS
+karinagandelman.com.br,https://karinagandelman.com.br,,ok,outro/sem pista,KARINA GANDELMAN - JUCERJA 283/2021,RIO DE JANEIRO
+karlapepe.lel.br,https://karlapepe.lel.br,,ok,outro/sem pista,KARLA LUDMILA PEPE AGUIAR - JUCERJA 159/2010,RIO DE JANEIRO
+kielleiloes.com.br,https://www.kielleiloes.com.br,,ok,outro/sem pista,DENILSON KIEL - JUCISRS 344/2016,RIO GRANDE DO SUL
+kildareleiloes.com.br,https://www.kildareleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,JOSECELLI KILDARE FRAGA GOMES - JUCEB 11/0235371,"NACIONAL, PARANÁ"
+kingleiloes.net,https://www.kingleiloes.net,,ok,outro/sem pista,HELISSON SILVA SOUZA MAIA - JUC EPA 20150059426/2015,PARÁ
+kleiloes.com.br,https://www.kleiloes.com.br/,,ok,B (suporteleiloes),WERNO KLÖCKNER JÚNIOR - JUCIS-DF 226/2025,"DISTRITO FEDERAL, PARANÁ"
+kriegerleiloes.com.br,https://www.kriegerleiloes.com.br/,,ok,outro/sem pista,CRISTINE KRIEGER - JUCISRS 382/2018,RIO GRANDE DO SUL
+krobelleiloes.com.br,https://www.krobelleiloes.com.br,,ok,outro/sem pista,JANINE LEDOUX KROBEL LORENZ - MATR. AARC 266,SANTA CATARINA
+kronberg.lel.br,https://www.kronberg.lel.br,,ok,outro/sem pista,PEDRO LERNER KRONBERG - JUCEPAR 20/322-L /2020,PARANÁ
+kronbergleiloes.com.br,https://kronbergleiloes.com.br/,,ok,wordpress (site proprio),HELCIO KRONBERG - JUCEMG 1460/2025,"MINAS GERAIS, NACIONAL"
+kronleiloes.com.br,https://www.kronleiloes.com.br,,ok,outro/sem pista,HÉLCIO KRONBERG - JUCEB - 014/2025,"NACIONAL, SERGIPE"
+ksleiloes.com.br,https://www.ksleiloes.com.br,,ok,D (leilotech),FERNANDO DE OLIVEIRA KUSS - JUCEPAR 671 /2001,PARANÁ
+ktzleiloes.com.br,https://www.ktzleiloes.com.br,,ok,B (suporteleiloes),VIVIAN THOMAZ KATZENELSON JUCESP 1209,SÃO PAULO
+kwara.com.br,https://www.kwara.com.br,,ok,outro/sem pista,ALESSANDRA CAVALCANTI ANTUNES - JUCESP 1405,SÃO PAULO
+lagemmeleiloes.com.br,https://www.lagemmeleiloes.com.br,,ok,CDN du2us4f94qfno,MIRIAM SIQUEIRA DA SILVA - JUCERJA 256/2020,RIO DE JANEIRO
+lanceja.com.br,https://www.lanceja.com.br,,ok,CDN d1mdxpzu4pgcoh,CRISTIANE BORGUETTI MORAES LOPES JUCEG 121/023 - 2023,"NACIONAL, PARANÁ"
+lancejusto.com.br,https://lancejusto.com.br,,ok,D (leilotech),GALVÃO ADENYR LOPES JUNIOR - JUCEPAR 21/333-L/2021,PARANÁ
+lanceleiloes.com.br,https://www.lanceleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,AGATHA JOCELYN VILAS BOAS - JUCESP 1028,NACIONAL
+lancemaiorleiloes.com.br,https://www.lancemaiorleiloes.com.br,,ok,outro/sem pista,GERSON ATAGI CEGLIO - JUCESP 822,SÃO PAULO
+lancenoleilao.com.br,https://www.lancenoleilao.com.br,,ok,CDN d335luupugsy2,CARLA SOBREIRA UMINO - JUCESP 826,SÃO PAULO
+lancenow.com.br,https://www.lancenow.com.br,,ok,outro/sem pista,GUILHERME VALLAND JUNIOR - JUCESP 407,SÃO PAULO
+lancese.com.br,https://www.lancese.com.br,,ok,CDN d1mdxpzu4pgcoh,VALÉRIO CÉSAR DE AZEVEDO DÉDA - JUCESE 07-2008,SERGIPE
+lancetotal.com.br,https://www.lancetotal.com.br,,ok,CDN d335luupugsy2,ANGÉLICA MIEKO INOUE DANTAS - JUCESP Nº 747,SÃO PAULO
+latelierleiloes.com.br,https://www.latelierleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,ROBERTO ALEXANDRE NEVES FERNANDES FILHO - JUCERN 009/10,RIO GRANDE DO NORTE
+lauandleiloes.com.br,https://www.lauandleiloes.com.br,,ok,outro/sem pista,RICARDO MAGNANI LAUAND - JUCESP 1337,SÃO PAULO
+lbleiloes.com.br,https://www.lbleiloes.com.br/,,ok,D (leilotech),LUIZ BARBOSA DE LIMA JUNIOR - JUCEMS 090/2024,"NACIONAL, PARANÁ"
+ldavincileiloes.com,https://ldavincileiloes.com,,ok,outro/sem pista,GEILSON ALMEIDA DE ANDRADE -JUCERJA 287/2022,RIO DE JANEIRO
+lecapeleiloes.com.br,https://www.lecapeleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,LEONARDO DE CAMPOS PENIN - JUCESP 927,SÃO PAULO
+legisleiloes.com.br,https://www.legisleiloes.com.br,,ok,B (suporteleiloes),CAMILA TIEMI SANCHES PEREIRA - JUCESP 993,SÃO PAULO
+leialeiloes.com.br,https://www.leialeiloes.com.br,,ok,outro/sem pista,MARILEIA MAY - MATR. AARC 443,SANTA CATARINA
+leilaodeartebrasileira.com.br,https://www.leilaodeartebrasileira.com.br,,ok,CDN d2khfqh5bqnqgx,FERNANDO FERNANDEZ - JUCESP 1256,SÃO PAULO
+leilaoimovel.com.br,https://www.leilaoimovel.com.br,,ok,wordpress (site proprio),MARCELO CEMIN - JUCISRS 216/2006,RIO GRANDE DO SUL
+leilaonet.com.br,https://www.leilaonet.com.br,,ok,B (suporteleiloes),LEONARDO VIEIRA AMARAL - JUCESP 1010,SÃO PAULO
+leilaooficialonline.com.br,https://www.leilaooficialonline.com.br,,ok,B (suporteleiloes),CLECIO OLIVEIRA DE CARVALHO - JUCESP 889,SÃO PAULO
+leilaoonline.net,https://www.leilaoonline.net,,bloqueou o robo (403),bloqueou o robo,RICARDO MIRANDA DE SOUZA - JUCESP 1337,SÃO PAULO
+leilaoprime.com.br,https://www.leilaoprime.com.br,,ok,CDN d1mdxpzu4pgcoh,OSMAR CAMPOS VICENTE MARQUES - JUCESP 1487,SÃO PAULO
+leilaosantos.com.br,https://www.leilaosantos.com.br,,ok,CDN d1mdxpzu4pgcoh,LUIZ CARLOS DALE NOGARI DOS SANTOS - JUCISRS 11/1975,RIO GRANDE DO SUL
+leilaoseguro.org.br,https://www.leilaoseguro.org.br/,,ok,outro/sem pista,EDUARDO VINICIUS FLEURY LOBO - JUCEC 36/2021,CEARÁ
+leilaotecnico.com.br,https://www.leilaotecnico.com.br,,ok,A (leilaopro / pusher),JUCIANE HILDEBRANDO DOS SANTOS PERING - MATR. AARC 585,SANTA CATARINA
+leilaotrekosetrokosantigos.com.br,https://www.leilaotrekosetrokosantigos.com.br,,ok,CDN d2khfqh5bqnqgx,GUSTAVO CAVALCANTI COUTO DE ARAÚJO - JUCESP 1391,SÃO PAULO
+leiloariasmart.com.br,https://leiloariasmart.com.br,,ok,CDN d335luupugsy2,LUCAS ANDREATTA DE OLIVEIRA - JUCIC 194/2023,"NACIONAL, RIO GRANDE DO SUL"
+leilobras.lel.br,https://www.leilobras.lel.br,,ok,wordpress (site proprio),ORLANDO LOPES FERNANDES - JUCEES 007/1984,ESPÍRITO SANTO
+leiloei.com,https://www.leiloei.com,,ok,CDN d335luupugsy2,FELIPE NUNES GOMES TEIXEIRA BIGNARDI - JUCESP 950,SÃO PAULO
+leiloeiraerikamaciel.com.br,https://www.leiloeiraerikamaciel.com.br,,ok,B (suporteleiloes),ERIKA MACIEL RAMOS - JUCERJA 187/2014,RIO DE JANEIRO
+leiloeirasilvani.com.br,https://www.leiloeirasilvani.com.br,,ok,outro/sem pista,SILVANI DAS GRAÇAS LOPES DIAS - JUCERJA 41/1985,RIO DE JANEIRO
+leiloeiro.lel.br,https://www.leiloeiro.lel.br,,ok,outro/sem pista,ANDRÉ SOARES MENEGAT - JUCISRS 145/1998,RIO GRANDE DO SUL
+leiloeirobarbieri.com.br,https://www.leiloeirobarbieri.com.br/,,ok,A (leilaopro / pusher),MARCIANO BARBIERI - JUCISRS 275/2011,RIO GRANDE DO SUL
+leiloeirobonatto.com,https://leiloeirobonatto.com,,ok,wordpress (site proprio),JOSÉ PAULO PEREIRA CARVALHO BONATTO - JUCISRS 91/1994,RIO GRANDE DO SUL
+leiloeirodenis.com.br,https://leiloeirodenis.com.br,,ok,CDN d335luupugsy2,DÊNIS DE OLIVEIRA FERNANDES - JUCEMG 1272/2022,MINAS GERAIS
+leiloeirodian.com.br,https://leiloeirodian.com.br/,,ok,outro/sem pista,LUCAS FERREIRA - JUCISRS 269/2011,RIO GRANDE DO SUL
+leiloeirojudicial.com.br,https://www.leiloeirojudicial.com.br,,ok,CDN d1mdxpzu4pgcoh,VARONES PASQUAL DRABACH FILHO -MATR. AARC 429,SANTA CATARINA
+leiloeirolegentil.com.br,https://www.leiloeirolegentil.com.br,,ok,outro/sem pista,JESSUALDO FORTUNA LE GENTIL - JUCERJA 133/2007,RIO DE JANEIRO
+leiloeironacif.com,https://www.leiloeironacif.com,,ok,CDN d1mdxpzu4pgcoh,OFERES NACIF - JUCERJA 120/2006,RIO DE JANEIRO
+leiloeiropublico.com.br,https://www.leiloeiropublico.com.br,,ok,outro/sem pista,RODOLFO DA ROSA SCHONTAG - JUCIs 165/2022,"NACIONAL, RIO GRANDE DO SUL"
+leiloeirorodolfomacarini.com.br,https://www.leiloeirorodolfomacarini.com.br,,ok,outro/sem pista,RODOLFO MACARINI DE SOUZA - MATR. AARC 507,SANTA CATARINA
+leiloeirosdebrasilia.com.br,https://www.leiloeirosdebrasilia.com.br,,ok,outro/sem pista,LUCIANO GONÇALVES BORBA ASSUNÇÃO - JCDF 75/2016,DISTRITO FEDERAL
+leiloesaguiar.com.br,https://www.leiloesaguiar.com.br,,ok,CDN d1mdxpzu4pgcoh,FELIPE CEZAR SOUSA E SILVA - JUCEAC NR. 22,NACIONAL
+leiloesanapolis.com.br,https://www.leiloesanapolis.com.br,,ok,outro/sem pista,ALESSANDRA BRASIL DO VALE JUCEG 030/02 - 2002,GOIAS
+leiloesbonfadini.com.br,https://leiloesbonfadini.com.br,,ok,wordpress (site proprio),RENI JOSÉ BONFANDINI - JUCISRS 137/1997,RIO GRANDE DO SUL
+leiloesbr.com.br,https://www.leiloesbr.com.br,,ok,CDN du2us4f94qfno,LUCIA DE FATIMA SCORSIN SCHREIBER JUCEPAR 23/377-L/2023,PARANÁ
+leiloesbrasil.com.br,https://www.leiloesbrasil.com.br,,ok,outro/sem pista,ANTÔNIO BRASIL II -JUCEG 019/00 - 2000,NACIONAL
+leiloesbrasilcassiano.com.br,https://leiloesbrasilcassiano.com.br,,ok,outro/sem pista,GLENER BRASIL CASSIANO - JUCEMG 470/2002,MINAS GERAIS
+leiloesbrasilto.com.br,https://leiloesbrasilto.com.br,,ok,outro/sem pista,ANTONIO CARLOS VOLPI SANTANA - JUCETINS 012/2009,TOCANTINS
+leiloescentrooeste.com.br,https://www.leiloescentrooeste.com.br,,ok,C (leiloesjudiciais.com.br),MARIA APARECIDA DE FREITAR FUZO - JUCIS 124/2021,DISTRITO FEDERAL
+leiloesceruli.com.br,https://www.leiloesceruli.com.br/,,ok,CDN d1mdxpzu4pgcoh,FLAVIO DUARTE CERULI - JUCEG 149/024 - 2024,"GOIAS, MINAS GERAIS"
+leiloescruz.com.br,https://www.leiloescruz.com.br,,ok,outro/sem pista,ALISSON SILVA CRUZ - JUCESE 002/2013,SERGIPE
+leiloesfederal.com.br,https://www.leiloesfederal.com.br/,,ok,outro/sem pista,CESAR AUGUSTO BAGATINI,"AMAZONAS, NACIONAL, SÃO PAULO"
+leiloesgoias.com.br,https://www.leiloesgoias.com.br,https://www.buenoleiloes.com.br/,ok,B (suporteleiloes),ALGLÉCIO BUENO DA SILVA ( JUCEG 052/013 - 2013,"GOIAS, NACIONAL"
+leiloesgold.com.br,https://www.leiloesgold.com.br,,ok,CDN d1mdxpzu4pgcoh,UILIAN APARECIDO DA SILVA - JUCESP Nº 958,SÃO PAULO
+leiloesitamar.com.br,https://leiloesitamar.com.br,,ok,outro/sem pista,ITAMAR CORACI XAVIER DE LIZ - MATR. AARC 472,SANTA CATARINA
+leiloesjudiciaisbahia.com.br,https://www.leiloesjudiciaisbahia.com.br,,ok,C (leiloesjudiciais.com.br),PAULO CÉZAR ROCHA TEIXEIRA JUCEB 004627/00,"BAHIA, PIAUÍ"
+leiloesjudiciaismg.com.br,https://www.leiloesjudiciaismg.com.br/,,ok,wordpress (site proprio),THAÍS COSTA BASTOS TEIXEIRA - JUCEMG 629/2006,MINAS GERAIS
+leiloeslaraforster.com.br,https://www.leiloeslaraforster.com.br/,,ok,outro/sem pista,ANTÔNIO RICARDO SILVA DE LARA - JUCISRS 212/2006,RIO GRANDE DO SUL
+leiloeslr.com.br,https://www.leiloeslr.com.br,,ok,outro/sem pista,LUIZ RAFAEL LEMUCHI DE LIMA - JUCEPAR 20/315-L /2020,PARANÁ
+leiloesmager.com.br,https://www.leiloesmager.com.br,,ok,B (suporteleiloes),ERICA CRISTINA BORRO - JUCESP 1109,SÃO PAULO
+leiloesmariafilomena.com.br,https://www.leiloesmariafilomena.com.br,,ok,C (leiloesjudiciais.com.br),MARIA FILOMENA PLANAS SERRANO - JUCEPAR 398/2024,PARANÁ
+leiloesmonteiro.com.br,https://www.leiloesmonteiro.com.br,,ok,B (suporteleiloes),MIGUEL ALEXANDRINO MONTEIRO NETO - JUCEP 12/2015,PARAIBA
+leiloesmwd.com.br,https://www.leiloesmwd.com.br,,ok,outro/sem pista,MARCOS WLADIMIR DULNIKV - JUCEPA 20225243237/2022,NACIONAL
+leiloesonlinems.com.br,https://www.leiloesonlinems.com.br,,ok,outro/sem pista,GUSTAVO CORREA PEREIRA DA SILVA - JUCEMS 026/2017,MATO GROSSO DO SUL
+leiloespb.com.br,http://www.leiloespb.com.br,,ok,B (suporteleiloes),DANILLO HAMESSES MELO CUNHA - JUCEP 41/2023,PARAIBA
+leiloespetropolis.com.br,https://www.leiloespetropolis.com.br,,ok,CDN d2khfqh5bqnqgx,MIGUEL FELIPE JOÃO - JUCERJA 265/2020,RIO DE JANEIRO
+leiloespgl.com.br,https://www.leiloespgl.com.br/,,ok,A (leilaopro / pusher),PABLINE GOMES LIMA - JUCEG 172/025 - 2025,GOIAS
+leiloesrei.com.br,https://www.leiloesrei.com.br,,ok,outro/sem pista,ROGER WENNING - MATR. AARC 340,SANTA CATARINA
+leiloesrionegro.com.br,https://www.leiloesrionegro.com.br/,,ok,CDN d335luupugsy2,HUGO MOREIRA PIMENTA - MATR. 12/2021,"AMAPÁ, CEARÁ, NACIONAL"
+leiloesrionegro.lel.br,https://www.leiloesrionegro.lel.br/,,ok,CDN d1mdxpzu4pgcoh,HUGO MOREIRA PIMENTA,AMAZONAS
+leiloesrn.com.br,https://www.leiloesrn.com.br,,ok,outro/sem pista,DAVI EDUARDO PAULIM - JUCEP 38/2023,NACIONAL
+leiloessantosmoraes.com.br,https://leiloessantosmoraes.com.br,,ok,outro/sem pista,LEVY DOS SANTOS MORAES FILHO - JUCESP 1294,"SÃO PAULO, PARANÁ, SANTA CATARINA, NACIONAL"
+leiloestocantins.com,https://www.leiloestocantins.com,,ok,CDN d1mdxpzu4pgcoh,LUCAS FERNANDES ALMEIDA - JUCETINS 049/2023,TOCANTINS
+leiloesuberlandia.com.br,https://www.leiloesuberlandia.com.br,,ok,E (leiloar),RODRIGO DE OLIVEIRA LOPES - JUCEMG 613/2006,MINAS GERAIS
+leiloeszanoni.com.br,https://www.leiloeszanoni.com.br/,,ok,C (leiloesjudiciais.com.br),GUSTAVO HENRIQUE ZANONI PEREIRA - JUCEPAR 434/2025,"PARANÁ, SANTA CATARINA"
+leilominas.com.br,https://www.leilominas.com.br,,ok,outro/sem pista,GUILHERME LOPES DE SOUZA - JUCEMG 1271/2022,MINAS GERAIS
+leilopar.com.br,http://www.leilopar.com.br,,ok,CDN d1mdxpzu4pgcoh,EDUARDO JESUS BORDIGNON - JUCEPAR 412/2024,PARANÁ
+leilovale.com.br,https://www.leilovale.com.br,,ok,outro/sem pista,LAIS LIMA MENEZES -JUCESP 1356,SÃO PAULO
+leiteleiloes.com.br,https://www.leiteleiloes.com.br/,,ok,outro/sem pista,MARTHA DE SOUZA LEITE - JUCERJA 334/2024,RIO DE JANEIRO
+leje.com.br,https://www.leje.com.br/,,ok,CDN d335luupugsy2,DENYS PYERRE DE OLIVEIRA - JUCEAL 060125,"ALAGOAS, NACIONAL, RIO GRANDE DO SUL"
+lelialenz.com.br,https://www.lelialenz.com.br,,ok,outro/sem pista,LELIA MARIA DE PAULA LENZ CESAR JUCEPAR: 630 /2000,PARANÁ
+leomarkirinusleiloes.com.br,https://www.leomarkirinusleiloes.com.br/,,ok,A (leilaopro / pusher),LEOMAR KIRINUS - JUCISRS 347/2016,RIO GRANDE DO SUL
+lessaleiloes.com.br,https://www.lessaleiloes.com.br,,ok,outro/sem pista,MÁRIO LESSA FREITAS FILHO - JUCISRS 111/1995,RIO GRANDE DO SUL
+levyleiloeiro.com.br,https://www.levyleiloeiro.com.br,,ok,CDN d2khfqh5bqnqgx,MARIA AMÉLIA DYNA DE SOUZA - JUCEES 019/1993,NACIONAL
+lilianportugal.com.br,https://www.lilianportugal.com.br,,ok,B (suporteleiloes),HUMBERTO WERMELINGER COSTA DO NASCIMENTO - JUCEMG 1264/2022,MINAS GERAIS
+lipinskileiloes.com.br,https://www.lipinskileiloes.com.br/,,ok,A (leilaopro / pusher),SÉRGIO LIPINSKI BRANDÃO JUNIOR - JUCISRS 290/2013,RIO GRANDE DO SUL
+livialeiloes.com.br,https://www.livialeiloes.com.br/index,,ok,C (leiloesjudiciais.com.br),LIVIA LEILANE DE OLIVEIRA AZEVEDO - JUCETINS 043/2022,TOCANTINS
+lkleiloes.com.br,https://www.lkleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,DANIELLE JOY KARASIAKI CARVALHO JUCEG 111/022 - 2022,NACIONAL
+lmenezesleiloes.com.br,https://www.lmenezesleiloes.com.br,,ok,CDN du2us4f94qfno,LUANA FREIRE DE MENEZES - JUCERJA 310/2023,RIO DE JANEIRO
+lmleiloes.com.br,https://www.lmleiloes.com.br,,ok,outro/sem pista,LUCYANNA MIRANDA DA SILVA - JUCEPA 232291390/2024,PARÁ
+loopleiloes.com.br,https://loopleiloes.com.br,,ok,outro/sem pista,PAULO EDUARDO LOPES RODRIGUES DE SOUZA - JUCESP 868,SÃO PAULO
+lopesleiloes.com.br,https://www.lopesleiloes.com.br/,,bloqueou o robo (522),bloqueou o robo,CRISTIANE BORGUETTI MORAES LOPES - JUCEB - 040/2024,"BAHIA, MINAS GERAIS"
+lopesleiloes.net.br,https://www.lopesleiloes.net.br,,ok,CDN d1mdxpzu4pgcoh,JOÃO LOPES CAVALCANTE - JUCEC 10/2004,CEARÁ
+lorranaleiloes.com.br,https://www.lorranaleiloes.com.br/,,ok,outro/sem pista,LORRANA RAMOS MENDES GOTARDO - JUCEMG 1425/2025,MINAS GERAIS
+loteleiloes.com.br,https://www.loteleiloes.com.br,,ok,outro/sem pista,VALDYR ALVES DE SÁ - JUCEAC NR.5,ACRE
+lottermannleiloes.com.br,https://www.lottermannleiloes.com.br/,,ok,A (leilaopro / pusher),ALEX FONSECA LOTTERMANN - JUCISRS 461,RIO GRANDE DO SUL
+lottileiloes.com.br,https://www.lottileiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,MARCOS ANTONIO GARROTI JUNIOR - JUCESP 1110,SÃO PAULO
+lubreleiloes.lel.br,https://lubreleiloes.lel.br/luiz-brenneken,,ok,CDN d335luupugsy2,LUIZ ROBERTO BRENNEKEN - JUCEB - 065/2024,BAHIA
+lucasleiloeiro.com.br,https://www.lucasleiloeiro.com.br/online/1/1/,,ok,B (suporteleiloes),LUCAS RAFAEL ANTUNES MOREIRA - JUCEAC NR. 28,NACIONAL
+lucianleiloes.com.br,https://www.lucianleiloes.com.br,,ok,outro/sem pista,SILVIO LUCIAN - JUCISRS 153/1999,RIO GRANDE DO SUL
+luciverareisleiloes.com.br,https://www.luciverareisleiloes.com.br/,,ok,outro/sem pista,LUCI VERA PRIMAZ DOS REIS - JUCISRS 273/2011,"RIO GRANDE DO SUL, SANTA CATARINA"
+lucroleiloes.com.br,https://www.lucroleiloes.com.br,,ok,E (leiloar),CIBELE RIGOLIN PEREIRA DE FIGUEIREDO - JUCEMS 038/2019,MATO GROSSO DO SUL
+luisleiloeiro.com.br,https://www.luisleiloeiro.com.br,,ok,A (leilaopro / pusher),LUIS OTAVIO MARCOLINO SHINKAWA - JUCEMG 1201/2020,MINAS GERAIS
+luizcampolina.com.br,https://luizcampolina.com.br,,ok,wordpress (site proprio),LUIZ WASHINGTON CAMPOLINA SANTOS - JUCEMG 96/1982,MINAS GERAIS
+luizleiloes.com.br,https://www.luizleiloes.com.br,,ok,F (softgt),LUIZ UBIRATÃ DE CARVALHO - JCDF 50/2010,"DISTRITO FEDERAL, GOIAS, NACIONAL"
+luizlobatoleiloeiro.com.br,https://www.luizlobatoleiloeiro.com.br/,,ok,B (suporteleiloes),LUIZ FELIPE PERPÉTUO LOBATO - JUCEMG 1101/2018,MINAS GERAIS
+luizsergiopereira.lel.br,https://www.luizsergiopereira.lel.br,,ok,CDN d2khfqh5bqnqgx,LUIZ SERGIO PEREIRA - JUCERJA 157/2010,RIO DE JANEIRO
+macedoleiloeiro.com.br,https://www.macedoleiloeiro.com.br/,,ok,outro/sem pista,MATHEUS DE MACEDO - JUCISRS 460/2023,RIO GRANDE DO SUL
+macedoleiloes.com.br,https://www.macedoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,JOSÉ SÉRGIO DELLA GIUSTINA - JUCEES 078/2021,ESPÍRITO SANTO
+machadoleiloeiro.com.br,https://www.machadoleiloeiro.com.br,,ok,CDN d1mdxpzu4pgcoh,FABIO MARLON MACHADO - JUCEMS 074/2023,"NACIONAL, RIO GRANDE DO SUL"
+machadoleiloesrs.com.br,https://www.machadoleiloesrs.com.br/,,ok,A (leilaopro / pusher),FABIO SAMIR MACHADO - JUCISRS 345/2016,RIO GRANDE DO SUL
+maestroleiloes.com.br,https://www.maestroleiloes.com.br,,ok,outro/sem pista,DAVID MARCOS TOBELEM - JUCEPA 20080609627/2008,NACIONAL
+mafraleiloes.com.br,https://www.mafraleiloes.com.br/,,ok,outro/sem pista,MARCOS ROBERTO FRACASSO - JUCISRS 459/2023,RIO GRANDE DO SUL
+maglianoleiloes.com.br,https://www.maglianoleiloes.com.br,,ok,outro/sem pista,JOSÉ ANDREA MAGLIANO FILHO - JUCEP 39/2023,"PARAIBA, NACIONAL"
+maisleilao.com.br,https://www.maisleilao.com.br,,ok,B (suporteleiloes),FREDERICO ALBERTO SEVERINO FRAZÃO JUCEG 122/023 - 2023,GOIAS
+maleiloesro.com.br,https://www.maleiloesro.com.br,,ok,outro/sem pista,MARCUS ALLAIN DE OLIVEIRA BARBOSA - JUCER 024/2018,RONDÔNIA
+manaleiloes.com.br,https://manaleiloes.com.br,,ok,outro/sem pista,ABIEL ISMAEL DUARTE DOS SANTOS - JUCEMS 079/2023,MATO GROSSO DO SUL
+manrubialeiloes.com.br,https://www.manrubialeiloes.com.br,,ok,outro/sem pista,EMANUELE GALVEZ - JUCESP 1147,SÃO PAULO
+marangonileiloes.com.br,https://www.marangonileiloes.com.br,,ok,outro/sem pista,LUCIANO MARANGONI - MATR. 24/2025,NACIONAL
+marangonileiloes.net,https://www.marangonileiloes.net,,ok,outro/sem pista,LUCIANO MARANGONI JUCEPAR 19/308-L /2019,PARANÁ
+marcaleiloes.com.br,https://www.marcaleiloes.com.br,,ok,B (suporteleiloes),MARCELO CARNEIRO BERNARDELLI - JUCEMS 021/2014,MATO GROSSO DO SUL
+marceloleiloeiro.com.br,https://www.marceloleiloeiro.com.br/,,ok,outro/sem pista,MARCELO SOUZA SCHONARDIE - JUCISRS 228/2008,RIO GRANDE DO SUL
+marcelolimaleiloes.com.br,https://marcelolimaleiloes.com.br,,ok,C (leiloesjudiciais.com.br),MARCELO DA SILVA LIMA JUCEG 117/022 - 2022,GOIAS
+marciopinho.com.br,https://www.marciopinho.com.br,,ok,CDN d2khfqh5bqnqgx,MARCIO PINHO PEREIRA- JUCERJA 192/2014,RIO DE JANEIRO
+marcogrilli.com.br,https://www.marcogrilli.com.br,,ok,outro/sem pista,LUIZA LIMA E SILVA MESQUITA CARDOSO - JUCEMG 1288/2022,MINAS GERAIS
+marcoleiloes.com.br,https://www.marcoleiloes.com.br,,ok,outro/sem pista,MARCO AURÉLIO PÉRICO GÓES - MATR. AARC 368,SANTA CATARINA
+marcoscostaleiloeiro.com.br,https://www.marcoscostaleiloeiro.com.br,,ok,outro/sem pista,MARCOS LEONARDO DE MELLO COSTA - JUCERJA 152/2009,RIO DE JANEIRO
+marcotulioleiloes.com.br,https://www.marcotulioleiloes.com.br/,,ok,outro/sem pista,MARCO TÚLIO MONTENEGRO CAVALCANTI DIAS - JUCEC 57,"CEARÁ, PARAIBA"
+mariaclariceleiloes.com.br,https://mariaclariceleiloes.com.br,,ok,D (leilotech),MARIA CLARICE DE OLIVEIRA - JUCEPAR 680/2004,PARANÁ
+marianoleiloes.com.br,https://www.marianoleiloes.com.br,,ok,outro/sem pista,GILSON APARECIDO MARIANO - JUCEMG 974/2014,MINAS GERAIS
+mariapialeiloes.com.br,https://www.mariapialeiloes.com.br,,ok,CDN d2khfqh5bqnqgx,MARIA DA PIEDADE FERNANDES ATHAYDE DE MORAES - JUCERJA 166/2010,RIO DE JANEIRO
+mariavitorinoleiloeira.com.br,https://www.mariavitorinoleiloeira.com.br,,ok,outro/sem pista,MARIA VITORINO DO NASCIMENTO - JUCIC 65/2014,DISTRITO FEDERAL
+marioricart.lel.br,https://www.marioricart.lel.br,https://www.ricartleiloes.com.br/,ok,outro/sem pista,MARIO MILTON BITTENCOURT RICART - JUCERJA 82/2000,RIO DE JANEIRO
+marirodriguesleiloeira.com.br,https://www.marirodriguesleiloeira.com.br,,ok,CDN du2us4f94qfno,MARILAINE NASCIMENTO COSTA RODRIGUES - JUCERJA 274/2021,RIO DE JANEIRO
+marisedomingues.com.br,https://www.marisedomingues.com.br,,ok,CDN d2khfqh5bqnqgx,MARIZE DE ALMEIDA LIMA - JUCEP 18/2019,PARAIBA
+marquesbarretoleiloes.com.br,https://www.marquesbarretoleiloes.com.br,,ok,outro/sem pista,LUCAS MARQUES BARRETO - JUCIS-DF 225/2025,DISTRITO FEDERAL
+marquesleiloes.com.br,https://www.marquesleiloes.com.br,,ok,D (leilotech),ADYEL MARQUES DE PAULA - JUCEPAR 14/261-L/2014,PARANÁ
+marthahelenaleiloeira.com.br,https://www.marthahelenaleiloeira.com.br,,ok,outro/sem pista,MARTHA HELENA TOBIAS DA SILVA - JUCIS 103/2021,DISTRITO FEDERAL
+marthapadilhaleiloes.com,https://www.marthapadilhaleiloes.com,,ok,outro/sem pista,MARTHA ISOLDA TENÓRIO PADILHA - JUCERJA 245/2019,RIO DE JANEIRO
+masterblasterleiloes.com.br,https://www.masterblasterleiloes.com.br,,ok,CDN du2us4f94qfno,VICTOR EMANUEL SANTOS LIEDMANN - JUCESP 1496,SÃO PAULO
+matchleiloes.com.br,https://matchleiloes.com.br,,ok,B (suporteleiloes),RENATO SARAIVA SILVA - JUCESP 1517,SÃO PAULO
+mauriciomarizleiloes.com.br,https://www.mauriciomarizleiloes.com.br,,ok,B (suporteleiloes),MAURICIO MARIZ MILCZEWSKI - JUCERJA 210/2015,RIO DE JANEIRO
+mauromarcello.lel.br,https://mauromarcello.lel.br,,ok,outro/sem pista,MAURO MARCELLO DA COSTA MACHADO - JUCERJA 206/2015,RIO DE JANEIRO
+maxterleiloes.com.br,https://www.maxterleiloes.com.br,,ok,outro/sem pista,SIMONE WENNING - MATR. AARC 276,SANTA CATARINA
+maxxleiloes.com.br,https://www.maxxleiloes.com.br,,ok,outro/sem pista,PAULO ROBERTO WORM - MATR. AARC 333,SANTA CATARINA
+mazzollileiloes.com.br,https://www.mazzollileiloes.com.br,,ok,outro/sem pista,GABRIEL MAZZOLLI DAMIANI - MATR. AARC 281,SANTA CATARINA
+mcleilao.com.br,https://www.mcleilao.com.br,,ok,outro/sem pista,MÁRCIA REGINA CARDELLICHIO NUNES JUCEG 018/000 - 2000,GOIAS
+medeirosleiloes.com.br,https://www.medeirosleiloes.com.br,,ok,outro/sem pista,LUIZ EGIDIO CRUZ MEDEIROS - JUCEPAR 13/249-L /2013,PARANÁ
+megavaleleiloes.com.br,https://www.megavaleleiloes.com.br,,ok,outro/sem pista,JETER DE OLIVEIRA ZÁCCARO - JUCESP 1221,SÃO PAULO
+meirelesleiloes.com.br,https://www.meirelesleiloes.com.br/,,ok,outro/sem pista,BRUNO FERNANDO MEIRELES CARDOSO - JUCISRS 473/2024,RIO GRANDE DO SUL
+melhorleiloes.com.br,https://www.melhorleiloes.com.br,,ok,B (suporteleiloes),RENNAN DE SOUZA MENEGON - JUCIS 123/2021,DISTRITO FEDERAL
+meloleiloeiro.com.br,https://www.meloleiloeiro.com.br,,ok,CDN du2us4f94qfno,EDUARDO MELO - JUCERJA 304/2022,RIO DE JANEIRO
+mendesleiloes.com.br,https://www.mendesleiloes.com.br/,,ok,outro/sem pista,JEFFERSON HORTA BARBOSA RIBEIRO MENDES - JUCISRS 278/2011,RIO GRANDE DO SUL
+mercadoleiloes.com.br,https://mercadoleiloes.com.br/,,ok,wordpress (site proprio),JOSÉ LÁZARO RIBEIRO MENEZES - JUCISRS 183/2003,RIO GRANDE DO SUL
+mesquitaleiloes.com.br,https://www.mesquitaleiloes.com.br,,ok,B (suporteleiloes),KATIA ALVES SOARES - JUCESP 1093,SÃO PAULO
+meuimovel.tech,https://www.meuimovel.tech/equipe.php,,ok,outro/sem pista,RODRIGO GRUBER BOGO - MATR. AARC 597,SANTA CATARINA
+mgaleiloes.com.br,https://www.mgaleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,MARCOS GARCIA ALMEIDA - JUCEMG 661/2008,MINAS GERAIS
+mgleiloes-rs.com.br,https://www.mgleiloes-rs.com.br/,,ok,CDN d1mdxpzu4pgcoh,MAURÍCIO GEHM - JUCISRS 245/2009,RIO GRANDE DO SUL
+mgrleiloes.com.br,https://www.mgrleiloes.com.br,,ok,outro/sem pista,MURILO GONÇALVES RAMOS,NACIONAL
+michelangeloleiloes.com.br,https://www.michelangeloleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,PRISCILA LOUZADA VIANNA DA SILVA DA FONSECA - JUCERJA 246/2019,RIO DE JANEIRO
+michellileiloes.com.br,https://www.michellileiloes.com.br/,,ok,A (leilaopro / pusher),MICHELLI FELINI GAL LOPES,RIO GRANDE DO SUL
+miguelperezleiloes.com.br,https://www.miguelperezleiloes.com.br,,ok,outro/sem pista,MIGUEL RICARDO PEREZ - JUCESP 1311,SÃO PAULO
+milanileiloes.com.br,http://www.milanileiloes.com.br,,ok,outro/sem pista,CLEVER ELMES MILANI - JUCEMG 1476/2025,"MINAS GERAIS, PARANÁ"
+milanleiloes.com.br,https://www.milanleiloes.com.br,,bloqueou o robo (403),bloqueou o robo,RONALDO MILAN - JUCESP 266 -,"SÃO PAULO, NACIONAL"
+milhaoleiloes.com.br,https://www.milhaoleiloes.com.br,,ok,B (suporteleiloes),GUILHERME CAIXETA BORGES - JUCEMG 1336/2023,MINAS GERAIS
+miottileiloes.com.br,https://www.miottileiloes.com.br/,,ok,outro/sem pista,JÉFFERSON TÁCIO FURLANETTO MIOTTI - JUCISRS 359/2017,"RIO GRANDE DO SUL, SANTA CATARINA"
+mirandacarvalholeiloes.com.br,https://www.mirandacarvalholeiloes.com.br,,ok,outro/sem pista,IGOR BARROS DE MIRANDA CARVALHO - JUCERJA 242/2019,RIO DE JANEIRO
+mjleiloes.com.br,https://www.mjleiloes.com.br/,,ok,outro/sem pista,MAURICIO JOSE DE SOUSA COSTA - JUCEPI 32,"PIAUÍ, SÃO PAULO"
+mklance.com.br,https://www.mklance.com.br,,ok,outro/sem pista,MAURICIO KRONEMBERG HARTMANN - JUCERJA 217/2016,RIO DE JANEIRO
+mnleilao.com.br,https://mnleilao.com.br,,ok,outro/sem pista,MARCUS DANTAS NEPOMUCENO - JUCERN 059/94,RIO GRANDE DO NORTE
+moacira.lel.br,https://www.moacira.lel.br,,ok,outro/sem pista,MOACIRA TEGONI GOEDERT - JCDF 63/2013,DISTRITO FEDERAL
+molgado.com.br,https://molgado.com.br,,ok,outro/sem pista,JORGE LUIZ MOLGADO - JUCESP 1008,SÃO PAULO
+monzonleiloes.com.br,https://www.monzonleiloes.com.br,,ok,outro/sem pista,JOACIR MONZON POUEY - JUCIS 163/2022,"NACIONAL, RIO GRANDE DO SUL"
+moralesleiloes.com.br,https://www.moralesleiloes.com.br,,bloqueou o robo (522),bloqueou o robo,WENDELL MARCEL CALIXTO FELIX - JUCEMG 1306/2022,NACIONAL
+morescoleiloes.com.br,https://www.morescoleiloes.com.br,,ok,A (leilaopro / pusher),CESAR LUIS MORESCO - JUCIS 107/2021,DISTRITO FEDERAL
+mouraazevedoleiloes.lel.br,https://www.mouraazevedoleiloes.lel.br,,ok,CDN d2khfqh5bqnqgx,GUILHERME DE MOURA AZEVEDO - JUCESP 1041,SÃO PAULO
+mouzarbastonleiloes.com.br,https://www.mouzarbastonleiloes.com.br,,ok,outro/sem pista,MOZAR MIRANDA ALMEIDA - JUCEMG 844/2011,MINAS GERAIS
+mrl4leiloes.com.br,https://mrl4leiloes.com.br/,,ok,outro/sem pista,LÍDIA RIBEIRO DE ANDRADE - JCDF 162/2022,DISTRITO FEDERAL
+msleiloes.com.br,https://www.msleiloes.com.br,,ok,outro/sem pista,MARIDULCE SANFELICE SIMEI - JUCEMS 015/2007,MATO GROSSO DO SUL
+multipliqueleiloes.com.br,https://www.multipliqueleiloes.com.br,,ok,B (suporteleiloes),TIAGO CLEMENTE SAMPAIO - JUCESP 1089,SÃO PAULO
+multleiloes.com,https://multleiloes.com,,ok,CDN d335luupugsy2,FERNANDO GONÇALVES COSTA - JCDF 10/1999,DISTRITO FEDERAL
+mundialleiloes.com.br,https://www.mundialleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,GISELE QUEIROZ DOS SANTOS MESQUITA - JUCESP 1127,SÃO PAULO
+munizleiloes.com.br,https://www.munizleiloes.com.br,,ok,CDN d335luupugsy2,MILTON SANTIAGO SOLA MUNIZ - MATR. AARC 461,SANTA CATARINA
+murilochaves.com.br,https://www.murilochaves.com.br,,ok,outro/sem pista,MURILO CARDOZO CHAVES - JUCERJA 8/1978,RIO DE JANEIRO
+mvleiloes.com.br,https://mvleiloes.com.br,,ok,wordpress (site proprio),MAICON RODRIGUES ITABORAY - JUCERJA 149/2009,NACIONAL
+nacionalleiloes.com.br,https://www.nacionalleiloes.com.br,,ok,B (suporteleiloes),MARITZA GRANDE DA SILVA - JUCESP 850,SÃO PAULO
+nakakogueleiloes.com.br,https://www.nakakogueleiloes.com.br,,ok,F (softgt),PAULO ROBERTO NAKAKOGUE - JUCEPAR 12/048-L /2012,PARANÁ
+napoleaoleiloes.com.br,https://www.napoleaoleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,PRISCILLA PEREIRA DOS SANTOS - JUCESP 1411,SÃO PAULO
+nasarleiloes.com.br,https://www.nasarleiloes.com.br,,ok,outro/sem pista,IVES HARRISON NASAR DOS SANTOS - JUCEC 30/2018,CEARÁ
+natalialeiloes.com.br,https://www.natalialeiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,NATÁLIA NARITA NUNES DE FREITAS - JUCIS 101/2021,DISTRITO FEDERAL
+nelcileiloes.com.br,https://www.nelcileiloes.com.br,,ok,outro/sem pista,NELCIR APARECDIA CATAFESTA - MATR. AARC 303,SANTA CATARINA
+newtonleiloes.com.br,https://newtonleiloes.com.br,,ok,D (leilotech),NEWTON JORGE GONÇALVES DE OLIVEIRA - JUCEPAR 593 /1998,PARANÁ
+nextleiloes.com.br,https://www.nextleiloes.com.br,,ok,outro/sem pista,BRUNO SILVA SANTUCCI JUCESP Nº 937,SÃO PAULO
+nogueiraleiloes.com.br,https://www.nogueiraleiloes.com.br,,ok,outro/sem pista,MARCEL NOGUEIRA CARVALHO - JUCESP 999,SÃO PAULO
+nordesteleiloes.com,https://www.nordesteleiloes.com/,,ok,outro/sem pista,ARTHUR FERREIRA NUNES - JUCEB 05/2600408,"BAHIA, NACIONAL"
+nordesteleiloes.com.br,https://www.nordesteleiloes.com.br,,ok,outro/sem pista,ARTHUR FERREIRA NUNES - JUCIS 164/2022,NACIONAL
+nortedeminasleiloes.com.br,https://nortedeminasleiloes.com.br/,,ok,outro/sem pista,FÁBIO MACIEL AMARANTE - JUCEMG 1195/2020,MINAS GERAIS
+norteleiloes.com.br,https://www.norteleiloes.com.br/,,ok,outro/sem pista,SANDRO DE OLIVEIRA - JUCEAC NR. 25,"NACIONAL, PARÁ"
+nortenordesteleiloes.com.br,https://www.nortenordesteleiloes.com.br/,https://franciscofreitasleiloes.com.br/,ok,C (leiloesjudiciais.com.br),FRANCISCO JONNATHAN SANTOS FREITAS - JUCEAL 02/2024,"ALAGOAS, CEARÁ, NACIONAL"
+nossoleilao.com.br,https://www.nossoleilao.com.br,,ok,CDN d1mdxpzu4pgcoh,PAULO CESAR DE CARVALHO - JUCESP 882,SÃO PAULO
+npleiloes.com.br,https://www.npleiloes.com.br,,ok,outro/sem pista,JOSIANE NUNES SCHWEC PINOTTI - JUCISRS 450/2023,RIO GRANDE DO SUL
+nrnleiloes.com.br,https://www.nrnleiloes.com.br,,ok,B (suporteleiloes),HELIO DEUTSCH DE FREITAS BRAGA - JUCESP 798,SÃO PAULO
+oaleiloes.com.br,https://www.oaleiloes.com.br,,ok,outro/sem pista,ORLANDO ARAÚJO DOS SANTOS - JCDF 88/2018,NACIONAL
+octavioleiloes.com.br,https://www.octavioleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,OCTAVIO DE AZEVEDO MARQUES DA ROCHA E SILVA - JUCESP N°. 985,SÃO PAULO
+octaviovianna.lel.br,https://www.octaviovianna.lel.br,,ok,outro/sem pista,OCTAVIO HENRIQUE BARBIERI CYSNEIROS VIANNA - JUCERJA 147/2009,RIO DE JANEIRO
+odarlicanezinleiloes.com.br,https://www.odarlicanezinleiloes.com.br,,ok,outro/sem pista,ODARLI CANEZIN - JUCEPAR 640/2000,PARANÁ
+oesteleiloes.com.br,https://www.oesteleiloes.com.br,,ok,outro/sem pista,ODICLÉSIO JAISON STORCHIO - JUCISRS 414/2021,RIO GRANDE DO SUL
+oleiloes.com.br,https://oleiloes.com.br,,ok,D (leilotech),MARCELO SOARES DE OLIVEIRA - JUCEPAR 08/011-L /2008,PARANÁ
+oliveiraleilao.com.br,https://www.oliveiraleilao.com.br/,,ok,A (leilaopro / pusher),GILENO ALMEIDA DE OLIVEIRA - JUCEB - 020/2025,BAHIA
+olivirogerioleiloes.com.br,https://www.olivirogerioleiloes.com.br,,ok,outro/sem pista,LEOPOLDO HENRIQUE OLIVI ROGERIO - JUCESP 1252,SÃO PAULO
+omcleiloes.com.br,https://www.omcleiloes.com.br,,ok,outro/sem pista,OTAVIO MARTINS COLUCCI - JUCESP 973,SÃO PAULO
+omega1leiloes.com.br,https://www.omega1leiloes.com.br,,ok,outro/sem pista,OSMAR SERGIO COSTA - MATR. AARC 425,SANTA CATARINA
+onebid.com.br,https://www.onebid.com.br,,ok,outro/sem pista,FABIANA GOLDHAR RAICHER - JUCEMA 033/2022,NACIONAL
+onildobastos.com.br,https://www.onildobastos.com.br,,ok,outro/sem pista,ONILDO DE ARAÚJO BASTOS JÚNIOR - JUCEMG 1326/2022,MINAS GERAIS
+oroleiloes.lel.br,https://www.oroleiloes.lel.br/,,ok,CDN d1mdxpzu4pgcoh,ERNI CARLOS ORO - JUCISRS 179/2003,RIO GRANDE DO SUL
+oscarleiloes.com.br,https://www.oscarleiloes.com.br,https://www.oscar.leilao.br/,ok,outro/sem pista,OSCAR DE MENEZES PALMEIRA JUCEB 004707/01,BAHIA
+osvaldoleiloes.com.br,https://osvaldoleiloes.com.br/externo/,,ok,outro/sem pista,OSVALDO SEOANES - JUCESP 340,SÃO PAULO
+pagliarinileiloes.com.br,https://www.pagliarinileiloes.com.br/,,ok,outro/sem pista,MARCIANO MAURO PAGLIARIN - JUCISRS 439/2022,RIO GRANDE DO SUL
+pandacolecoes.com.br,https://www.pandacolecoes.com.br,,ok,CDN d2khfqh5bqnqgx,SARITA ANA GIACOMAZZI ARAUJO-MATR. AARC 428,SANTA CATARINA
+paquesleiloeiro.com.br,https://www.paquesleiloeiro.com.br,,ok,CDN d2khfqh5bqnqgx,JULIO PAQUES NETO -JUCESP 1206,SÃO PAULO
+parkleiloes.com.br,https://www.parkleiloes.com.br,,ok,outro/sem pista,JÉSSICA QUEIROGA MAGLIANO - JUCEP 17/2019,NACIONAL
+parquedosleiloes.com.br,https://www.parquedosleiloes.com.br,,ok,outro/sem pista,GIAN ROBERTO CAGNI BRAGGIO - JCDF 51/2011,DISTRITO FEDERAL
+patiorochaleiloes.com.br,https://www.patiorochaleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,IVANA MONTENEGRO CASTELO BRANCO ROCHA - JUCEB 18/9024402,BAHIA
+paulistanaleiloes.com.br,https://www.paulistanaleiloes.com.br,,ok,C (leiloesjudiciais.com.br),MARCIA POZZI - JUCESP N.º 1276,SÃO PAULO
+paulobotelholeiloeiro.com.br,https://www.paulobotelholeiloeiro.com.br,,ok,outro/sem pista,PAULO AUGUSTO DE MARIA BOTELHO - JUCERJA 190/2014,RIO DE JANEIRO
+paulotolentino.com.br,https://paulotolentino.com.br/,,ok,CDN d335luupugsy2,PAULO HENRIQUE DE ALMEIDA TOLENTINO - JCDF 19/2000,DISTRITO FEDERAL
+pavanileiloes.com.br,https://www.pavanileiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,LUIS RENATO PAVANI - JUCESP 1216,SÃO PAULO
+pbcastro.com.br,https://www.pbcastro.com.br,,ok,F (softgt),LEONARDO OSTERNACK DE CASTRO CHRISSANTE - JUCEPAR 23/387-L /2023,PARANÁ
+pecinileiloes.com.br,https://www.pecinileiloes.com.br,,ok,B (suporteleiloes),ANGELA PECINI SILVEIRA - JUCESP 715,SÃO PAULO
+pedrooliveiraleiloeiro.com.br,https://www.pedrooliveiraleiloeiro.com.br,,ok,outro/sem pista,PEDRO HENRIQUE ERBOLATO MORAES DE OLIVEIRA - JUCESP 1260,SÃO PAULO
+pedrosilvaleiloeiro.com.br,https://www.pedrosilvaleiloeiro.com.br,,ok,CDN du2us4f94qfno,PEDRO SERGIO SILVA - JUCERJA 234/2018,RIO DE JANEIRO
+pegoraroleiloes.com.br,http://www.pegoraroleiloes.com.br,,ok,outro/sem pista,BRUNO AGNELLO PEGORARO - JUCEPAR 409/2025,"PARANÁ, SÃO PAULO"
+peixotoleiloes.com.br,https://www.peixotoleiloes.com.br,,ok,B (suporteleiloes),RAFAEL BRAMBILA PEIXOTO - JUCESP 1003,SÃO PAULO
+peracchileiloes.com.br,https://peracchileiloes.com.br/,,ok,outro/sem pista,ISABELLA KATARINA SCHACKER PERACCHI - JUCEPAR 21/340-L/2022,PARANÁ
+pereiraleiloesce.com.br,https://www.pereiraleiloesce.com.br,,ok,CDN d1mdxpzu4pgcoh,FRANCISCO DAS CHAGAS PEREIRA JÚNIOR - JUCEC 18/2009,CEARÁ
+persicoleiloes.com.br,https://persicoleiloes.com.br,,ok,B (suporteleiloes),MAURICIO PERSICO - JUCESP 1292,SÃO PAULO
+pessoaleiloes.com.br,https://www.pessoaleiloes.com.br,,ok,A (leilaopro / pusher),LUCINÉIA SALGADO PESSOA KOLOSVARY - JUCESP 1497,SÃO PAULO
+peterlongoleiloes.com.br,http://www.peterlongoleiloes.com.br,https://www.peterlongo.leilao.br/,ok,B (suporteleiloes),GIANCARLO PETERLONGO LORENZINI MENEGOTTO - JUCEPAR 405/2024,"PARANÁ, RIO GRANDE DO SUL, SANTA CATARINA, NACIONAL"
+petrozinileiloes.com.br,https://www.petrozinileiloes.com.br,,ok,B (suporteleiloes),WALDYR CONDE PETRONI -1484 JUCESP,SÃO PAULO
+phdleiloes.com.br,https://www.phdleiloes.com.br,,ok,outro/sem pista,PAULO HENRIQUE ESPESSATO PEREIRA DA COSTA DANTAS - JUCESP 1433,SÃO PAULO
+picellileiloes.com.br,https://www.picellileiloes.com.br,,ok,outro/sem pista,JOEL AUGUSTO PICELLI FILHO - JUCEMG 1267/2022,MINAS GERAIS
+pietosoleiloes.com.br,https://www.pietosoleiloes.com.br,,ok,A (leilaopro / pusher),CARMEN GOMES PIETOSO - JUCISRS 75/1989,RIO GRANDE DO SUL
+pietrangello.com.br,https://pietrangello.com.br/,,ok,CDN d335luupugsy2,PIETRANGELO ROSALEM - JUCEB - 023/2024,"BAHIA, SÃO PAULO"
+pimentelleiloes.com.br,https://www.pimentelleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,PATRÍCIA PIMENTEL GROCOSKI COSTA - JUCEA NR. 29/2022,"AMAZONAS, NACIONAL"
+pineiroleiloes.com.br,https://www.pineiroleiloes.com.br,,ok,B (suporteleiloes),PIERRE NOVO PIÑEIRO - JUCISRS 122/1996,RIO GRANDE DO SUL
+pinheiroguimaraes.com.br,https://www.pinheiroguimaraes.com.br,,ok,wordpress (site proprio),NICHOLAS WALTER DE SOUSA - JUCERJA 315/2023,RIO DE JANEIRO
+pinheiroleiloes.com.br,https://www.pinheiroleiloes.com.br,,ok,B (suporteleiloes),DORIVAL GOMES PINHEIRO - JUCEPA 20000055227/2003,PARÁ
+planaltoleiloes.com.br,https://www.planaltoleiloes.com.br,,ok,C (leiloesjudiciais.com.br),ANA CLAUDIA BLASCZYK - JUCEMS 057/2021,"MATO GROSSO DO SUL, MARANHÃO, NACIONAL"
+planoleiloes.com.br,https://www.planoleiloes.com.br,,ok,outro/sem pista,FERNANDO RODRIGUES BENVENHO - JUCEG 176/025 - 2025,NACIONAL
+plusleiloes.lel.br,https://www.plusleiloes.lel.br,,ok,CDN d1mdxpzu4pgcoh,JANDERSON DIAS GARCIA - JUCISRS 464/2024,RIO GRANDE DO SUL
+polileiloes.com.br,https://www.polileiloes.com.br,,ok,outro/sem pista,POLIANA MIKEJEVS CALÇA - JUCEMS 045/2020,"MATO GROSSO DO SUL, NACIONAL"
+portalbayit.com.br,https://www.portalbayit.com.br,,ok,B (suporteleiloes),AVRAHAM DICHI - JUCESP 1461,SÃO PAULO
+portaldoleiloeiro.com.br,https://www.portaldoleiloeiro.com.br,,ok,outro/sem pista,JÚLIO RAMOS LUZ - MATR. AARC 162,SANTA CATARINA
+portaldosleiloes.com,https://portaldosleiloes.com,http://portaldosleiloes.com.br/,ok,B (suporteleiloes),DOUGLAS RICHER E SILVA NASCIMENTO - JUCEAL 03/2023,NACIONAL
+portalzuk.com.br,https://www.portalzuk.com.br/,,ok,outro/sem pista,DORA PLAT - JUCEB - 045/2024,"NACIONAL, PARANÁ"
+portelaleiloes.com.br,https://www.portelaleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,FRANCISCO PORTELA AGUIAR - JUCER 019/2013,RONDÔNIA
+portellaleiloes.com.br,https://portellaleiloes.com.br,,ok,outro/sem pista,FABIOLA PORTO PORTELLA - JUCERJA 127/2006,RIO DE JANEIRO
+portoleiloes.com.br,https://www.portoleiloes.com.br,,ok,B (suporteleiloes),BRENNO DE FIGUEIREDO PORTO - JUCEES 066/2019,ESPÍRITO SANTO
+portonorteleiloes.com.br,https://www.portonorteleiloes.com.br/,,ok,outro/sem pista,SABRINA CARVALHO MORAIS - JUCER 061/2025,RONDÔNIA
+positivoleiloes.com.br,https://www.positivoleiloes.com.br,,ok,B (suporteleiloes),ERICK SOARES TELES - JUCESP 1197 (LEILOEIRO COM + DE 01 SITE),SÃO PAULO
+presottoleiloes.com.br,http://www.presottoleiloes.com.br,,ok,outro/sem pista,CAMILA PADILHA PRESOTTO - JUCEPAR 384/2023,PARANÁ
+prhleiloes.com.br,https://www.prhleiloes.com.br/,,ok,CDN du2us4f94qfno,GUSTAVO EVALDO GAITSCH - JUCISRS 497/2024,RIO GRANDE DO SUL
+projudleiloes.com.br,https://www.projudleiloes.com.br,,ok,B (suporteleiloes),CARLOS CAMPANHÃ - JUCESP Nº 1.053,SÃO PAULO
+prosalemleiloes.com.br,https://www.prosalemleiloes.com.br,,ok,outro/sem pista,PIETRANGELO ROSALEM - JUCEMG 1338/2023,MINAS GERAIS
+prosperarleiloes.com.br,https://www.prosperarleiloes.com.br,,ok,outro/sem pista,JEAN CARLO ROSA JUCEG 080/020 - 2020,GOIAS
+psnleiloes.com.br,https://www.psnleiloes.com.br,,ok,F (softgt),PAULO SETSUO NAKAKOGUE - JCDF 45/2009,NACIONAL
+pulseleiloes.com.br,https://www.pulseleiloes.com.br,,ok,B (suporteleiloes),ANDERSON NEVES DE OLIVEIRA - JUCESP 1480,SÃO PAULO
+purcenaleiloes.com.br,https://www.purcenaleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,CARLA KARINE SANTOS AGOSTINHO - JUCEES 099/2024,ESPÍRITO SANTO
+pwleiloes.com.br,https://www.pwleiloes.com.br,,ok,B (suporteleiloes),PATRICIA GRACIELE DE ANDRADE SOUSA - JUCEMG 945/2014,MINAS GERAIS
+qleilao.lel.br,https://www.qleilao.lel.br,,ok,outro/sem pista,JOSE FERNANDO DE QUINA- JUCEPAR 23/380-L /2023,"PARANÁ, RIO GRANDE DO SUL"
+quadradoleiloes.com.br,https://www.quadradoleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,MARINILCE VIANA QUADRADO - MATR. AARC 598,SANTA CATARINA
+quadrilateroleiloes.com.br,https://www.quadrilateroleiloes.com.br/,,ok,CDN d2khfqh5bqnqgx,MÁRCIA ROZANA GONÇALVES - JCDF 70/2015,DISTRITO FEDERAL
+rabuskeleiloes.com.br,https://www.rabuskeleiloes.com.br,,ok,A (leilaopro / pusher),CESAR CARLOS RABUSKE - JUCISRS 141/1997,RIO GRANDE DO SUL
+rafaelaribeiroleiloes.com.br,https://www.rafaelaribeiroleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,RAFAELA SANTOS RIBEIRO DO VALE - JUCEB 18/0051334,BAHIA
+rafaelcoutinho.lel.br,https://www.rafaelcoutinho.lel.br/,,ok,outro/sem pista,RAFAEL RAMOS COUTINHO - JUCERJA 341/2024,RIO DE JANEIRO
+raildacosta.com.br,https://www.raildacosta.com.br,,ok,CDN d2khfqh5bqnqgx,RAILDA MARIA LAGO COSTA​ - JCDF 27/2002,DISTRITO FEDERAL
+rangelleiloes.com.br,https://www.rangelleiloes.com.br/,,ok,A (leilaopro / pusher),RANGEL MACHADO - JUCISRS 325/2016,RIO GRANDE DO SUL
+raotaleiloes.com.br,https://www.raotaleiloes.com.br,,ok,B (suporteleiloes),ANTONIO ALEXANDRE RAOTA - JUCISRS 229,RIO GRANDE DO SUL
+rapidaovende.com.br,https://www.rapidaovende.com.br,,ok,outro/sem pista,CLEVERSON ALVES DE OLIVEIRA - JUCETINS 051/2023,NACIONAL
+raulbarbosa.com.br,https://www.raulbarbosa.com.br,,ok,CDN d2khfqh5bqnqgx,RAUL BARBOSA CESAR FILHO - JUCERJA 70/1996,RIO DE JANEIRO
+rauppleiloes.com.br,https://www.rauppleiloes.com.br,,ok,A (leilaopro / pusher),NAIO DE FREITAS RAUPP - JUCISRS 147/1998,RIO GRANDE DO SUL
+rdleiloes.com.br,https://rdleiloes.com.br,,ok,D (leilotech),RAFAEL DANIELEWICZ - JUCEPAR 16/286-L /2016,PARANÁ
+rechleiloes.com.br,https://www.rechleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,ALEXANDRE RECH - JUCISRS 268,RIO GRANDE DO SUL
+reginaaudeleiloes.com.br,https://www.reginaaudeleiloes.com.br,,ok,outro/sem pista,REGINA AUDE LEITE DE ARAUJO SILVA - JUCEMS 013/2006,MATO GROSSO DO SUL
+regionalleiloes.com.br,https://www.regionalleiloes.com.br/,,ok,A (leilaopro / pusher),ALESSANDRO FAHRION PINTO - JUCISRS 370,RIO GRANDE DO SUL
+renannerisleiloeiro.com.br,https://www.renannerisleiloeiro.com.br,,ok,B (suporteleiloes),RENAN NERIS DA SILVA - JUCEES 062/2017,"ESPÍRITO SANTO, MINAS GERAIS"
+renotleiloes.com.br,https://www.renotleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,REINALDO MARQUES DA SILVA - JUCESP 593,SÃO PAULO
+renovarleiloes.com.br,https://www.renovarleiloes.com.br/,,ok,A (leilaopro / pusher),JORGE VINÍCIUS DE MOURA CORRÊA - JUCIS 219/2025,"NACIONAL, RIO GRANDE DO SUL, SANTA CATARINA"
+rezendeguimaraes.com.br,https://www.rezendeguimaraes.com.br,,ok,CDN d2khfqh5bqnqgx,RENATO REZENDE GUIMARÃES - JUCEMG 1259/2021,MINAS GERAIS
+ribeiroleiloes.com.br,https://www.ribeiroleiloes.com.br,,ok,outro/sem pista,CELSO RIBEIRO MARTINS FERNANDES - JUCESP 928,SÃO PAULO
+ricardocorrealeiloes.com.br,https://www.ricardocorrealeiloes.com.br,,ok,outro/sem pista,RICARDO IGNACIO XAVIER CORRÊA - JUCERJA 110/2004,RIO DE JANEIRO
+ricardogomesleiloes.com.br,https://www.ricardogomesleiloes.com.br,,ok,outro/sem pista,RICARDO FERREIRA GOMES - jucepar 21/332-L /2021,PARANÁ
+ricoleiloes.com.br,https://www.ricoleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,LETICIA DE ANDRADE VERRONE - JUCEMS 080/2023,NACIONAL
+rigolonleiloes.com.br,https://www3.rigolonleiloes.com.br/externo/,,ok,outro/sem pista,RODRIGO APARECIDO RIGOLON DA SILVA - JUCEAC NR. 30,"ACRE, NACIONAL, PARAIBA"
+rioleiloes.com.br,https://www.rioleiloes.com.br,,ok,C (leiloesjudiciais.com.br),RENATO GUEDES ROCHA - JUCEPA 232008302,PARÁ
+rmcleiloes.com.br,https://www.rmcleiloes.com.br,,ok,outro/sem pista,CARLOS DE JESUS RAMOS RIBEIRO - JUCESP 873,SÃO PAULO
+rmgouvealeiloes.com.br,https://www.rmgouvealeiloes.com.br,,ok,CDN d2khfqh5bqnqgx,ROBERTO DE MAGALHAES GOUVEA - JUCESP 403,SÃO PAULO
+rmmleiloes.com.br,https://www.rmmleiloes.com.br,,ok,F (softgt),RAIMUNDO MAGALHAES DE MORAES | Matrícula: 678 | Data: 09/01/2004,PARANÁ
+rmoyses.com.br,https://www.rmoyses.com.br/,,ok,outro/sem pista,RENATO SCHLOBACH MOYSES - JUCEES 087/2022,"ESPÍRITO SANTO, NACIONAL"
+robertohaddad.com.br,https://robertohaddad.com.br,,ok,outro/sem pista,DANIELLE HADDAD - JUCERJA 184/2014,RIO DE JANEIRO
+rochaleiloes.com.br,https://rochaleiloes.com.br,,ok,outro/sem pista,ANTONIO MAGNO JACOB DA ROCHA - JUCEPAR 08/020-L /2008,PARANÁ
+rochasulleiloes.com.br,https://www.rochasulleiloes.com.br,,ok,A (leilaopro / pusher),DOUGLAS DA ROCHA - JUCISRS 518/2025,RIO GRANDE DO SUL
+rocketleiloes.com.br,https://www.rocketleiloes.com.br,,ok,outro/sem pista,CIBELLE SIMONETTI SALES - JUCESP 1204,NACIONAL
+rodrigocostaleiloeiro.com.br,https://rodrigocostaleiloeiro.com.br,,ok,outro/sem pista,RODRIGO GOMES COSTA - JUCEMG 1007/2015,MINAS GERAIS
+rodrigoleiloeiro.com.br,https://www.rodrigoleiloeiro.com.br/,,ok,B (suporteleiloes),RODRIGO COLLYER SANTOS DE OLIVEIRA - JUCEMG 1202/2021,MINAS GERAIS
+rogeriomenezes.com.br,https://www.rogeriomenezes.com.br,,ok,outro/sem pista,ROGÉRIO MENEZES NUNES - JUCERJ 53/1989,RIO DE JANEIRO
+rogerserafimleiloes.com.br,https://www.rogerserafimleiloes.com.br/,,ok,A (leilaopro / pusher),ROGER ROCHA SERAFIM - JUCISRS 436/2022,RIO GRANDE DO SUL
+romanoleiloes.com.br,https://romanoleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,SERGIO ROMANO VIEIRA JUNIOR - JUCESP 1211,SÃO PAULO
+romeuherter.com.br,https://romeuherter.com.br/,,ok,wordpress (site proprio),ROMEU HERTER - JUCISRS 422/2021,RIO GRANDE DO SUL
+rosanavaleleiloes.com.br,https://www.rosanavaleleiloes.com.br,,ok,CDN du2us4f94qfno,ROSANA DE MOURA DO VALE - JUCERJA 288/2021,RIO DE JANEIRO
+rosentalleiloes.com.br,https://www.rosentalleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,DARLAN EDUARDO MOYSÉS - MATR. AARC 594,SANTA CATARINA
+rossileiloes.com.br,https://www.rossileiloes.com.br,,bloqueou o robo (403),bloqueou o robo,GUILHERME DE OLIVEIRA ROSSI - JUCESP 947,NACIONAL
+rtleiloes.com.br,https://www.rtleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,ROBERTO TARANTINO - JUCERJA 239/2018,RIO DE JANEIRO
+ruamgotardoleiloes.com.br,https://www.ruamgotardoleiloes.com.br/,,ok,outro/sem pista,RUAM CARLOS CHAVES GOTARDO - JUCEES 084/2022,ESPÍRITO SANTO
+rubenshcastro.com.br,https://www.rubenshcastro.com.br/,,ok,outro/sem pista,RUBENS HENRIQUE DE CASTRO - JUCEPAR 035/2010,PARANÁ
+ruipintoleiloeiro.com.br,http://www.ruipintoleiloeiro.com.br/,,bloqueou o robo (403),bloqueou o robo,RUI CESAR FERNANDES PINTO - JUCISRS 251/2010,RIO GRANDE DO SUL
+rwleiloes.com.br,https://www.rwleiloes.com.br/,,ok,CDN d2khfqh5bqnqgx,PAULO HENRIQUE WILL - JUCEMG 1414/2024,MINAS GERAIS
+rymerleiloes.com.br,https://www.rymerleiloes.com.br/,,ok,outro/sem pista,JONAS RYMER - JUCEES 098/2024,"ESPÍRITO SANTO, RIO DE JANEIRO, SÃO PAULO"
+rz.leilao.br,https://www.rz.leilao.br/,,ok,A (leilaopro / pusher),ROBERTA POSSANI ZAGO - JUCISRS 408/2021,RIO GRANDE DO SUL
+sabrinaleiloes.com.br,https://www.sabrinaleiloes.com.br,,ok,outro/sem pista,SABRINA DA SILVA PEREIRA ECKELBERG - MATR.AARC 442,SANTA CATARINA
+sagresleiloes.com.br,https://www.sagresleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,SHEILA SOUTO FERNANDES DOS SANTOS - JUCESP 1213,SÃO PAULO
+saladeleiloes.com.br,https://www.saladeleiloes.com.br,,ok,outro/sem pista,MARCOS PAULO BRANCO DE MORAIS - JUCEMG 1360/2023,MINAS GERAIS
+saleiloes.com.br,https://www.saleiloes.com.br,,ok,outro/sem pista,MARIA DE FÁTIMA ALVES DE SÁ JUCEAC NR. 03,ACRE
+salgueiroleiloes.com.br,https://www.salgueiroleiloes.com.br/,,ok,outro/sem pista,LEONARDO OLIVEIRA SALGUEIRO - JUCISRS 447/2023,RIO GRANDE DO SUL
+sampaioleiloes.com.br,https://www.sampaioleiloes.com.br,,ok,outro/sem pista,JOÃO PAULO SAMPAIO DAMIANI - MATR. AARC 379,SANTA CATARINA
+sancarleiloes.com.br,https://www.sancarleiloes.com.br,,ok,outro/sem pista,ALUÍSIO FRANCISCO DE ASSIS CARDOSO BRINGEL - JUCETINS 050/2023,TOCANTINS
+sanchesleiloes.com.br,https://www.sanchesleiloes.com.br,,ok,outro/sem pista,ANTONIO SANCHES RAMOS JUNIOR - JUCESP 677,SÃO PAULO
+sandroleiloeiro.com.br,https://www.sandroleiloeiro.com.br,,ok,A (leilaopro / pusher),SANDRO RODRIGUES PINTO - JUCEMG 1044/2016,MINAS GERAIS
+santamarialeiloes.com.br,https://www.santamarialeiloes.com.br/,,ok,outro/sem pista,LUIZ FERNANDO MORAES DA CRUZ - JUCISRS 185/2003,RIO GRANDE DO SUL
+santayanaleiloes.com.br,https://www.santayanaleiloes.com.br,,ok,outro/sem pista,JOSÉ LUIS PARDO SANTAYANA CARDOSO - JUCISRS 201/2004,RIO GRANDE DO SUL
+santoseborinleiloes.com.br,https://www.santoseborinleiloes.com.br/,,ok,A (leilaopro / pusher),GERSON ANOR BORIN DA SILVA NETO - JUCISRS 362/2017,RIO GRANDE DO SUL
+satoleiloes.com.br,https://satoleiloes.com.br,,ok,CDN d335luupugsy2,ANTONIO HISSAO SATO JÚNIOR - JCDF 86/2018,NACIONAL
+saulojulioleiloeiro.com.br,https://www.saulojulioleiloeiro.com.br,,ok,outro/sem pista,SAULO JÚLIO RIBEIRO - JUCEMG 1313/2022,MINAS GERAIS
+savoyleiloes.com.br,https://www.savoyleiloes.com.br,,ok,outro/sem pista,ARNOLD STRASS - JUCIC 130/2022,NACIONAL
+sbleiloes.lel.br,https://www.sbleiloes.lel.br,https://www.sb.leilao.br/,ok,A (leilaopro / pusher),SUÉLEM REGINA BOCASANTA - MATR. AARC 380,SANTA CATARINA
+schanzerleiloes.com.br,https://www.schanzerleiloes.com.br,,ok,outro/sem pista,EDUARDO SYLVIO SCHANZER - JUCESP 452,SÃO PAULO
+schererleiloes.com.br,https://www.schererleiloes.com.br,,ok,outro/sem pista,ADALBERTO SCHERER FILHO - JUCEPAR 21/329-L/2021,PARANÁ
+scholanteleiloes.com.br,https://www.scholanteleiloes.com.br,,ok,A (leilaopro / pusher),SÉRGIO ROBERTO PIMENTEL SCHOLANTE - JUCISRS 120/1996,RIO GRANDE DO SUL
+schulmannleiloes.com.br,https://schulmannleiloes.com.br,,ok,outro/sem pista,LEONARDO SCHULMANN - JUCERJA 116/2005,RIO DE JANEIRO
+scottoleiloes.com.br,https://www.scottoleiloes.com.br/,,ok,A (leilaopro / pusher),JOSEANE DE AVILA SCOTTO - JUCISRS 387/2018,RIO GRANDE DO SUL
+seculoxxleiloes.com.br,https://www.seculoxxleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,JOSE ROBERTO BACELAR ARRUDA - JUCESP 426,SÃO PAULO
+selectleiloes.com.br,https://www.selectleiloes.com.br,,ok,B (suporteleiloes),MAURICIO SAMBUGARI APPOLINARIO - JUCEMS 048/2021,"MATO GROSSO DO SUL, MINAS GERAIS"
+sergiorepresasleiloes.com.br,https://www.sergiorepresasleiloes.com.br,,ok,outro/sem pista,SÉRGIO LUIS REPRESAS CARDOSO - JUCERJA 150/2009,RIO DE JANEIRO
+serpaleiloes.com.br,https://serpaleiloes.com.br,,ok,B (suporteleiloes),MAGNUN LUIZ SERPA JUCEG 113/022 - 2022,"GOIAS, MINAS GERAIS, SANTA CATARINA, NACIONAL"
+severobarbosaleiloeiro.com.br,https://severobarbosaleiloeiro.com.br,,ok,outro/sem pista,SEVERINO BARBOSA - JUCERJA 302/2022,RIO DE JANEIRO
+sevidanesleiloeira.com.br,https://www.sevidanesleiloeira.com.br,,ok,outro/sem pista,SANDRA REGINA SEVIDANES DE RODRIGUES - JUCERJA 165/2010,RIO DE JANEIRO
+sfleiloes.com.br,https://www.sfleiloes.com.br,,ok,D (leilotech),SIDNEY BELARMINO FERREIRA JUNIOR - JUCEPAR 19/309-L /2019,"PARANÁ, RIO GRANDE DO SUL, NACIONAL"
+shiokawaleiloes.com.br,https://www.shiokawaleiloes.com.br,,ok,outro/sem pista,MARTA SIMONE SHIOKAWA - JUCESP 820,SÃO PAULO
+silasleiloeiro.lel.br,https://www.silasleiloeiro.lel.br,,ok,outro/sem pista,ANDERSON CARNEIRO PEREIRA - JUCERJA 161/2010,RIO DE JANEIRO
+silvaleiloes.com.br,https://www.silvaleiloes.com.br/proximos_leiloes/1/3/,,ok,B (suporteleiloes),RENAN SOUZA SILVA - JUCEA NR. 34/2024,"AMAZONAS, BAHIA, NACIONAL"
+silveiraleiloes.com.br,https://www.silveiraleiloes.com.br,,ok,B (suporteleiloes),MARCELO EMIDIO FERREIRA PIEROBOM SILVEIRA - JUCESP 843,SÃO PAULO
+silviabarros.com.br,https://www.silviabarros.com.br,,ok,outro/sem pista,SILVIA HELENA BALBINO BARROS PALMA - JCDF 39/2006,DISTRITO FEDERAL
+silviosantosleiloeiro.com.br,https://www.silviosantosleiloeiro.com.br,,ok,CDN d2khfqh5bqnqgx,SILVIO CESAR DE JESUS SANTOS - JUCESP 916,SÃO PAULO
+simoesleiloes.com.br,https://www.simoesleiloes.com.br,,ok,outro/sem pista,JOÃO SIMÕES DE ALMEIDA JÚNIOR - JUCEMG 1215/2021,MINAS GERAIS
+simonleiloes.com.br,https://www.simonleiloes.com.br/,,ok,outro/sem pista,ELTON LUIZ SIMON - JUCEMS 084/2024,"MATO GROSSO DO SUL, NACIONAL"
+siteleiloes.com.br,https://www.siteleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,JOSE LUIZ DONIZETE DA SILVA - JUCESP 755,SÃO PAULO
+sksleiloes.com.br,https://www.sksleiloes.com.br,,ok,outro/sem pista,SUSAN KELLI SIQUEIRA - JUCEPAR 394/2024,PARANÁ
+snleiloes.com.br,https://www.snleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,SERGIO ROBERTO NOGUEIRA LIMA - JUCEMA 031/2022,"MARANHÃO, PIAUÍ"
+sold.superbid.net,https://sold.superbid.net,,bloqueou o robo (403),bloqueou o robo,ALEXANDRE TRAVASSOS - JUCESP 951,NACIONAL
+soleiloes.com.br,https://www.soleiloes.com.br,,ok,A (leilaopro / pusher),GIOVANO ÁVILA ALVES - JCDF 106/2021,DISTRITO FEDERAL
+sousaleiloes.com.br,https://www.sousaleiloes.com.br/,,ok,outro/sem pista,CAROLINE DE SOUSA RIBAS - JUCEG 181/025 - 2025,GOIAS
+spencerleiloes.com.br,https://spencerleiloes.com.br,,ok,D (leilotech),SPENCER D’AVILA FOGAGNOLI - JUCEPAR 12/235-L /2012,PARANÁ
+sperancaleiloes.com.br,https://www.sperancaleiloes.com.br,,ok,outro/sem pista,JAQUELINE SPERANÇA - JUCEPAR 21/328-L /2021,PARANÁ
+spironelloleiloes.com.br,https://www.spironelloleiloes.com.br/,,ok,outro/sem pista,MICHELE SPIRONELLO - MATR. AARC 490,SANTA CATARINA
+srleiloes.com.br,https://www.srleiloes.com.br/,,ok,A (leilaopro / pusher),SIDNEI RODRIGUES DE SOUZA - JUCIS-DF 223/2025,DISTRITO FEDERAL
+startupleiloes.com.br,https://www.startupleiloes.com.br,,ok,outro/sem pista,RENAN AUGUSTO FERNANDES GUIMARÃES - JUCESP 1113,SÃO PAULO
+stippleiloeiro.com.br,https://www.stippleiloeiro.com.br,,ok,CDN du2us4f94qfno,VINICIUS JORGE STIPP - JUCESP 1185,SÃO PAULO
+sublimeleiloes.com.br,https://www.sublimeleiloes.com.br,,ok,B (suporteleiloes),CRISTIANO ALBERTO DOS SANTOS - JUCESP 1049,SÃO PAULO
+suedpeterleiloes.com.br,https://www.suedpeterleiloes.com.br/,,ok,outro/sem pista,SUED PETER BASTOS DYNA - JUCIS 216/2025,"DISTRITO FEDERAL, SANTA CATARINA, NACIONAL"
+superaleiloes.com.br,https://www.superaleiloes.com.br/,,ok,C (leiloesjudiciais.com.br),SUSAN ANDRIELLI DA SILVA - MATR. AARC 560,SANTA CATARINA
+superbid.net,https://www.superbid.net,,bloqueou o robo (403),bloqueou o robo,RENATA ANDRADE SIMÕES JUCEG 125/023 - 2023,NACIONAL
+superdiasleiloes.com.br,https://www.superdiasleiloes.com.br,,ok,outro/sem pista,JOSÉ LUÍS GONÇALVES DIAS - JUCESP-1035,SÃO PAULO
+superleiloes.net,https://www.superleiloes.net/,,ok,A (leilaopro / pusher),ANTÔNIO PEDRO PACHECO LOPES - JUCISRS 367,RIO GRANDE DO SUL
+supremaleiloes.com.br,https://www.supremaleiloes.com.br,,ok,outro/sem pista,TAÍSA RAQUEL PEREIRA CARVALHO - MATR. AARC 287,SANTA CATARINA
+suzanacarvalholeiloes.com.br,https://www.suzanacarvalholeiloes.com.br/,,ok,A (leilaopro / pusher),SUZANA CONCEIÇÃO MEDEIROS DE CARVALHO -JUCEPI 04/1996,PIAUÍ
+swleiloes.com.br,https://www.swleiloes.com.br/,,ok,outro/sem pista,SANDRA REGINA WONTROBA - JUCISRS 378/2018,RIO GRANDE DO SUL
+sydneyleiloes.com.br,https://www.sydneyleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,EDUARDO SYDNEY BEZERRA DE GIRÃO - JUCEC 27/2017,CEARÁ
+szortykaleiloes.com.br,https://www.szortykaleiloes.com.br/,,ok,outro/sem pista,RODRIGO ZAGO SZORTYKA - JUCISRS 315/2015,RIO GRANDE DO SUL
+tabaleiloes.com.br,https://www.tabaleiloes.com.br/1/1/,,ok,B (suporteleiloes),WESLEY OLIVEIRA ASCANIO JUCEG 158/024 - 2024,"GOIAS, MINAS GERAIS, NACIONAL"
+tableau.com.br,https://www.tableau.com.br,,ok,outro/sem pista,LUIZ CARLOS MOREIRA - JUCESP 686,SÃO PAULO
+tadashileiloes.com.br,https://www.tadashileiloes.com.br,,ok,outro/sem pista,NICOLAS TADASHI MATSUNE - JUCEPAR 424/2025,PARANÁ
+tahaleiloes.com.br,https://www.tahaleiloes.com.br,,ok,outro/sem pista,AHMID HUSSEIN IBRAHIN TAHA -JUCESP 1013,SÃO PAULO
+taileiloes.com.br,https://www.taileiloes.com.br,,ok,outro/sem pista,THAINÁ LIMA - MATR. AARC 503,SANTA CATARINA
+tamiriscarvalholeiloeira.com.br,https://www.tamiriscarvalholeiloeira.com.br,,ok,CDN du2us4f94qfno,TAMIRES FEITAL DA SILVA CARVALHO - JUCERJA 298/2022,RIO DE JANEIRO
+taniagrimaldileiloes.com.br,https://www.taniagrimaldileiloes.com.br,,ok,outro/sem pista,TANIA MARIA VON BECKERATH GRIMALDI - JUCEPE 024/2012,PERNAMBUCO
+tasaleiloes.com.br,https://www.tasaleiloes.com.br,,ok,A (leilaopro / pusher),CARLOS TADEO MUNHOZ SALAVIAW - JUCESP 1490,SÃO PAULO
+tassianamenezes.com.br,https://www.tassianamenezes.com.br,,ok,outro/sem pista,TASSIANA MENEZES DE MELLO - JUCERJA 216/2016,RIO DE JANEIRO
+tavaresleiloes.com.br,https://www.tavaresleiloes.com.br/,,ok,CDN du2us4f94qfno,JEAN FELLIPE MATTOS TAVARES - JUCERJA 207/2015,RIO DE JANEIRO
+tbaracajuleiloes.com.br,https://www.tbaracajuleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,THIAGO BARROS CARDOSO - JUCESE 103,SERGIPE
+teleselimaleiloes.com.br,https://www.teleselimaleiloes.com.br,,ok,outro/sem pista,GEOLIANO DE SOUZA LIMA JUCEG 053/020 - 2020,GOIAS
+tenorioleiloes.com.br,https://www.tenorioleiloes.com.br/,,ok,outro/sem pista,LUIS GUILHERME TENORIO DE ARAUJO SILVA - JUCEMS 071/2022,MATO GROSSO DO SUL
+terrabrasilleiloes.com.br,https://terrabrasilleiloes.com.br,,ok,C (leiloesjudiciais.com.br),VANESSA FERNANDES DA COSTA TONON - JIUCESP 1408,SÃO PAULO
+tesouroleiloes.com.br,https://tesouroleiloes.com.br,,ok,D (leilotech),ISRAEL CASSIANO RODRIGUES FARIAS - JUCEP 54/2025,PARAIBA
+tessarinileiloes.com.br,https://tessarinileiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ADRIANO TESSARINI DE CARVALHO - JUCESP 770,SÃO PAULO
+thaisqueirozleiloeira.com.br,https://www.thaisqueirozleiloeira.com.br,,ok,CDN d2khfqh5bqnqgx,THAIS DIAS BRANDÃO DE QUEIROZ - JUCERJA 204/2015,RIO DE JANEIRO
+thaisteixeiraleiloes.com.br,https://www.thaisteixeiraleiloes.com.br/,,ok,C (leiloesjudiciais.com.br),THAÍS COSTA BASTOS TEIXEIRA - JUCEAC NR. 24,"NACIONAL, SÃO PAULO"
+thomazdeaquinoleiloes.com.br,https://www.thomazdeaquinoleiloes.com.br,,ok,CDN du2us4f94qfno,JOSÉ ELMIR THOMAZ AQUINO - JUCESP 1350,SÃO PAULO
+tirlonileiloes.com.br,https://www.tirlonileiloes.com.br/,,ok,outro/sem pista,LEONARDO LOPES TIRLONI - JUCISRS 425/2021,RIO GRANDE DO SUL
+tkl.com.br,https://www.tkl.com.br,,ok,CDN d1mdxpzu4pgcoh,WENDELL MARCEL CALIXTO FELIX - JUCESP 759,SÃO PAULO
+tonialleiloes.com.br,https://www.tonialleiloes.com.br,,ok,A (leilaopro / pusher),ANDRESSA SEDREZ TERRES TONIAL FERREIRA - JUCISRS 294/2014,RIO GRANDE DO SUL
+topleiloes.com.br,https://www.topleiloes.com.br,,ok,outro/sem pista,PAULO PIZZOLATTI NETO - MATR. AARC 019,SANTA CATARINA
+torresleiloes.com.br,https://torresleiloes.com.br,,ok,outro/sem pista,PAULO SERGIO TORRES LOURENÇO - JUCEPA 20090777271/2009,PARÁ
+tostesleiloeiro.com.br,https://www.tostesleiloeiro.com.br,,ok,outro/sem pista,CELSO BARROS TOSTES - JUCERJA 179/2013,RIO DE JANEIRO
+totalleiloes.com.br,https://www.totalleiloes.com.br,,ok,outro/sem pista,ROMUALDO PANDOLFO - JUCESP 1201,SÃO PAULO
+tradicaoleiloes.com.br,https://www.tradicaoleiloes.com.br/,,ok,B (suporteleiloes),JORGE JOSÉ JOÃO FILHO - JUCEMG 1384/2023,MINAS GERAIS
+tratoforteleiloes.com.br,https://www.tratoforteleiloes.com.br/,,ok,B (suporteleiloes),CAIO MARCOS CAMPOS CALDEIRA - JUCEMG 1398/2024,MINAS GERAIS
+tratorwebleiloes.com.br,https://www.tratorwebleiloes.com.br,,ok,outro/sem pista,GUILHERME GOMES FERREIRA SCAFF DE NAPOLI - JUCESP 1448,SÃO PAULO
+trevisanleiloes.com.br,https://www.trevisanleiloes.com.br/,,ok,A (leilaopro / pusher),MARCELO TREVISAN - JUCISRS 279/2011,RIO GRANDE DO SUL
+triadeleiloes.com.br,https://www.triadeleiloes.com.br/,,ok,outro/sem pista,MARIA AUXILIADORA RODRIGUES TEIXEIRA - JUCEG 142/024 - 2024,GOIAS
+tribunaleiloes.com.br,https://www.tribunaleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,EDUARDO DA SILVA PINTO - JUCESP 980,SÃO PAULO
+trileiloes.com.br,https://www.trileiloes.com.br,,ok,B (suporteleiloes),CRISTIANO DA ROSA SCHONTAG - JUCIS 199/2024,"DISTRITO FEDERAL, RIO GRANDE DO SUL, NACIONAL"
+tripolonileiloes.com.br,https://www.tripolonileiloes.com.br,,ok,outro/sem pista,CELMA APARECIDA DOS SANTOS - JUCESP 1261,NACIONAL
+trombettaleiloes.com.br,https://trombettaleiloes.com.br,,ok,outro/sem pista,CLAUDIO TROMBETTA - MATR. AARC 566,SANTA CATARINA
+trustbid.com.br,https://www.trustbid.com.br,,ok,B (suporteleiloes),FERNANDO DOMINGUES DE OLIVEIRA JUNIOR | JUCESP 1124,SÃO PAULO
+tulioleiloes.com.br,https://tulioleiloes.com.br,,ok,D (leilotech),MARCOS ANTÔNIO TULIO - JUCEPAR 20/326-L /2020,PARANÁ
+turanileiloes.com.br,https://www.turanileiloes.com.br,,ok,outro/sem pista,GUSTAVO TURANI - JUCISRS 392/2019,RIO GRANDE DO SUL
+ubaldoleiloes.com.br,https://www.ubaldoleiloes.com.br/,,ok,outro/sem pista,IVANA ABRANCHES JORDÃO COSTA JUCEG 024/001 - 2001,GOIAS
+unileiloes.com.br,https://www.unileiloes.com.br,,ok,outro/sem pista,FABIANA CUSATO - JUCESP 619,SÃO PAULO
+universodosleiloes.com.br,https://www.universodosleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,ALEXSANDER PRETTI DOMINGOS - JUCEB - 019/2024,NACIONAL
+upleilao.com.br,https://www.upleilao.com.br,,ok,B (suporteleiloes),PAULO MARCELO SILVA ALMEIDA - JUCESP 1308,SÃO PAULO
+upleiloes.com.br,https://www.upleiloes.com.br,,ok,outro/sem pista,EUCÉLIA MADALENA DE SOUZA - JCDF 79/2017,DISTRITO FEDERAL
+usadaomaquinas.com.br,https://www.usadaomaquinas.com.br/,,ok,outro/sem pista,RUBENS HENRIQUE DE CASTRO - MATR. AARC 398,SANTA CATARINA
+valdirteixeiraleiloeiro.com.br,https://www.valdirteixeiraleiloeiro.com.br,,ok,CDN d2khfqh5bqnqgx,VALDIR ALEXADRE GOMES TEIXEIRA - JUCERJA 235/2018,RIO DE JANEIRO
+valeriamilhenaleiloeira.com.br,https://www.valeriamilhenaleiloeira.com.br,,ok,CDN d2khfqh5bqnqgx,VALERIA MILHENA BARBEITO NUNES DA COSTA - JUCERJA 259/2020,RIO DE JANEIRO
+valerioleiloeiro.blogspot.com,https://www.valerioleiloeiro.blogspot.com,,ok,outro/sem pista,ALFEU VALÉRIO IAMIN - JUCISRS 163/2000,RIO GRANDE DO SUL
+valeroleiloes.com.br,https://www.valeroleiloes.com.br,,ok,B (suporteleiloes),JOSÉ VALERO SANTOS JÚNIOR JUCEG 095/021 - 2021,NACIONAL
+valland.com.br,https://www.valland.com.br,,ok,outro/sem pista,MARCELO VALLAND - JUCEC 45,NACIONAL
+valmirmatos.lel.br,https://www.valmirmatos.lel.br,,ok,CDN d2khfqh5bqnqgx,VALMIR MATOS DA SILVA - JUCERJA 115/2005,RIO DE JANEIRO
+vardanaleiloes.com.br,https://www.vardanaleiloes.com.br,,ok,outro/sem pista,JAQUELINE CHRISTIANNI STRYK VARDANA - JUCEPAR 684/2003,PARANÁ
+vargasepintoleiloes.com.br,https://www.vargasepintoleiloes.com.br,,ok,D (leilotech),VANESSA GÖELZER DE ARAUJO VARGAS E PINTO - JUCEMS 081/2024,NACIONAL
+vasconcelosleiloes.com.br,https://vasconcelosleiloes.com.br,,ok,D (leilotech),ENEAS CARRILHO DE VASCONCELOS NETO - JUCEPAR 23/381-L/2023,PARANÁ
+vegasleiloes.com.br,https://www.vegasleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,HUGO ALEXANDRE PEDRO ALEM - JUCESP 935,SÃO PAULO
+vendasjudiciais.com.br,https://www.vendasjudiciais.com.br,,ok,B (suporteleiloes),FERNANDO SEMERDJIAN - JUCESP 1378,SÃO PAULO
+veratostesleiloes.com.br,https://www.veratostesleiloes.com.br,,ok,CDN d2khfqh5bqnqgx,VERA LUCIA BOTTREL TOSTES - JUCERJA 271/2021,RIO DE JANEIRO
+verdeamareloleiloes.com.br,https://verdeamareloleiloes.com.br,,ok,C (leiloesjudiciais.com.br),ARTHUR VIEIRA - JUCESP N.º 1270,SÃO PAULO
+veronicaleiloes.com.br,https://www.veronicaleiloes.com.br/,,ok,A (leilaopro / pusher),VERÔNICA TELLES ARAÚJO SILVA SOARES - JUCISRS 337/2016,RIO GRANDE DO SUL
+verrileiloes.com.br,https://www.verrileiloes.com.br,,ok,C (leiloesjudiciais.com.br),HELTON ROGERIO VERRI VENTRILHO - JUCEPAR 22/351-L /2022,"PARANÁ, SÃO PAULO"
+vgleiloespublicos.com.br,https://www.vgleiloespublicos.com.br/,,ok,A (leilaopro / pusher),VERONICA BARROS GRANGEIRO DE CARVALHO - JUCEMA 056/2025,MARANHÃO
+vialeiloes.com.br,https://www.vialeiloes.com.br,,ok,outro/sem pista,ILTO ANTONIO MARTINS - JUCEMS 012/2003,MATO GROSSO DO SUL
+vianaleiloes.com.br,https://www.vianaleiloes.com.br,,ok,B (suporteleiloes),JOSE CARLOS CHAGAS - JUCESP: 940,SÃO PAULO
+victordortaleiloes.com.br,https://www.victordortaleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,VICTOR OLIVEIRA DORTA - JUCEG 180/025 - 2025,"GOIAS, NACIONAL"
+vidalleiloes.com.br,https://www.vidalleiloes.com.br/,,ok,A (leilaopro / pusher),GIBRALTAR PEDRO CIPRIANO VIDAL - JUCISRS 239/2009,RIO GRANDE DO SUL
+vitorcalableiloes.com.br,https://www.vitorcalableiloes.com.br,,ok,CDN d2khfqh5bqnqgx,VÍTOR CALAB NUNES - JUCEMG 1011/2015,MINAS GERAIS
+vivagoiasleiloes.com.br,https://www.vivagoiasleiloes.com.br,,ok,C (leiloesjudiciais.com.br),JULIANA CRISTINA CARREIRA GOLFETO - JUCEG 102/021 - 2021,GOIAS
+vixleiloes.com.br,https://www.vixleiloes.com.br,,ok,B (suporteleiloes),GABRIEL FARDIN PEREIRA - JUCEES 055/2013,ESPÍRITO SANTO
+vlleiloes.com.br,https://www.vlleiloes.com.br,,ok,outro/sem pista,VINÍCIUS VIDAL LACERDA - JUCEP 16/2018,PARAIBA
+vmleiloes.com.br,https://vmleiloes.com.br,,ok,D (leilotech),JAIR VICENTE MARTINS - JUCEPAR 609 /1988,PARANÁ
+vsleiloes.com,https://www.vsleiloes.com/,,ok,A (leilaopro / pusher),VALDINEI GENEROSO SILVEIRA - JUCICRS,RIO GRANDE DO SUL
+webleiloes.com.br,https://www.webleiloes.com.br/,,ok,outro/sem pista,TIAGO TESSLER BLECHER - MATR. 19/2022,"NACIONAL, RIO GRANDE DO SUL"
+wendelgarcia.com.br,http://www.wendelgarcia.com.br/,,ok,A (leilaopro / pusher),WENDEL MACHADO GARCIA - JUCISRS 191/2003,"RIO GRANDE DO SUL, SANTA CATARINA"
+wermelingerleiloes.com.br,https://www.wermelingerleiloes.com.br,,ok,outro/sem pista,HORANY COSTA DO NASCIMENTO - JUCEMG 1264/2022,MINAS GERAIS
+williamleiloeiro.com.br,https://www.williamleiloeiro.com.br,,ok,outro/sem pista,WILLIAM WELLINGTON PIMENTA - JUCEMG 83/1981,MINAS GERAIS
+willianquencaleiloeiro.com.br,https://www.willianquencaleiloeiro.com.br,,ok,outro/sem pista,WILLIAN PEREIRA TEIXEIRA QUENCA - JUCESP 1379,SÃO PAULO
+wleiloes.com.br,https://www.wleiloes.com.br,,ok,outro/sem pista,ANTONIO CARLOS SEOANES - JUCEPAR 419/2025,PARANÁ
+wmsleiloes.com.br,https://www.wmsleiloes.com.br,,ok,CDN d1mdxpzu4pgcoh,NORMA MARIA MACHADO - JUCERJA 36/1983,RIO DE JANEIRO
+wspleiloes.com.br,https://www.wspleiloes.com.br,,ok,CDN d335luupugsy2,WANDERLEY SAMUEL PEREIRA - JUCESP 981,SÃO PAULO
+zaccariasleiloes.com.br,https://www.zaccariasleiloes.com.br/,,ok,A (leilaopro / pusher),VOLNEI ZACCARIAS - JUCISRS 151/1999,RIO GRANDE DO SUL
+zagoleiloes.com.br,https://www.zagoleiloes.com.br/,,ok,CDN d1mdxpzu4pgcoh,CLECI AMABILE LEVY ZAGO - JUCISRS 213/2006,RIO GRANDE DO SUL
+zallileiloes.com.br,https://www.zallileiloes.com.br,,ok,B (suporteleiloes),ALFIO CARLOS AFFONSO ZALLI NETO - JUCERJA 300/2022,NACIONAL
+zampierileiloeiro.com.br,https://www.zampierileiloeiro.com.br,,ok,outro/sem pista,MARCOS ALESSANDRO ZAMPIERI - MATR. AARC 322,SANTA CATARINA
+zampierileiloes.com.br,https://www.zampierileiloes.com.br,,ok,outro/sem pista,JEFFERSON EDUARDO ZAMPIERI - MATR. AARC 137,SANTA CATARINA

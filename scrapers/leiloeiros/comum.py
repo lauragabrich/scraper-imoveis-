@@ -1,0 +1,230 @@
+"""
+Partes comuns aos coletores de sites de leiloeiros (uma plataforma = um leitor).
+
+- Lista de sites: dados/leiloeiros_sites.csv (tirada da planilha limpa
+  Leiloeiros_limpo_12_2026.xlsx: domínio, URL, plataforma pela pista, leiloeiros, estados).
+- Gravação: um Parquet por site em
+      leiloeiros/coleta=<data>/plataforma=<plataforma>/<dominio>.parquet
+  (S3 ou pasta local ./saida_leiloeiros). Progresso em progress/leiloeiros/<plataforma>.json:
+  qual coleta está em andamento e quais sites já foram. Se parar, continua do próximo site.
+- Extração do texto: área, quartos, vagas, matrícula... quando o site não dá o campo
+  separado. Colunas com sufixo _texto = tiradas da descrição (podem errar).
+
+Todas as plataformas gravam as MESMAS colunas (COLUNAS); o que a plataforma não tem fica vazio.
+"""
+from __future__ import annotations
+
+import html
+import io
+import json
+import re
+import unicodedata
+from datetime import date, datetime
+from pathlib import Path
+
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parents[2]
+SITES_CSV = RAIZ / "dados" / "leiloeiros_sites.csv"
+
+# Colunas de saída, iguais para todas as plataformas (ordem do Parquet).
+COLUNAS = {
+    # origem
+    "plataforma": "string", "site": "string", "leiloeiros_site": "string", "estados_site": "string",
+    "lote_id": "string", "numero_lote": "string", "url_lote": "string",
+    "url_leilao": "string",              # quando o site não deixa montar o link do lote
+    # leilão
+    "leilao_id": "string", "leilao_codigo": "string", "leilao_titulo": "string",
+    "modalidade": "string",              # Judicial / Extrajudicial / Venda Direta ...
+    "judicial": "boolean", "venda_direta": "boolean",
+    "status_lote": "string", "status_lote_codigo": "Int64", "status_leilao": "string",
+    "praca_atual": "Int64",
+    "data_1_praca": "string", "data_2_praca": "string", "data_3_praca": "string",
+    "data_encerramento": "string", "data_limite_propostas": "string",
+    # valores
+    "valor_avaliacao": "float64", "lance_inicial_1": "float64", "lance_inicial_2": "float64",
+    "lance_inicial_3": "float64", "lance_inicial_atual": "float64", "incremento": "float64",
+    "maior_lance": "float64", "qtd_lances": "Int64", "visitas": "Int64",
+    "aceita_parcelamento": "boolean", "parcelas_max": "Int64", "entrada_min_pct": "float64",
+    "comissao_pct": "float64",
+    # imóvel
+    "categoria": "string", "tipo_imovel": "string", "titulo": "string", "descricao": "string",
+    "observacao": "string",
+    "uf": "string", "cidade": "string", "bairro": "string", "cep": "string", "endereco": "string",
+    "numero": "string", "complemento": "string",
+    "area_terreno": "float64", "area_construida": "float64",
+    "area_privativa_texto": "float64", "area_total_texto": "float64", "area_terreno_texto": "float64",
+    "area_construida_texto": "float64",
+    "area_texto": "float64",             # 1ª área do texto sem dizer de quê ("com área de 499 m²")
+    "quartos_texto": "Int64", "vagas_texto": "Int64",
+    "matricula_texto": "string", "ocupado": "boolean", "condominio_valor": "float64", "iptu_valor": "float64",
+    # processo e partes
+    "processo": "string", "exequente": "string", "executado": "string", "vara": "string",
+    "comarca": "string", "comitente": "string",
+    # arquivos (só links)
+    "fotos": "string", "qtd_fotos": "Int64", "url_edital": "string", "url_matricula": "string",
+    "outros_documentos": "string",
+    # controle
+    "json_original": "string", "data_coleta": "string",
+    "escopo_coleta": "string",           # "abertos" (padrão) ou "todos" (--incluir-encerrados)
+}
+
+
+# --- lista de sites ----------------------------------------------------------------------
+
+def ler_sites() -> pd.DataFrame:
+    return pd.read_csv(SITES_CSV, dtype=str).fillna("")
+
+
+# --- extração do texto -------------------------------------------------------------------
+
+_NUM_EXTENSO = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "três": 3, "quatro": 4, "cinco": 5,
+                "seis": 6, "sete": 7, "oito": 8, "nove": 9, "dez": 10}
+
+
+def num_br(v) -> float | None:
+    """'1.234,56' / '1234.56' / '82,68' -> float."""
+    if v is None:
+        return None
+    s = str(v).strip().rstrip(".,")
+    if not s:
+        return None
+    if "," in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif s.count(".") > 1 or re.fullmatch(r"\d{1,3}\.\d{3}", s):
+        s = s.replace(".", "")              # 1.007 = mil e sete (milhar), não 1,007
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _inteiro(t: str) -> int | None:
+    t = t.lower()
+    if t.isdigit():
+        return int(t)
+    return _NUM_EXTENSO.get(t)
+
+
+_NUM = r"(\d[\d.]*(?:,\d+)?)"
+_M2 = _NUM + r"\s*(?:m²|m2\b|metros quadrados)"
+_LIGA = r"\s*(?:de|com|c/|medindo|:)?\s*(?:(?:a )?[áa]rea de\s*)?(?:(?:aproximadamente|aprox\.?|cerca de)\s*)?"
+# (rótulo antes do número, rótulo depois do número: "180 m² de área construída")
+_AREAS = {
+    "area_privativa_texto": (r"[áa]rea (?:interna |real )*privativa(?: real)?(?: total)?",
+                             r"(?:de )?[áa]rea (?:interna |real )*privativa"),
+    "area_total_texto": (r"[áa]rea (?:real )?total", r"(?:de )?[áa]rea (?:real )?total"),
+    "area_construida_texto": (r"[áa]rea (?:constru[íi]da|edificada)", r"(?:de )?[áa]rea (?:constru[íi]da|edificada)"),
+    "area_terreno_texto": (r"(?:[áa]rea do terreno|terreno)", r"(?:de )?(?:[áa]rea de )?terreno"),
+}
+
+
+def limpar_html(texto: str | None) -> str | None:
+    """Tira tags (<p>, <strong>...) e entidades (&nbsp;) das descrições."""
+    if not texto:
+        return texto
+    t = html.unescape(re.sub(r"<br\s*/?>|</p>", "\n", texto, flags=re.I))
+    t = re.sub(r"<[^>]+>", " ", t)
+    return re.sub(r"[ \t\xa0]+", " ", t).strip()
+
+
+def extrair_do_texto(texto: str | None) -> dict:
+    """Campos que muitos sites só têm na descrição. Pega a 1ª ocorrência de cada um.
+    area_texto = área sem dizer de quê ("Casa c/ 95 m²"); só é preenchida se nenhuma outra foi."""
+    out = {k: None for k in ("area_privativa_texto", "area_total_texto", "area_terreno_texto",
+                             "area_construida_texto", "area_texto", "quartos_texto", "vagas_texto",
+                             "matricula_texto")}
+    if not texto:
+        return out
+    t = re.sub(r"\s+", " ", limpar_html(texto))
+    for campo, (antes, depois) in _AREAS.items():
+        m = re.search(antes + _LIGA + _M2, t, re.I) or re.search(_M2 + r"\s*" + depois, t, re.I)
+        if m:
+            out[campo] = num_br(m.group(1))
+    if not out["area_terreno_texto"]:
+        m = re.search(_NUM + r"\s*(?:ha\b|hectares?)", t, re.I)
+        if m and num_br(m.group(1)):
+            out["area_terreno_texto"] = round(num_br(m.group(1)) * 10000, 2)     # hectare -> m²
+    if not any(out[c] for c in _AREAS):
+        m = re.search(r"(?:[áa]rea|c/|com|medindo|mede|perfaz(?:em)?|\|)" + _LIGA + _M2, t, re.I)
+        if m:
+            out["area_texto"] = num_br(m.group(1))
+    m = re.search(r"\b(\d{1,2}|uma?|dois|duas|tr[eê]s|quatro|cinco|seis)\s*(?:\(\w+\)\s*)?"
+                  r"(?:quartos?|dormit[oó]rios?|qtos?\b|qts?\b)", t, re.I)
+    if m:
+        out["quartos_texto"] = _inteiro(m.group(1))
+    m = re.search(r"\b(\d{1,2}|uma|duas|tr[eê]s|quatro|cinco)\s*(?:\(\w+\)\s*)?vagas?\b", t, re.I)
+    if m:
+        out["vagas_texto"] = _inteiro(m.group(1))
+    elif re.search(r"\b(?:uma|com) vaga\b|vaga de garagem", t, re.I):
+        out["vagas_texto"] = 1
+    m = re.search(r"matr[íi]cula(?:d[oa]s?)?(?: sob)?(?: o)?(?: n[º°o.]*| número)?\s*:?\s*(\d[\d.\-/]*\d|\d)", t, re.I)
+    if m:
+        out["matricula_texto"] = m.group(1).replace(".", "")
+    return out
+
+
+def sem_acento(s: str) -> str:
+    return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+
+
+# --- gravação e progresso ----------------------------------------------------------------
+
+class Gravador:
+    """Grava os imóveis de um site e guarda o progresso da coleta da plataforma."""
+
+    def __init__(self, plataforma: str, storage=None, pasta_local: str = "saida_leiloeiros"):
+        self.plataforma = plataforma
+        self.storage = storage
+        self.pasta_local = Path(pasta_local)
+
+    def _ler(self, chave: str) -> str | None:
+        try:
+            if self.storage:
+                return self.storage.s3.get_object(Bucket=self.storage.bucket, Key=chave)["Body"].read().decode()
+            return (self.pasta_local / chave).read_text(encoding="utf-8")
+        except Exception:
+            return None
+
+    def _escrever(self, chave: str, corpo: bytes, tipo: str = "application/octet-stream"):
+        if self.storage:
+            self.storage.s3.put_object(Bucket=self.storage.bucket, Key=chave, Body=corpo, ContentType=tipo)
+        else:
+            destino = self.pasta_local / chave
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            destino.write_bytes(corpo)
+
+    # progresso: {"coleta": "AAAA-MM-DD", "feitos": {dominio: qtd}, "falhas": {dominio: erro}}
+    @property
+    def _chave_prog(self) -> str:
+        return f"progress/leiloeiros/{self.plataforma}.json"
+
+    def progresso(self, nova: bool = False) -> dict:
+        p = json.loads(self._ler(self._chave_prog) or "{}")
+        if nova or not p.get("coleta") or p.get("terminada"):
+            p = {"coleta": date.today().isoformat(), "feitos": {}, "falhas": {}}
+            self.salvar_progresso(p)
+        return p
+
+    def salvar_progresso(self, p: dict):
+        p = dict(p, atualizado_em=datetime.now().isoformat(timespec="seconds"))
+        self._escrever(self._chave_prog, json.dumps(p, ensure_ascii=False, indent=1).encode(), "application/json")
+
+    def gravar_site(self, coleta: str, dominio: str, linhas: list[dict]) -> str:
+        df = pd.DataFrame(linhas, columns=list(COLUNAS))
+        for col, tipo in COLUNAS.items():
+            if tipo == "float64":
+                df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
+            elif tipo == "Int64":
+                df[col] = pd.to_numeric(df[col], errors="coerce").round().astype("Int64")
+            elif tipo == "boolean":
+                df[col] = df[col].map(lambda v: None if v is None or (isinstance(v, float) and v != v) else bool(v)) \
+                    .astype("boolean")
+            else:
+                df[col] = df[col].map(lambda v: None if v is None or (isinstance(v, float) and v != v) else str(v)) \
+                    .astype("string")
+        buf = io.BytesIO()
+        df.to_parquet(buf, index=False, engine="pyarrow")
+        chave = f"leiloeiros/coleta={coleta}/plataforma={self.plataforma}/{dominio}.parquet"
+        self._escrever(chave, buf.getvalue())
+        return chave

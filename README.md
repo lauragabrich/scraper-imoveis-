@@ -188,6 +188,37 @@ Testes sem rede: `python -m tests.test_caixa`.
 
 ---
 
+## Leiloeiros: imóveis dos sites de leiloeiros (dez/2026)
+
+Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
+`Leiloeiros_limpo_12_2026.xlsx`). Cada **plataforma** (empresa que faz os sites) tem um leitor em
+`scrapers/leiloeiros/`; todos gravam as mesmas colunas (`comum.COLUNAS`).
+
+| Plataforma | Sites | Como lê | Situação |
+|---|---|---|---|
+| suporteleiloes | 71 | API JSON central (`api-v2.suporteleiloes.com.br`), site escolhido pelo cabeçalho Origin | pronto |
+| Sua Plataforma de Leilão | ~65 | API JSON por site (`/ApiEngine/GetBusca`) | a fazer |
+| SOLEON | ~116 | HTML (`/leilao/<id>/lotes` → `/item/<id>/detalhes`) | a fazer |
+| leilaopro | ~79 | HTML (`sitemap.leilao.xml` → lotes) | a fazer |
+
+**Só leilões abertos (padrão)** ou tudo com o histórico (`--incluir-encerrados`; a coluna
+`escopo_coleta` diz qual). Só imóveis (todos os tipos). Fotos, edital e matrícula: só os links.
+Área, quartos, vagas e nº da matrícula que só existem na descrição vão para colunas `*_texto`
+(tiradas do texto, podem errar). O JSON original de cada lote fica em `json_original`.
+
+```powershell
+# 1. Achar os sites da plataforma (já feito em 08/12/2026: dados/suporteleiloes_sites.csv)
+python main.py --portal leiloeiros --plataforma suporteleiloes --descobrir
+# 2. Coletar (S3). Teste local: --sem-s3 --sites saraivaleiloes.com.br,vecchileiloes.com.br
+python main.py --portal leiloeiros --plataforma suporteleiloes
+```
+
+Grava `s3://scraper-imoveis-data/leiloeiros/coleta=<data>/plataforma=<p>/<dominio>.parquet`;
+progresso em `progress/leiloeiros/<plataforma>.json` (se parar, continua do próximo site).
+Testes sem rede: `python -m tests.test_leiloeiros`.
+
+---
+
 ## Arquitetura
 
 ```

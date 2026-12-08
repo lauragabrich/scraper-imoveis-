@@ -10,12 +10,15 @@ Uso:
     python main.py --portal lugarcerto --estado MG --sem-detalhes
     python main.py --portal imovelweb --estado MG --workers 12 --passadas 2
     python main.py --portal caixa --lista Lista_imoveis_geral.csv   # CAIXA (neste computador)
+    python main.py --portal leiloeiros --plataforma suporteleiloes --descobrir   # acha os sites
+    python main.py --portal leiloeiros --plataforma suporteleiloes               # coleta (só abertos)
+    python main.py --portal leiloeiros --plataforma suporteleiloes --incluir-encerrados   # + histórico
 """
 
 import argparse
 import sys
 
-PORTAIS = ["vivareal", "lugarcerto", "imovelweb", "chavesnamao", "caixa"]
+PORTAIS = ["vivareal", "lugarcerto", "imovelweb", "chavesnamao", "caixa", "leiloeiros"]
 
 
 def parse_parte(texto: str) -> tuple[int, int]:
@@ -74,9 +77,34 @@ def main():
     parser.add_argument("--lista", type=str,
                         help="CAIXA: caminho do CSV 'Lista de Imóveis da Caixa' baixado no site (todos os estados)")
     parser.add_argument("--sem-s3", action="store_true",
-                        help="CAIXA: grava em ./saida_caixa em vez do S3 (teste)")
+                        help="CAIXA/leiloeiros: grava em ./saida_caixa ou ./saida_leiloeiros em vez do S3 (teste)")
+
+    parser.add_argument("--plataforma", choices=["suporteleiloes"],
+                        help="Leiloeiros: plataforma a coletar (um leitor por plataforma)")
+    parser.add_argument("--sites", type=str,
+                        help="Leiloeiros: só estes domínios, separados por vírgula (teste)")
+    parser.add_argument("--descobrir", action="store_true",
+                        help="Leiloeiros: testa os sites de dados/leiloeiros_sites.csv e grava a lista da plataforma")
+    parser.add_argument("--incluir-encerrados", action="store_true",
+                        help="Leiloeiros: coleta também os leilões/lotes encerrados (histórico). "
+                             "Sem esta opção, só os abertos")
 
     args = parser.parse_args()
+
+    if args.portal == "leiloeiros":
+        if not args.plataforma:
+            parser.error("--portal leiloeiros precisa de --plataforma")
+        from scrapers.leiloeiros.suporteleiloes import SuporteLeiloesColetor, descobrir
+        dominios = [d.strip() for d in args.sites.split(",") if d.strip()] if args.sites else None
+        if args.descobrir:
+            descobrir(dominios)
+            return
+        storage = None
+        if not args.sem_s3:
+            from storage.s3_storage import S3Storage
+            storage = S3Storage()
+        coletor = SuporteLeiloesColetor(storage=storage, incluir_encerrados=args.incluir_encerrados)
+        sys.exit(coletor.run(dominios, limite=args.limit, refazer=args.reset))
 
     if args.portal == "caixa":
         if not args.lista:
