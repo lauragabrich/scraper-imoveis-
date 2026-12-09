@@ -1,0 +1,225 @@
+"""
+Sites de leiloeiros feitos na Superbid Exchange (lojas "fastStore" dentro do marketplace Superbid).
+
+Como funciona
+-------------
+Cada site é uma loja da Superbid. A configuração do site diz qual é a loja:
+    https://siteconfig.superbid.net/<host>/style.config.json     storeId, portalId, título
+e as ofertas vêm da API pública de busca (JSON, sem login):
+    https://offer-query.superbid.net/offers/?portalId=[2,15]
+        &filter=stores.id:[<storeId>];product.productType.description:imoveis;
+        &searchType=opened&pageNumber=N&pageSize=100
+Cada oferta já traz tudo: valores (lance inicial, lance mínimo atual, incremento), data de
+encerramento, praça (judicialPracaDescription), processo/vara, descrição, cidade/UF com coordenadas,
+fotos, vendedor (comitente) e quantidade de lances/visitas.
+Link do lote: https://<host>/oferta/<título>-<id>.
+
+offerDetail.reservedPrice é gravado como valor_avaliacao: o nome não diz, mas o lance inicial é
+60% dele nos lotes da Justiça do Trabalho (o original continua no json_original).
+
+1. --descobrir: página com "Superbid Exchange" e loja achada no siteconfig.
+   Resultado: dados/superbid_sites.csv (com storeId).
+2. Coleta: por site, todas as páginas da busca de imóveis abertos. Pausa de 0,5 s entre pedidos.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+import unicodedata
+from datetime import datetime
+from urllib.parse import urlsplit
+
+import requests
+
+from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, extrair_do_texto, limpar_html,
+                    linha_vazia, lote_de_teste)
+
+PLATAFORMA = "superbid"
+SITES_PLATAFORMA = RAIZ / "dados" / "superbid_sites.csv"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+PAUSA = 0.5
+POR_PAGINA = 100
+MAX_PAGINAS = 100
+MARCA = re.compile(r"Superbid Exchange", re.I)
+CONFIG = "https://siteconfig.superbid.net/{host}/style.config.json"
+OFERTAS = "https://offer-query.superbid.net/offers/"
+
+
+# --- pedidos ---------------------------------------------------------------------------------
+
+class Sessao:
+    def __init__(self):
+        self.s = requests.Session()
+        self.s.headers.update({"User-Agent": UA, "Accept": "application/json"})
+
+    def json(self, url: str, params: dict | None = None, tentativas: int = 4) -> dict:
+        erro = ""
+        for t in range(tentativas):
+            try:
+                r = self.s.get(url, params=params, timeout=90)
+                if r.status_code == 200:
+                    return r.json()
+                erro = f"HTTP {r.status_code}"
+            except (requests.RequestException, ValueError) as e:
+                erro = type(e).__name__
+            if t < tentativas - 1:
+                espera = (5, 20, 60)[t]
+                print(f"    {url}: {erro}; nova tentativa em {espera} s", flush=True)
+                time.sleep(espera)
+        raise RuntimeError(f"{url}: {erro}")
+
+
+def config_do_site(origin: str, sessao: Sessao | None = None) -> dict:
+    """data do style.config.json da loja ({} se o site não tem loja)."""
+    host = urlsplit(origin).netloc
+    try:
+        j = (sessao or Sessao()).json(CONFIG.format(host=host), tentativas=2)
+    except RuntimeError:
+        return {}
+    return j.get("data", j) if isinstance(j, dict) else {}
+
+
+# --- 1. descobrir os sites -------------------------------------------------------------------
+
+def descobrir(dominios: list[str] | None = None):
+    return descobrir_por_marca(MARCA, SITES_PLATAFORMA, PLATAFORMA, dominios,
+                               confirmar=lambda origin: bool(config_do_site(origin).get("storeId")))
+
+
+# --- 2. uma oferta -> uma linha --------------------------------------------------------------
+
+def _slug(t: str | None) -> str:
+    t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-") or "oferta"
+
+
+def _data(v: str | None) -> str | None:
+    """'2026-12-11 08:33:00' (hora de Brasília) -> '2026-12-11T08:33:00'."""
+    m = re.match(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})", v or "")
+    return f"{m.group(1)}T{m.group(2)}" if m else None
+
+
+def _pos(v) -> float | None:
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if v > 0 else None
+
+
+def linha_da_oferta(o: dict, site: dict) -> dict:
+    origin = site["origin"].rstrip("/")
+    prod, leilao = o.get("product") or {}, o.get("auction") or {}
+    det, st = o.get("offerDetail") or {}, o.get("offerStatus") or {}
+    loc = prod.get("location") or {}
+    geo = loc.get("locationGeo") or {}
+    jud = prod.get("judicial") or {}
+    sub = prod.get("subCategory") or {}
+    titulo = limpar_html((o.get("offerDescription") or {}).get("offerDescription")) or prod.get("shortDesc")
+    descricao = limpar_html(prod.get("detailedDescription"))
+    cidade, uf = None, None
+    if loc.get("city"):
+        partes = [x.strip() for x in loc["city"].rsplit(" - ", 1)]
+        cidade, uf = partes[0], (partes[1] if len(partes) > 1 else None)
+    mercados = [m.get("subMarketplaceDesc") or "" for m in leilao.get("subMarketplaces") or []]
+    judicial = bool(jud.get("processNumber")) or any("judicial" in m.lower() for m in mercados)
+    praca = leilao.get("judicialPracaDescription")
+    m_praca = re.match(r"(\d)", praca or "")
+    fim = _data(o.get("endDate")) or _data(leilao.get("endDate"))
+    fotos = [g.get("link") for g in prod.get("galleryJson") or [] if g.get("link")]
+    status = ("Vendido" if st.get("sold") else "Encerrado" if st.get("closed") else
+              "Retirado" if st.get("removed") else "Sub judice" if st.get("subjudice") else "Aberto")
+    vendedor = (o.get("seller") or {}).get("name")
+    cc = o.get("commercialCondition") or {}
+
+    linha = linha_vazia()
+    linha.update({
+        "plataforma": PLATAFORMA, "site": site["dominio"], "leiloeiros_site": site.get("leiloeiros"),
+        "estados_site": site.get("estados"),
+        "lote_id": str(o["id"]), "numero_lote": str(o.get("lotNumber") or "") or None,
+        "url_lote": f"{origin}/oferta/{_slug(prod.get('shortDesc'))}-{o['id']}",
+        "leilao_id": str(leilao.get("id") or "") or None, "leilao_titulo": leilao.get("desc"),
+        "modalidade": leilao.get("modalityDesc"), "judicial": judicial,
+        "venda_direta": "venda direta" in (leilao.get("modalityDesc") or "").lower(),
+        "status_lote": status, "status_lote_codigo": o.get("statusId"),
+        "praca_atual": int(m_praca.group(1)) if m_praca else (1 if praca else None),
+        "data_1_praca": fim if not m_praca or m_praca.group(1) == "1" else None,
+        "data_2_praca": fim if m_praca and m_praca.group(1) == "2" else None,
+        "data_encerramento": fim,
+        "lance_inicial_1": _pos(det.get("initialBidValue")) if not m_praca or m_praca.group(1) == "1" else None,
+        "lance_inicial_2": _pos(det.get("initialBidValue")) if m_praca and m_praca.group(1) == "2" else None,
+        "valor_avaliacao": _pos(det.get("reservedPrice")),
+        "lance_inicial_atual": _pos(det.get("currentMinBid")) or _pos(o.get("price")),
+        "incremento": _pos((o.get("currentBidIncrement") or {}).get("currentBidIncrement")),
+        "maior_lance": _pos(det.get("currentMaxBid")) if o.get("totalBids") else None,
+        "qtd_lances": o.get("totalBids"), "visitas": o.get("visits"),
+        "parcelas_max": cc.get("maxInstallments"), "aceita_parcelamento": (cc.get("maxInstallments") or 0) > 1,
+        "entrada_min_pct": _pos(cc.get("minAdvanceRate")), "comissao_pct": _pos(cc.get("auctioneerCommissionPercent")),
+        "categoria": (prod.get("productType") or {}).get("description") or "Imóveis",
+        "tipo_imovel": " / ".join(x for x in ((sub.get("category") or {}).get("description"), sub.get("description")) if x)
+                       or None,
+        "titulo": titulo, "descricao": descricao,
+        "uf": uf, "cidade": cidade,
+        "latitude": geo.get("lat") or None, "longitude": geo.get("lon") or None,
+        "processo": jud.get("processNumber") or None, "vara": jud.get("vara") or None,
+        "comarca": jud.get("district") or None,
+        "comitente": None if judicial else vendedor,
+        "fotos": " | ".join(fotos) or None, "qtd_fotos": len(fotos),
+        "json_original": json.dumps(o, ensure_ascii=False, default=str),
+        "data_coleta": datetime.now().isoformat(timespec="seconds"),
+    })
+    linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
+    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    return linha
+
+
+def oferta_aberta(o: dict, hoje: str | None = None) -> bool:
+    st = o.get("offerStatus") or {}
+    if st.get("sold") or st.get("closed") or st.get("removed"):
+        return False
+    fim = _data(o.get("endDate"))
+    return not fim or fim >= (hoje or datetime.now().isoformat(timespec="seconds"))
+
+
+# --- 3. coleta --------------------------------------------------------------------------------
+
+class SuperbidColetor:
+    def __init__(self, storage=None, pasta_local: str = "saida_leiloeiros", incluir_encerrados: bool = False):
+        self.gravador = Gravador(PLATAFORMA, storage=storage, pasta_local=pasta_local)
+        self.incluir_encerrados = incluir_encerrados
+        self.escopo = "todos" if incluir_encerrados else "abertos"
+
+    def coletar_site(self, site: dict) -> list[dict]:
+        sessao = Sessao()
+        cfg = config_do_site(site["origin"], sessao)
+        loja = cfg.get("storeId")
+        if not loja:
+            raise RuntimeError("site sem loja no siteconfig da Superbid")
+        portal = json.dumps(cfg.get("portalId") or [2, 15]).replace(" ", "")
+        tipos = ["opened"] + (["closed"] if self.incluir_encerrados else [])
+        linhas, vistos = [], set()
+        for tipo in tipos:
+            for p in range(1, MAX_PAGINAS + 1):
+                j = sessao.json(OFERTAS, {"portalId": portal, "searchType": tipo, "pageNumber": p,
+                                          "pageSize": POR_PAGINA, "locale": "pt_BR", "timeZoneId": "America/Sao_Paulo",
+                                          "filter": f"stores.id:[{loja}];product.productType.description:imoveis;"})
+                ofertas = j.get("offers") or []
+                for o in ofertas:
+                    if o["id"] in vistos:
+                        continue
+                    vistos.add(o["id"])
+                    if not self.incluir_encerrados and not oferta_aberta(o):
+                        continue
+                    linha = linha_da_oferta(o, site)
+                    if not lote_de_teste(linha["titulo"]) and not lote_de_teste(linha["leilao_titulo"]):
+                        linhas.append(dict(linha, escopo_coleta=self.escopo))
+                time.sleep(PAUSA)
+                if len(ofertas) < POR_PAGINA or p * POR_PAGINA >= (j.get("total") or 0):
+                    break
+        print(f"    loja {loja}: {len(vistos)} ofertas de imóvel, {len(linhas)} gravadas", flush=True)
+        return linhas
+
+    def run(self, dominios: list[str] | None = None, limite: int | None = None, refazer: bool = False) -> int:
+        """Devolve 0 se todos os sites foram, 2 se algum falhou (rodar de novo tenta outra vez)."""
+        return self.gravador.rodar(SITES_PLATAFORMA, self.escopo, self.coletar_site, dominios, limite, refazer)

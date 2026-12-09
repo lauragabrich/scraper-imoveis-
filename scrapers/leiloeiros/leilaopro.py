@@ -30,13 +30,12 @@ import json
 import re
 import time
 from datetime import date, datetime
-from urllib.parse import urlsplit
 
 import pandas as pd
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, extrair_do_texto, ler_sites, limpar_html, linha_vazia,
-                    lote_de_teste, num_br, rotulo_saiu, texto_de_imovel, titulo_de_nao_imovel)
+from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, extrair_do_texto, limpar_html,
+                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_de_imovel, titulo_de_nao_imovel)
 
 PLATAFORMA = "leilaopro"
 SITES_PLATAFORMA = RAIZ / "dados" / "leilaopro_sites.csv"
@@ -78,39 +77,7 @@ class Sessao:
 # --- 1. descobrir os sites -------------------------------------------------------------------
 
 def descobrir(dominios: list[str] | None = None) -> pd.DataFrame:
-    sites = ler_sites()
-    if dominios:
-        sites = sites[sites["dominio"].isin(dominios)]
-    achados, origens = [], set()
-    for i, s in enumerate(sites.itertuples(), 1):
-        d = s.dominio.strip().lower()
-        if not d or "/" in d:
-            continue
-        base = d[4:] if d.startswith("www.") else d
-        for url in (f"https://www.{base}/", f"https://{base}/"):
-            try:
-                r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
-            except requests.RequestException:
-                continue
-            if MARCA.search(r.text):
-                p = urlsplit(r.url)
-                origin = f"{p.scheme}://{p.netloc}"
-                if origin not in origens:
-                    origens.add(origin)
-                    achados.append({"dominio": d, "origin": origin, "leiloeiros": s.leiloeiros, "estados": s.estados,
-                                    "plataforma_pista": s.plataforma_pista})
-                    print(f"  [{i}/{len(sites)}] {d}: {origin}", flush=True)
-                else:
-                    print(f"  [{i}/{len(sites)}] {d}: mesmo site que {origin} (fica de fora)", flush=True)
-                break
-            if r.text:
-                break
-        if i % 100 == 0:
-            print(f"  ... {i}/{len(sites)} domínios testados, {len(achados)} da plataforma", flush=True)
-    df = pd.DataFrame(achados)
-    df.to_csv(SITES_PLATAFORMA, index=False, encoding="utf-8")
-    print(f"[{PLATAFORMA}] {len(df)} sites da plataforma -> {SITES_PLATAFORMA}", flush=True)
-    return df
+    return descobrir_por_marca(MARCA, SITES_PLATAFORMA, PLATAFORMA, dominios)
 
 
 # --- utilidades de leitura --------------------------------------------------------------------

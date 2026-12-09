@@ -151,6 +151,50 @@ def ler_sites() -> pd.DataFrame:
     return pd.read_csv(SITES_CSV, dtype=str).fillna("")
 
 
+def descobrir_por_marca(marca, destino: Path, plataforma: str, dominios: list[str] | None = None,
+                        confirmar=None) -> pd.DataFrame:
+    """Abre a página inicial de cada domínio de dados/leiloeiros_sites.csv e guarda os que têm a marca
+    da plataforma (endereço final, depois de redirecionamentos; o mesmo site com dois domínios entra uma vez).
+    confirmar(origin) -> bool: teste extra quando a página inicial não basta (ex.: chamar a API)."""
+    import requests
+    from urllib.parse import urlsplit
+    UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+          "Chrome/131.0 Safari/537.36")
+    sites = ler_sites()
+    if dominios:
+        sites = sites[sites["dominio"].isin(dominios)]
+    achados, origens = [], set()
+    for i, s in enumerate(sites.itertuples(), 1):
+        d = s.dominio.strip().lower()
+        if not d or "/" in d:
+            continue
+        base = d[4:] if d.startswith("www.") else d
+        for url in (f"https://www.{base}/", f"https://{base}/"):
+            try:
+                r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
+            except requests.RequestException:
+                continue
+            p = urlsplit(r.url)
+            origin = f"{p.scheme}://{p.netloc}"
+            if marca.search(r.text) and (confirmar is None or confirmar(origin)):
+                if origin not in origens:
+                    origens.add(origin)
+                    achados.append({"dominio": d, "origin": origin, "leiloeiros": s.leiloeiros, "estados": s.estados,
+                                    "plataforma_pista": s.plataforma_pista})
+                    print(f"  [{i}/{len(sites)}] {d}: {origin}", flush=True)
+                else:
+                    print(f"  [{i}/{len(sites)}] {d}: mesmo site que {origin} (fica de fora)", flush=True)
+                break
+            if r.ok and r.text:                    # 404/erro no www.: tenta o domínio sem www
+                break
+        if i % 100 == 0:
+            print(f"  ... {i}/{len(sites)} domínios testados, {len(achados)} da plataforma", flush=True)
+    df = pd.DataFrame(achados)
+    df.to_csv(destino, index=False, encoding="utf-8")
+    print(f"[{plataforma}] {len(df)} sites da plataforma -> {destino}", flush=True)
+    return df
+
+
 # --- extração do texto -------------------------------------------------------------------
 
 _NUM_EXTENSO = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "três": 3, "quatro": 4, "cinco": 5,
@@ -183,7 +227,7 @@ def _inteiro(t: str) -> int | None:
 
 _NUM = r"(\d[\d.]*(?:,\d+)?)"
 _M2 = _NUM + r"\s*(?:m²|m2\b|metros quadrados)"
-_LIGA = r"\s*(?:de|com|c/|medindo|:)?\s*(?:(?:a )?[áa]rea de\s*)?(?:(?:aproximadamente|aprox\.?|cerca de)\s*)?"
+_LIGA = r"(?:\s+(?:estimad|aproximad)[ao])?\s*(?:de|com|c/|medindo|:)?\s*(?:(?:a )?[áa]rea (?:(?:estimad|aproximad)[ao] )?de\s*)?(?:(?:aproximadamente|aprox\.?|cerca de)\s*)?"
 # (rótulo antes do número, rótulo depois do número: "180 m² de área construída")
 _AREAS = {
     "area_privativa_texto": (r"[áa]rea (?:interna |real )*privativa(?: real)?(?: total)?",

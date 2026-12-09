@@ -200,6 +200,11 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 | suaplataforma (Sua Plataforma de Leilão) | 64 | API JSON por site (`/ApiEngine/GetBusca` + `GetInfoLote` para a descrição; documentos da página do lote) | pronto |
 | soleon (SOLEON) | ~116 | HTML: `/lotes/imovel` (lista de imóveis; subtipo pela busca por categoria) → `/item/<id>/detalhes` | pronto |
 | leilaopro (Leilão Pro) | ~77 | HTML: `sitemap.leilao.xml` → página do leilão (JSON-LD com todos os lotes) → página do lote; e `/venda-direta`. Sem categoria no lote: imóvel pelo quadro "Localização / informações do imóvel" ou pelo título/descrição | pronto |
+| leiloesjudiciais (Leilões Judiciais / vlance) | 42 | API JSON por site: `/core/api/get-lotes` (tipo Imóveis, só abertos) + `/core/api/get-leiloes` (datas das praças, judicial/extrajudicial) | pronto |
+| asta (Asta, Angular) | 33 | API JSON por site: `/app/lotes` (ABERTOS e VENDA DIRETA, categoria Imóveis) → `/app/pregao/lote` (valores, processo, partes, anexos) e `/app/pregao/init` (datas) | pronto |
+| superbid (lojas da Superbid Exchange) | 79 | loja do site em `siteconfig.superbid.net/<host>/style.config.json` → API pública `offer-query.superbid.net/offers` filtrada pela loja e por Imóveis | pronto |
+| bomvalor (Mercado Bomvalor) | 1 catálogo (18 domínios) | os sites "Desenvolvido por Bomvalor" mostram o mesmo catálogo: lido uma vez em `mercado.bomvalor.com.br` (busca de imóveis → JSON `sharedData` da página do lote) | pronto |
+| megaleiloes (Mega Leilões) | 1 catálogo (2 domínios) | HTML: `/imoveis?pagina=N` → página do lote (campos rotulados, praças, PDFs); megaleiloesms.com.br é espelho | pronto |
 
 **Só leilões abertos (padrão)** ou tudo com o histórico (`--incluir-encerrados`; a coluna
 `escopo_coleta` diz qual). Só imóveis (todos os tipos). Fotos, edital e matrícula: só os links.
@@ -208,11 +213,16 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 `cidade_titulo`/`uf_titulo`: o campo de cidade do site às vezes vem errado ou vazio.
 Lotes de demonstração ("Simulador de Leilão") são descartados. O JSON original de cada lote
 fica em `json_original` (no SOLEON, que não tem API, os campos lidos da página).
-No SOLEON muitos imóveis são da CAIXA vendidos por leiloeiros (coluna `comitente`): vão repetir com a
-coleta da CAIXA.
+No SOLEON e no Asta (Baldissera) muitos imóveis são da CAIXA vendidos por leiloeiros (coluna `comitente`):
+vão repetir com a coleta da CAIXA.
+Catálogos compartilhados (Bomvalor, Mega): `dados/<plataforma>_sites.csv` tem uma linha só, com os
+domínios da lista que mostram o mesmo catálogo na coluna `espelhos`.
+Leilões Judiciais, Bomvalor e Mega só têm os lotes em andamento: `--incluir-encerrados` não muda nada nelas.
+Sites sem imóvel (fora dos leitores): LeilõesBR (93 sites de arte e antiguidades).
 
 ```powershell
-# --plataforma suporteleiloes | suaplataforma | soleon | leilaopro
+# --plataforma suporteleiloes | suaplataforma | soleon | leilaopro | leiloesjudiciais | asta | superbid
+#              | bomvalor | megaleiloes
 # 1. Achar os sites da plataforma (já feito em 08-09/12/2026: dados/<plataforma>_sites.csv)
 python main.py --portal leiloeiros --plataforma suporteleiloes --descobrir
 # 2. Coletar (S3). Teste local: --sem-s3 --sites saraivaleiloes.com.br,vecchileiloes.com.br
@@ -221,8 +231,8 @@ python main.py --portal leiloeiros --plataforma suporteleiloes
 
 Grava `s3://scraper-imoveis-data/leiloeiros/coleta=<data>/plataforma=<p>/<dominio>.parquet`;
 progresso em `progress/leiloeiros/<plataforma>.json` (se parar, continua do próximo site).
-Testes sem rede: `python -m tests.test_leiloeiros`, `python -m tests.test_suaplataforma`,
-`python -m tests.test_soleon` e `python -m tests.test_leilaopro`.
+Testes sem rede: `python -m tests.test_<nome>` para leiloeiros, suaplataforma, soleon, leilaopro,
+leiloesjudiciais, asta, superbid, bomvalor e megaleiloes.
 
 ---
 

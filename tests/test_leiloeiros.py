@@ -86,6 +86,9 @@ def test_eh_imovel():
     assert extrair_do_texto("Sítio de aproximadamente 15 hectares")["area_terreno_texto"] == 150000
     assert extrair_do_texto("Casa c/ aprox. 180 m² de área construída, em terreno c/ aprox. 275 m²") == \
         dict(extrair_do_texto(""), area_construida_texto=180, area_terreno_texto=275)
+    assert extrair_do_texto("Casa com área construída estimada de 65 m²")["area_construida_texto"] == 65
+    assert extrair_do_texto("terreno com área aproximada de 150 m²")["area_terreno_texto"] == 150
+    assert extrair_do_texto("área total aproximada de 1.200,50 m2")["area_total_texto"] == 1200.5
 
 
 def test_lote_aberto():
