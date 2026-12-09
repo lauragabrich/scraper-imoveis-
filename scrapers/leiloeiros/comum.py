@@ -87,9 +87,43 @@ def rotulo_saiu(*rotulos: str | None) -> bool:
 
 
 def lote_de_teste(titulo: str | None) -> bool:
-    """Lotes de demonstração dos sites ("Simulador de Leilão - Pratique!")."""
-    return bool(re.search(r"\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b",
-                          titulo or "", re.I))
+    """Lotes de demonstração dos sites ("Simulador de Leilão - Pratique!", "LEILÃO TESTE PARA DEMONSTRAÇÃO")."""
+    return bool(re.search(r"\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b|"
+                          r"\bleil[aã]o (de )?teste\b|\bpara demonstra[çc][ãa]o\b", titulo or "", re.I))
+
+
+# Imóvel pelo texto, para as plataformas sem categoria no lote.
+_TEXTO_IMOVEL = re.compile(
+    r"\b(apartamento|apto|casa|sobrado|resid[êe]ncia|terreno|im[óo]ve(l|is)|sala comercial|salas? n?[º°.]*\s*\d+|loja|"
+    r"galp[ãa]o|pavilh[ãa]o|fazenda|s[íi]tio|ch[áa]cara|pr[ée]dio|gleba|edif[íi]cio|kitnet|cobertura|flat|"
+    r"lote urbano|lote de terreno|lote n?[º°o.]*\s*\d+\s*,?\s*(da )?quadra|quadra \d+|[áa]rea de terras?|"
+    r"fra[çc][ãa]o (ideal|de terras?)|hectares?|matr[íi]cula|box de garagem|vaga de garagem|unidade aut[ôo]noma|"
+    r"[áa]rea (privativa|constru[íi]da|[úu]til|total)|\d+\s*(dormit[óo]rios?|quartos?|su[íi]tes?))\b",
+    re.I)
+_TEXTO_NAO_IMOVEL = re.compile(
+    r"^\s*(ve[íi]culos?|carro|moto(cicleta)?|caminh[ãa]o|[ôo]nibus|trator|sucata|reboque|semirreboque|"
+    r"m[áa]quina|equipamento|lote de (bens|materiais|sucatas?|ve[íi]culos))\b|\b(placa|chassi|renavam)\b"
+    r"|\b(fiat|volkswagen|vw|chevrolet|ford|honda|yamaha|toyota|renault|hyundai|nissan|mercedes|scania|volvo|"
+    r"citro[ëe]n|peugeot|jeep|kia|mitsubishi|iveco|husqvarna|xcmg|caterpillar|john deere)\b", re.I)
+
+
+def texto_de_imovel(titulo: str | None, descricao: str | None = None) -> bool:
+    """O título (ou, se ele for vago, a descrição) fala de imóvel e não de veículo/máquina."""
+    titulo = titulo or ""
+    if _TEXTO_NAO_IMOVEL.search(titulo):
+        return False
+    if _TEXTO_IMOVEL.search(titulo):
+        return True
+    d = descricao or ""
+    m = re.search(r"\bBEM\s*:", d)               # "PROCESSO ... EXECUTADA: ... BEM: Uma bomba a vácuo..."
+    d = d[m.end():] if m else d
+    d = re.split(r"\bdeposit[áa]ri[oa]\b", d, maxsplit=1, flags=re.I)[0][:600]   # endereço do depositário não conta
+    return bool(_TEXTO_IMOVEL.search(d)) and not _TEXTO_NAO_IMOVEL.search(d)
+
+
+def titulo_de_nao_imovel(titulo: str | None) -> bool:
+    """Título que já diz veículo/máquina: não precisa abrir a página do lote."""
+    return bool(_TEXTO_NAO_IMOVEL.search(titulo or "")) and not _TEXTO_IMOVEL.search(titulo or "")
 
 
 UFS = {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
@@ -250,6 +284,56 @@ class Gravador:
     def salvar_progresso(self, p: dict):
         p = dict(p, atualizado_em=datetime.now().isoformat(timespec="seconds"))
         self._escrever(self._chave_prog, json.dumps(p, ensure_ascii=False, indent=1).encode(), "application/json")
+
+    def rodar(self, sites_csv: Path, escopo: str, coletar_site, dominios: list[str] | None = None,
+              limite: int | None = None, refazer: bool = False, rotulo_site=None) -> int:
+        """Laço comum das plataformas: site por site, grava o Parquet e o progresso.
+        coletar_site(site) -> linhas; rotulo_site(site) -> texto extra no log (opcional).
+        Devolve 0 se todos os sites pedidos foram, 2 se algum falhou (rodar de novo tenta outra vez)."""
+        import time
+        p = self.plataforma
+        if not sites_csv.exists():
+            raise SystemExit(f"Falta {sites_csv}: rode antes com --descobrir.")
+        sites = pd.read_csv(sites_csv, dtype=str).fillna("")
+        if dominios:
+            sites = sites[sites["dominio"].isin(dominios)]
+        prog = self.progresso(nova=refazer)
+        if prog.get("escopo", escopo) != escopo:            # trocou abertos <-> todos: coleta nova
+            print(f"[{p}] a coleta em andamento era '{prog['escopo']}'; começando outra '{escopo}'", flush=True)
+            prog = self.progresso(nova=True)
+        prog["escopo"] = escopo
+        coleta = prog["coleta"]
+        pendentes = [s for s in sites.to_dict("records") if s["dominio"] not in prog["feitos"]]
+        if limite:
+            pendentes = pendentes[:limite]
+        print(f"[{p}] coleta {coleta} ({escopo}): {len(sites)} sites, já feitos "
+              f"{sum(d in prog['feitos'] for d in sites['dominio'])}, agora {len(pendentes)}", flush=True)
+        for i, site in enumerate(pendentes, 1):
+            t0 = time.time()
+            extra = f" ({rotulo_site(site)})" if rotulo_site else ""
+            print(f"[{p}] {i}/{len(pendentes)} {site['dominio']}{extra}", flush=True)
+            try:
+                linhas = coletar_site(site)
+            except Exception as e:
+                prog["falhas"][site["dominio"]] = f"{type(e).__name__}: {e}"[:300]
+                self.salvar_progresso(prog)
+                print(f"  FALHOU: {prog['falhas'][site['dominio']]}", flush=True)
+                continue
+            chave = self.gravar_site(coleta, site["dominio"], linhas) if linhas else "(nenhum imóvel)"
+            prog["feitos"][site["dominio"]] = len(linhas)
+            prog["falhas"].pop(site["dominio"], None)
+            self.salvar_progresso(prog)
+            print(f"  {len(linhas)} imóveis em {time.time() - t0:.0f} s -> {chave}", flush=True)
+        feitos = [d for d in sites["dominio"] if d in prog["feitos"]]
+        faltam = [d for d in sites["dominio"] if d not in prog["feitos"]]
+        if not faltam and not dominios:        # só a coleta completa fecha; a próxima começa outra
+            prog["terminada"] = True
+            self.salvar_progresso(prog)
+        total = sum(prog["feitos"][d] for d in feitos)
+        print(f"[{p}] coleta {coleta}: {len(feitos)} de {len(sites)} sites{' pedidos' if dominios else ''}, "
+              f"{total} imóveis" + (f"; faltam {len(faltam)}" if faltam else
+                                    ("; sites pedidos concluídos" if dominios else "; terminada")), flush=True)
+        return 0 if not faltam else 2
 
     def gravar_site(self, coleta: str, dominio: str, linhas: list[dict]) -> str:
         df = pd.DataFrame(linhas, columns=list(COLUNAS))

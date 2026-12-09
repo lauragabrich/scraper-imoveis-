@@ -198,8 +198,8 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 |---|---|---|---|
 | suporteleiloes | 71 | API JSON central (`api-v2.suporteleiloes.com.br`), site escolhido pelo cabeçalho Origin | pronto |
 | suaplataforma (Sua Plataforma de Leilão) | 64 | API JSON por site (`/ApiEngine/GetBusca` + `GetInfoLote` para a descrição; documentos da página do lote) | pronto |
-| SOLEON | ~116 | HTML (`/leilao/<id>/lotes` → `/item/<id>/detalhes`) | a fazer |
-| leilaopro | ~79 | HTML (`sitemap.leilao.xml` → lotes) | a fazer |
+| soleon (SOLEON) | ~116 | HTML: `/lotes/imovel` (lista de imóveis; subtipo pela busca por categoria) → `/item/<id>/detalhes` | pronto |
+| leilaopro (Leilão Pro) | ~77 | HTML: `sitemap.leilao.xml` → página do leilão (JSON-LD com todos os lotes) → página do lote; e `/venda-direta`. Sem categoria no lote: imóvel pelo quadro "Localização / informações do imóvel" ou pelo título/descrição | pronto |
 
 **Só leilões abertos (padrão)** ou tudo com o histórico (`--incluir-encerrados`; a coluna
 `escopo_coleta` diz qual). Só imóveis (todos os tipos). Fotos, edital e matrícula: só os links.
@@ -207,11 +207,13 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 (tiradas do texto, podem errar). Cidade/UF escritas no título ("…BRUSQUE/SC") vão para
 `cidade_titulo`/`uf_titulo`: o campo de cidade do site às vezes vem errado ou vazio.
 Lotes de demonstração ("Simulador de Leilão") são descartados. O JSON original de cada lote
-fica em `json_original`.
+fica em `json_original` (no SOLEON, que não tem API, os campos lidos da página).
+No SOLEON muitos imóveis são da CAIXA vendidos por leiloeiros (coluna `comitente`): vão repetir com a
+coleta da CAIXA.
 
 ```powershell
-# --plataforma suporteleiloes | suaplataforma
-# 1. Achar os sites da plataforma (já feito em 08/12/2026: dados/<plataforma>_sites.csv)
+# --plataforma suporteleiloes | suaplataforma | soleon | leilaopro
+# 1. Achar os sites da plataforma (já feito em 08-09/12/2026: dados/<plataforma>_sites.csv)
 python main.py --portal leiloeiros --plataforma suporteleiloes --descobrir
 # 2. Coletar (S3). Teste local: --sem-s3 --sites saraivaleiloes.com.br,vecchileiloes.com.br
 python main.py --portal leiloeiros --plataforma suporteleiloes
@@ -219,7 +221,8 @@ python main.py --portal leiloeiros --plataforma suporteleiloes
 
 Grava `s3://scraper-imoveis-data/leiloeiros/coleta=<data>/plataforma=<p>/<dominio>.parquet`;
 progresso em `progress/leiloeiros/<plataforma>.json` (se parar, continua do próximo site).
-Testes sem rede: `python -m tests.test_leiloeiros` e `python -m tests.test_suaplataforma`.
+Testes sem rede: `python -m tests.test_leiloeiros`, `python -m tests.test_suaplataforma`,
+`python -m tests.test_soleon` e `python -m tests.test_leilaopro`.
 
 ---
 

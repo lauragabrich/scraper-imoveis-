@@ -79,7 +79,7 @@ def main():
     parser.add_argument("--sem-s3", action="store_true",
                         help="CAIXA/leiloeiros: grava em ./saida_caixa ou ./saida_leiloeiros em vez do S3 (teste)")
 
-    parser.add_argument("--plataforma", choices=["suporteleiloes", "suaplataforma"],
+    parser.add_argument("--plataforma", choices=["suporteleiloes", "suaplataforma", "soleon", "leilaopro"],
                         help="Leiloeiros: plataforma a coletar (um leitor por plataforma)")
     parser.add_argument("--sites", type=str,
                         help="Leiloeiros: só estes domínios, separados por vírgula (teste)")
@@ -96,7 +96,8 @@ def main():
             parser.error("--portal leiloeiros precisa de --plataforma")
         import importlib
         modulo = importlib.import_module(f"scrapers.leiloeiros.{args.plataforma}")
-        Coletor = {"suporteleiloes": "SuporteLeiloesColetor", "suaplataforma": "SuaPlataformaColetor"}[args.plataforma]
+        Coletor = {"suporteleiloes": "SuporteLeiloesColetor", "suaplataforma": "SuaPlataformaColetor",
+                   "soleon": "SoleonColetor", "leilaopro": "LeilaoProColetor"}[args.plataforma]
         dominios = [d.strip() for d in args.sites.split(",") if d.strip()] if args.sites else None
         if args.descobrir:
             modulo.descobrir(dominios)

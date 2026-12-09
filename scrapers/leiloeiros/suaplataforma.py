@@ -353,44 +353,4 @@ class SuaPlataformaColetor:
 
     def run(self, dominios: list[str] | None = None, limite: int | None = None, refazer: bool = False) -> int:
         """Devolve 0 se todos os sites foram, 2 se algum falhou (rodar de novo tenta outra vez)."""
-        if not SITES_PLATAFORMA.exists():
-            raise SystemExit(f"Falta {SITES_PLATAFORMA}: rode antes com --descobrir.")
-        sites = pd.read_csv(SITES_PLATAFORMA, dtype=str).fillna("")
-        if dominios:
-            sites = sites[sites["dominio"].isin(dominios)]
-        prog = self.gravador.progresso(nova=refazer)
-        if prog.get("escopo", self.escopo) != self.escopo:
-            print(f"[{PLATAFORMA}] a coleta em andamento era '{prog['escopo']}'; começando outra '{self.escopo}'",
-                  flush=True)
-            prog = self.gravador.progresso(nova=True)
-        prog["escopo"] = self.escopo
-        coleta = prog["coleta"]
-        pendentes = [s for s in sites.to_dict("records") if s["dominio"] not in prog["feitos"]]
-        if limite:
-            pendentes = pendentes[:limite]
-        print(f"[{PLATAFORMA}] coleta {coleta} ({self.escopo}): {len(sites)} sites, já feitos "
-              f"{len(prog['feitos'])}, agora {len(pendentes)}", flush=True)
-        for i, site in enumerate(pendentes, 1):
-            t0 = time.time()
-            print(f"[{PLATAFORMA}] {i}/{len(pendentes)} {site['dominio']}", flush=True)
-            try:
-                linhas = self.coletar_site(site)
-            except Exception as e:
-                prog["falhas"][site["dominio"]] = f"{type(e).__name__}: {e}"[:300]
-                self.gravador.salvar_progresso(prog)
-                print(f"  FALHOU: {prog['falhas'][site['dominio']]}", flush=True)
-                continue
-            chave = self.gravador.gravar_site(coleta, site["dominio"], linhas) if linhas else "(nenhum imóvel)"
-            prog["feitos"][site["dominio"]] = len(linhas)
-            prog["falhas"].pop(site["dominio"], None)
-            self.gravador.salvar_progresso(prog)
-            print(f"  {len(linhas)} imóveis em {time.time() - t0:.0f} s -> {chave}", flush=True)
-        faltam = [d for d in sites["dominio"] if d not in prog["feitos"]]
-        if not faltam and not dominios:
-            prog["terminada"] = True
-            self.gravador.salvar_progresso(prog)
-        total = sum(prog["feitos"].values())
-        print(f"[{PLATAFORMA}] coleta {coleta}: {len(prog['feitos'])} de {len(sites)} sites, {total} imóveis"
-              + (f"; faltam {len(faltam)}" if faltam else ("; sites pedidos concluídos" if dominios else "; terminada")),
-              flush=True)
-        return 0 if not faltam else 2
+        return self.gravador.rodar(SITES_PLATAFORMA, self.escopo, self.coletar_site, dominios, limite, refazer)
