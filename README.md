@@ -212,9 +212,23 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 (tiradas do texto, podem errar). Cidade/UF escritas no título ("…BRUSQUE/SC") vão para
 `cidade_titulo`/`uf_titulo`: o campo de cidade do site às vezes vem errado ou vazio.
 Lotes de demonstração ("Simulador de Leilão") são descartados. O JSON original de cada lote
-fica em `json_original` (no SOLEON, que não tem API, os campos lidos da página).
+fica em `json_original`; nos leitores que leem HTML (SOLEON, LeilãoPro, Mega) o texto visível da
+página inteira fica em `texto_pagina` (coletar tudo, mesmo o que ainda não virou coluna).
 No SOLEON e no Asta (Baldissera) muitos imóveis são da CAIXA vendidos por leiloeiros (coluna `comitente`):
-vão repetir com a coleta da CAIXA.
+vão repetir com a coleta da CAIXA — `numero_imovel_caixa` ("Número do bem", 13 dígitos) liga os dois.
+
+Colunas de condições de venda (dez/2026, pedido do professor: datas, valores e regras de pagamento).
+Valem o campo do site quando existe; se não, são tiradas do texto (descrição, observações, condições):
+| Grupo | Colunas |
+|---|---|
+| Datas | `data_abertura_lances`, `data_limite_habilitacao`, `data_publicacao` (além das praças/encerramento) |
+| Valores | `valor_mercado`, `comissao_valor`, `habilitados`, `valor_debitos` |
+| Pagamento | `aceita_parcelamento`, `parcelas_max`, `entrada_min_pct`, `aceita_financiamento`, `aceita_fgts`, `aceita_proposta`, `proposta_min_pct`, `lance_condicional`, `condicoes_pagamento` (texto) |
+| Débitos e ocupação | `debitos_responsabilidade` (arrematante / vendedor / pagos com o valor do lance) + `debitos_texto` (as frases), `ocupado`, `desocupacao_responsabilidade` + `ocupacao_texto` |
+| Imóvel (campo do site) | `area_total`, `area_privativa`, `area_terreno`, `area_construida`, `quartos`, `banheiros`, `vagas` |
+| Imóvel (do texto) | `suites_texto`, `banheiros_texto`, `cartorio`, `inscricao_iptu`, `codigo_imovel_vendedor`, `iptu_valor`, `condominio_valor` |
+| Para a avaliação | `tipo_padronizado` (apartamento / casa / terreno / comercial / rural / garagem), `rua` + `numero` + `bairro` (do campo do site ou separados do endereço; endereço tirado da descrição quando o site não tem), `em_condominio` |
+| Para quem compra | `andar` (só apartamento/sala), `padrao_acabamento`, `estado_conservacao`, `em_construcao`, `permite_visita`, `onus` + `onus_texto`, `direito_preferencia`, `tipo_execucao` (alienação fiduciária / trabalhista / execução fiscal / falência / judicial / extrajudicial) |
 Catálogos compartilhados (Bomvalor, Mega): `dados/<plataforma>_sites.csv` tem uma linha só, com os
 domínios da lista que mostram o mesmo catálogo na coluna `espelhos`.
 Leilões Judiciais, Bomvalor e Mega só têm os lotes em andamento: `--incluir-encerrados` não muda nada nelas.

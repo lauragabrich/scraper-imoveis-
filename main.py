@@ -80,7 +80,10 @@ def main():
                         help="CAIXA/leiloeiros: grava em ./saida_caixa ou ./saida_leiloeiros em vez do S3 (teste)")
 
     parser.add_argument("--plataforma", choices=["suporteleiloes", "suaplataforma", "soleon", "leilaopro",
-                                                 "leiloesjudiciais", "asta", "bomvalor", "megaleiloes", "superbid"],
+                                                 "leiloesjudiciais", "asta", "bomvalor", "megaleiloes", "superbid",
+                                                 "roisoft", "leiloar", "baston", "softgt", "sishp", "leilovia", "msis", "hastapublica", "eleiloes", "leiloariasmart",
+                                                 "portalzuk", "globoleiloes", "d1lance", "leje", "grupolance", "leilaovip",
+                                                 "leiloesrn", "boss", "blueintra", "individuais"],
                         help="Leiloeiros: plataforma a coletar (um leitor por plataforma)")
     parser.add_argument("--sites", type=str,
                         help="Leiloeiros: só estes domínios, separados por vírgula (teste)")
@@ -101,7 +104,15 @@ def main():
                    "soleon": "SoleonColetor", "leilaopro": "LeilaoProColetor",
                    "leiloesjudiciais": "LeiloesJudiciaisColetor", "asta": "AstaColetor",
                    "bomvalor": "BomvalorColetor", "megaleiloes": "MegaLeiloesColetor",
-                   "superbid": "SuperbidColetor"}[args.plataforma]
+                   "superbid": "SuperbidColetor", "roisoft": "RoisoftColetor",
+                   "leiloar": "LeiloarColetor", "baston": "BastonColetor",
+                   "softgt": "SoftGTColetor", "sishp": "SishpColetor", "leilovia": "LeiloviaColetor", "msis": "MsisColetor", "hastapublica": "HastaPublicaColetor", "eleiloes": "ELeiloesColetor", "leiloariasmart": "LeiloariaSmartColetor",
+                   "portalzuk": "PortalZukColetor", "globoleiloes": "GloboLeiloesColetor",
+                   "d1lance": "D1LanceColetor", "leje": "LejeColetor",
+                   "grupolance": "GrupoLanceColetor", "leilaovip": "LeilaoVipColetor",
+                   "leiloesrn": "LeiloesRNColetor", "boss": "BossColetor",
+                   "blueintra": "BlueintraColetor",
+                   "individuais": "IndividuaisColetor"}[args.plataforma]
         dominios = [d.strip() for d in args.sites.split(",") if d.strip()] if args.sites else None
         if args.descobrir:
             modulo.descobrir(dominios)

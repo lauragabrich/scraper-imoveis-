@@ -34,7 +34,7 @@ from datetime import date, datetime
 import pandas as pd
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, extrair_do_texto, limpar_html,
+from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, texto_da_pagina, limpar_html,
                     linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_de_imovel, titulo_de_nao_imovel)
 
 PLATAFORMA = "leilaopro"
@@ -190,6 +190,8 @@ def valores(h: str) -> dict:
         if r.startswith("comiss"):
             m = re.search(r"([\d.,]+)\s*%", " ".join((rot, val, sub)))
             out.setdefault("comissao_pct", num_br(m.group(1)) if m else None)
+            if re.search(r"R\$", val):
+                out.setdefault("comissao_valor", _reais(val))
             if "avalia" in sub.lower():
                 out.setdefault("_comissao_base", "avaliação")
             continue
@@ -329,6 +331,14 @@ def linha_do_lote(html: str, site: dict, url: str, lei: dict | None = None) -> d
     judicial_ = True if jud else (False if "extrajudicial" in nl else (True if "judicial" in nl else None))
     cidade, uf = imv.get("cidade"), imv.get("uf")
     lote_id = re.search(r"/(?:lote_id|bem_id)/(\d+)", url)
+    m = re.search(r"!2d(-?\d+\.\d+)!3d(-?\d+\.\d+)", html)          # mapa do Google: !2d longitude !3d latitude
+    lon, lat = (float(m.group(1)), float(m.group(2))) if m else (None, None)
+    # janela "Regras do Parcelamento - Art. 895 CPC": o lote aceita proposta parcelada
+    i = html.find('id="modalRegrasParcelamento"')
+    regras_parc = None
+    if i >= 0:
+        regras_parc = _texto(re.sub(r"<(script|style)\b.*?</\1>", " ", html[i:i + 20000], flags=re.S))
+        regras_parc = re.split(r"(?i)\bfechar\b|\bentendi\b", regras_parc or "")[0][:3000] or None
 
     linha = linha_vazia()
     linha.update({
@@ -355,6 +365,9 @@ def linha_do_lote(html: str, site: dict, url: str, lei: dict | None = None) -> d
         "lance_inicial_atual": lance_atual,
         "incremento": val.get("incremento"), "maior_lance": val.get("maior_lance"),
         "qtd_lances": qtd_lances, "visitas": visitas, "comissao_pct": val.get("comissao_pct"),
+        "comissao_valor": val.get("comissao_valor"), "data_publicacao": disponibilizado,
+        "aceita_parcelamento": True if regras_parc else None, "condicoes_pagamento": regras_parc,
+        "latitude": lat, "longitude": lon,
         "categoria": "Imóveis" if imv else None, "tipo_imovel": tipo,
         "titulo": titulo, "descricao": descricao, "observacao": observacao[:5000] if observacao else None,
         "uf": uf, "cidade": cidade, "bairro": imv.get("bairro"), "endereco": imv.get("endereco") or endereco_mapa,
@@ -368,11 +381,12 @@ def linha_do_lote(html: str, site: dict, url: str, lei: dict | None = None) -> d
                                      "data_do_lote": data_lote, "disponibilizado_em": disponibilizado,
                                      "disponibilidade": disponivel, "endereco_mapa": endereco_mapa,
                                      "breadcrumb": bc}, ensure_ascii=False),
+        "texto_pagina": texto_da_pagina(html),
         "data_coleta": datetime.now().isoformat(timespec="seconds"),
     })
     linha.update(documentos(h, origin))
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao, observacao) if x)))
+    completar_pelo_texto(linha, titulo, descricao, observacao)
     return linha
 
 

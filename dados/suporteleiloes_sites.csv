@@ -70,3 +70,8 @@ valeroleiloes.com.br,https://www.valeroleiloes.com.br,1253,{site}/eventos/leilao
 vixleiloes.com.br,https://www.vixleiloes.com.br,17496,,GABRIEL FARDIN PEREIRA - JUCEES 055/2013,ESPÍRITO SANTO,B (suporteleiloes)
 vlleiloes.com.br,https://www.vlleiloes.com.br,3636,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},VINÍCIUS VIDAL LACERDA - JUCEP 16/2018,PARAIBA,outro/sem pista
 wermelingerleiloes.com.br,https://www.wermelingerleiloes.com.br,13,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},HORANY COSTA DO NASCIMENTO - JUCEMG 1264/2022,MINAS GERAIS,outro/sem pista
+gustavoleiloeiro.lel.br,https://gustavoleiloeiro.com.br,1066,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},GUSTAVO PORTELLA LOURENÇO - JUCERJA 105/2004,RIO DE JANEIRO,outro/sem pista
+leiloesgoias.com.br,https://www.buenoleiloes.com.br,1436,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},ALGLÉCIO BUENO DA SILVA ( JUCEG 052/013 - 2013,"GOIAS, NACIONAL",B (suporteleiloes)
+marioricart.lel.br,https://www.ricartleiloes.com.br,145,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},MARIO MILTON BITTENCOURT RICART - JUCERJA 82/2000,RIO DE JANEIRO,outro/sem pista
+portaldosleiloes.com,http://portaldosleiloes.com.br,4533,{site}/lote/{id}-{slug},DOUGLAS RICHER E SILVA NASCIMENTO - JUCEAL 03/2023,NACIONAL,B (suporteleiloes)
+sandrasantosleiloes.com.br,https://www.sandraleiloeira.com.br,3627,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},PÂMELA DE SOUZA ALVES - JUCEES 083/2022 | SANDRA DE FATIMA SANTOS,NACIONAL,B (suporteleiloes)

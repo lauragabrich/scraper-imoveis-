@@ -35,7 +35,7 @@ from datetime import datetime, timedelta
 
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, extrair_do_texto, limpar_html,
+from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, limpar_html,
                     linha_vazia, lote_de_teste, rotulo_saiu)
 
 PLATAFORMA = "asta"
@@ -174,6 +174,8 @@ def linha_do_lote(item: dict, det: dict | None, lei: dict | None, site: dict, ti
         "lance_inicial_1": lances[0], "lance_inicial_2": lances[1], "lance_inicial_3": lances[2],
         "lance_inicial_atual": lance_atual,
         "incremento": _pos(v.get("incremento")), "comissao_pct": _pos(v.get("comissao")),
+        "aceita_parcelamento": True if v.get("aprazo") else None,
+        "data_publicacao": _data((det.get("datas") or {}).get("entrada")),   # "a prazo" marcado no lote
         "qtd_lances": len(det.get("l") or []), "maior_lance": max((x for x in lances_feitos if x), default=None),
         "visitas": det.get("visitas"),
         "categoria": CATEGORIA, "tipo_imovel": tipo, "titulo": titulo, "descricao": descricao,
@@ -181,6 +183,7 @@ def linha_do_lote(item: dict, det: dict | None, lei: dict | None, site: dict, ti
         "uf": uf, "cidade": cidade, "bairro": d.get("bairro") or None, "cep": d.get("cep") or None,
         "endereco": _txt(d.get("endereco")),
         "latitude": lat, "longitude": lon,
+        "permite_visita": {"sim": True, "não": False, "nao": False}.get(str(d.get("visita") or "").strip().lower()),
         "processo": p.get("processo") or None,
         "exequente": _txt(p.get("credor")), "executado": _txt(p.get("devedor")),
         "vara": _txt(p.get("vara") or item.get("vara")) if JUDICIAL.get(origem) else None,
@@ -189,12 +192,12 @@ def linha_do_lote(item: dict, det: dict | None, lei: dict | None, site: dict, ti
         "url_edital": " | ".join(docs["url_edital"] + docs_leilao["url_edital"]) or None,
         "url_matricula": " | ".join(docs["url_matricula"] + docs_leilao["url_matricula"]) or None,
         "outros_documentos": " | ".join(docs["outros_documentos"] + docs_leilao["outros_documentos"]) or None,
-        "json_original": json.dumps({"item": item, "lote": {k: x for k, x in det.items() if k not in ("detalhada", "l")},
+        "json_original": json.dumps({"item": item, "lote": {k: x for k, x in det.items() if k != "detalhada"},
                                      "leilao": lei}, ensure_ascii=False, default=str),
         "data_coleta": datetime.now().isoformat(timespec="seconds"),
     })
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    completar_pelo_texto(linha, titulo, descricao)
     return linha
 
 

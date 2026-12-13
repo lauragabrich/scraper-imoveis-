@@ -30,7 +30,7 @@ from datetime import datetime
 import pandas as pd
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, extrair_do_texto, limpar_html,
+from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, limpar_html,
                     linha_vazia, lote_de_teste, rotulo_saiu)
 
 PLATAFORMA = "bomvalor"
@@ -196,6 +196,10 @@ def linha_do_lote(lote: dict, site: dict, url: str, hoje: str | None = None) -> 
         "aceita_parcelamento": bool(lote.get("bn_aceitelanceparceladolote")),
         "parcelas_max": int(float(lote.get("nu_limiteparcelaslote") or 0)) or None,
         "comissao_pct": _pos(lote.get("nu_comissaoarrematantelote")),
+        "aceita_proposta": bool(lei.get("bn_envioproposta")) or any(p.get("bn_envioproposta") for p in pracas),
+        "proposta_min_pct": _pos(lei.get("nu_percentualproposta")),
+        "condicoes_pagamento": (f"Forma de pagamento: {_txt(lei['nm_formapagamento'])}"
+                                if _txt(lei.get("nm_formapagamento")) else None),
         "categoria": "Imóveis", "tipo_imovel": _txt((lote.get("categoria") or {}).get("nm_categoria")),
         "titulo": titulo, "descricao": descricao,
         "uf": loc.get("nm_estado") or None, "cidade": loc.get("nm_cidade") or None, "bairro": loc.get("nm_bairro") or None,
@@ -211,15 +215,13 @@ def linha_do_lote(lote: dict, site: dict, url: str, hoje: str | None = None) -> 
     })
     linha.update({k: " | ".join(v) or None for k, v in docs.items()})
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
-    # campos do cadastro do imóvel valem mais que o texto
-    for col, campo in (("area_total_texto", "nu_area_total"), ("area_privativa_texto", "nu_area_privativa")):
+    completar_pelo_texto(linha, titulo, descricao)
+    # campos do cadastro do imóvel (colunas sem _texto)
+    linha["area_total"] = _pos(campos.get("nu_area_total")) or _pos(campos.get("nu_areatotal"))
+    linha["area_privativa"] = _pos(campos.get("nu_area_privativa"))
+    for col, campo in (("quartos", "nu_quartos"), ("vagas", "nu_vaga_garagem"), ("banheiros", "nu_banheiros")):
         if _pos(campos.get(campo)):
-            linha[col] = _pos(campos[campo])
-    if _pos(campos.get("nu_quartos")):
-        linha["quartos_texto"] = int(float(campos["nu_quartos"]))
-    if _pos(campos.get("nu_vaga_garagem")):
-        linha["vagas_texto"] = int(float(campos["nu_vaga_garagem"]))
+            linha[col] = int(float(campos[campo]))
     return linha
 
 

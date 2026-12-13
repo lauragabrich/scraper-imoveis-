@@ -34,7 +34,7 @@ from urllib.parse import urlsplit
 import pandas as pd
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, extrair_do_texto, ler_sites, limpar_html, linha_vazia,
+from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, texto_da_pagina, ler_sites, limpar_html, linha_vazia,
                     lote_de_teste, num_br, rotulo_saiu)
 
 PLATAFORMA = "soleon"
@@ -42,7 +42,7 @@ SITES_PLATAFORMA = RAIZ / "dados" / "soleon_sites.csv"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 PAUSA = 0.5
 MAX_PAGINAS = 500
-MARCA = re.compile(r"Tecnologia\s*(?:<[^>]+>\s*)*SOLEON|soleon\.com\.br", re.I)
+MARCA = re.compile(r"Tecnologia\s*(?:<[^>]+>\s*)*SOLEON|soleon\.com\.br|content=\"SOLEON", re.I)
 
 # Situações do cartão/página (classe do label_lote) que querem dizer "lote já saiu".
 SAIU_CLASSES = {"cancelado", "sustado", "vendido", "sem_licitante", "fechado_lance", "arrematado", "encerrado",
@@ -350,7 +350,7 @@ def linha_do_lote(html: str, site: dict, lote_id: str, tipo: str | None = None, 
         "praca_atual": praca_atual,
         "data_1_praca": datas.get(1), "data_2_praca": datas.get(2), "data_3_praca": datas.get(3),
         "data_encerramento": datas.get(max(pracas_com_data)) if pracas_com_data else None,
-        "data_limite_propostas": pr.get("limite_propostas"),
+        "data_limite_propostas": pr.get("limite_propostas"), "data_abertura_lances": pr.get("abertura"),
         "valor_avaliacao": pr.get("avaliacao"),
         "lance_inicial_1": lances.get(1), "lance_inicial_2": lances.get(2), "lance_inicial_3": lances.get(3),
         "lance_inicial_atual": lances.get(praca_atual) if praca_atual else lance_atual,
@@ -366,11 +366,15 @@ def linha_do_lote(html: str, site: dict, lote_id: str, tipo: str | None = None, 
                                      **{k: v for k, v in pr.items() if k not in ("datas", "lances")},
                                      "datas": datas, "lances": lances, "matricula": det.get("Matrícula")},
                                     ensure_ascii=False),
+        "texto_pagina": texto_da_pagina(html),
         "data_coleta": datetime.now().isoformat(timespec="seconds"),
     })
+    bem = re.sub(r"\D", "", det.get("Número do bem") or "")
+    if bem:
+        linha["numero_imovel_caixa" if len(bem) == 13 else "codigo_imovel_vendedor"] = bem
     linha.update(documentos(html))
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    completar_pelo_texto(linha, titulo, descricao, observacao)
     if not linha["matricula_texto"] and det.get("Matrícula"):
         m = re.search(r"(\d[\d.\-/]*\d|\d)", det["Matrícula"])
         linha["matricula_texto"] = m.group(1).replace(".", "") if m else None

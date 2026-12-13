@@ -26,7 +26,7 @@ from datetime import datetime
 import pandas as pd
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, extrair_do_texto, ler_sites, limpar_html, linha_vazia,
+from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, data_habilitacao, texto_da_pagina, ler_sites, limpar_html, linha_vazia,
                     lote_de_teste, num_br, rotulo_saiu)
 
 PLATAFORMA = "megaleiloes"
@@ -177,8 +177,13 @@ def linha_do_lote(html: str, site: dict, url: str, hoje: str | None = None) -> d
     so_pracas = pr
     bc = caminho(html)
     p = re.search(r"/imoveis/[^/]+/([a-z]{2})/", url)
-    fotos = list(dict.fromkeys(re.findall(r'"(https://cdn1\.megaleiloes\.com\.br/batches/\d+/[^"]+_1024x768\.(?:jpe?g|png|webp))"',
-                                          html, re.I)))
+    fotos = fotos_do_lote(html, codigo)
+    m = re.search(r'id="tab-payment-condition"[^>]*>(.*?)<div id="tab-', html, re.S)
+    condicoes = _texto(re.sub(r"<br\s*/?>|</li>|</ul>", " • ", m.group(1))) if m else None
+    condicoes = re.sub(r"(?:\s*•\s*)+", " • ", condicoes).strip(" •") or None if condicoes else None
+    m = re.search(r'id="tab-contract"[^>]*>(.*?)<div id="tab-', html, re.S)
+    contrato = _texto(m.group(1)) if m else None
+    icones = {k.strip(): _texto(v) for k, v in re.findall(r"<b>([^<]{2,30})</b><br>([^<]{1,40})</span>", html)}
     proc = re.search(r"\b\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b", c.get("Processo") or "")
     m_com = re.search(r"comiss[ãa]o[^%]{0,80}?(\d{1,2}(?:,\d+)?)\s*%", descricao or "", re.I)
     judicial = (tipo_venda or "").lower().startswith("judicial") if tipo_venda else (codigo or "").startswith("J")
@@ -207,6 +212,11 @@ def linha_do_lote(html: str, site: dict, url: str, hoje: str | None = None) -> d
         "incremento": _reais(c.get("Incremento")), "maior_lance": _reais(c.get("Último Lance")),
         "qtd_lances": int(re.sub(r"\D", "", c.get("Lances") or "") or 0) if c.get("Lances") else None,
         "visitas": int(re.sub(r"\D", "", c.get("Visitas") or "") or 0) if c.get("Visitas") else None,
+        "habilitados": int(re.sub(r"\D", "", c.get("Habilitados") or "") or 0) if c.get("Habilitados") else None,
+        "condicoes_pagamento": condicoes,
+        "aceita_parcelamento": (True if re.search(r"parcel", condicoes, re.I) else None) if condicoes else None,
+        "data_limite_habilitacao": data_habilitacao(contrato),
+        "vagas": int(re.sub(r"\D", "", icones.get("Vagas", "")) or 0) if re.search(r"\d", icones.get("Vagas", "")) else None,
         "comissao_pct": num_br(m_com.group(1)) if m_com else None,
         "categoria": "Imóveis", "tipo_imovel": bc[2] if len(bc) > 2 else None,
         "titulo": titulo, "descricao": descricao,
@@ -219,12 +229,31 @@ def linha_do_lote(html: str, site: dict, url: str, hoje: str | None = None) -> d
         "fotos": " | ".join(fotos) or None, "qtd_fotos": len(fotos),
         "json_original": json.dumps({"campos": c, "pracas": pr, "caminho": bc, "tipo_venda": tipo_venda,
                                      "situacao": situacao}, ensure_ascii=False),
+        "texto_pagina": texto_da_pagina(html),
         "data_coleta": datetime.now().isoformat(timespec="seconds"),
     })
     linha.update(documentos(html))
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    completar_pelo_texto(linha, titulo, descricao, condicoes)
+    m = re.search(r"([\d.,]+)\s*m", icones.get("Área", "") or icones.get("\u00c1rea", ""))
+    if m and not linha["area_texto"]:          # ícone "Área" (sem dizer de quê)
+        linha["area_texto"] = num_br(m.group(1))
     return linha
+
+
+def fotos_do_lote(html: str, codigo: str | None) -> list[str]:
+    """Fotos do próprio lote (pasta batches/<número do código>), no maior tamanho que houver:
+    1024x768, senão 670x380, senão 320x240 (parte dos lotes só tem os menores)."""
+    num = re.sub(r"\D", "", codigo or "")
+    if not num:
+        return []
+    melhor = {}
+    for base, tam, ext in re.findall(rf"(https://cdn1\.megaleiloes\.com\.br/batches/{num}/[0-9a-f]+)_(\d+x\d+)\.(jpe?g|png|webp)",
+                                     html, re.I):
+        ordem = {"1024x768": 0, "670x380": 1, "320x240": 2}.get(tam, 3)
+        if base not in melhor or ordem < melhor[base][0]:
+            melhor[base] = (ordem, f"{base}_{tam}.{ext}")
+    return [v for _, v in melhor.values()]
 
 
 def lote_aberto(linha: dict, hoje: str | None = None) -> bool:

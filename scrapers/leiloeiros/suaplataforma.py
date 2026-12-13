@@ -34,7 +34,7 @@ from datetime import datetime
 import pandas as pd
 import requests
 
-from .comum import RAIZ, Gravador, extrair_do_texto, ler_sites, limpar_html, linha_vazia, rotulo_saiu, cidade_do_titulo, lote_de_teste
+from .comum import RAIZ, Gravador, completar_pelo_texto, ler_sites, limpar_html, linha_vazia, rotulo_saiu, cidade_do_titulo, lote_de_teste
 
 PLATAFORMA = "suaplataforma"
 SITES_PLATAFORMA = RAIZ / "dados" / "suaplataforma_sites.csv"
@@ -238,12 +238,15 @@ def linha_do_lote(lote: dict, site: dict, descricao: str | None = None, docs: di
         "praca_atual": praca,
         "data_1_praca": datas[0], "data_2_praca": datas[1], "data_3_praca": datas[2],
         "data_encerramento": _data(rt.get("DataTermino")),
+        "data_abertura_lances": _data(rt.get("DataHoraAberturaPrimeiraPraca")),
         "valor_avaliacao": _pos(rt.get("ValorAvaliacao")) or _pos(lote.get("GetValorAvaliacao"))
         or _pos(lote.get("ValorAvaliacao")),
         "lance_inicial_1": minimos[0], "lance_inicial_2": minimos[1], "lance_inicial_3": minimos[2],
         "lance_inicial_atual": minimos[(praca or 1) - 1] if praca in (1, 2, 3) else None,
         "incremento": _pos(rt.get("ValorIncremento")), "maior_lance": _pos(vencedor),
         "qtd_lances": lote.get("Lances"), "visitas": lote.get("Visitas"),
+        "habilitados": lote.get("Habilitacoes"),
+        "aceita_financiamento": lote.get("IsAceitaFinanciamento"),
         "aceita_parcelamento": bool(rt.get("IsLanceParcelado")) if rt else None,
         "comissao_pct": _pos(lote.get("Comissao") or rt.get("Comissao")),
         "categoria": lote.get("Categoria"), "tipo_imovel": lote.get("IconeCategoria"),
@@ -260,7 +263,7 @@ def linha_do_lote(lote: dict, site: dict, descricao: str | None = None, docs: di
     })
     linha.update(docs or {})
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    completar_pelo_texto(linha, titulo, descricao)
     return linha
 
 

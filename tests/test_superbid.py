@@ -106,6 +106,22 @@ def test_aberta():
     assert not oferta_aberta(fechada, hoje="2026-12-09T12:00:00")
 
 
+def test_quadro_do_imovel():
+    import copy
+    o = copy.deepcopy(OFERTA)
+    o["product"]["template"] = {"groups": [
+        {"id": "caracteristicas", "properties": [
+            {"id": "areatotal", "value": "208.78"}, {"id": "areadoterreno", "value": "548.04"},
+            {"id": "situacao", "value": "ocupado"}, {"id": "quartos", "value": "3"},
+            {"id": "numerodocontribuinte", "value": "Cadastrado sobre o contribuinte nº 1-0010-001-070"},
+            {"id": "valortotaldosdebitos", "value": "267240.93"},
+            {"id": "condicoesdepagamento", "value": "À vista ou 30 parcelas"}]}]}
+    r = linha_da_oferta(o, SITE)
+    assert r["area_total"] == 208.78 and r["area_terreno"] == 548.04 and r["quartos"] == 3
+    assert r["ocupado"] is True and r["inscricao_iptu"] == "1-0010-001-070" and r["valor_debitos"] == 267240.93
+    assert r["condicoes_pagamento"].endswith("30 parcelas") and r["aceita_parcelamento"] is True
+
+
 if __name__ == "__main__":
     for nome, fn in list(globals().items()):
         if nome.startswith("test_"):

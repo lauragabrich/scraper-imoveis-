@@ -33,7 +33,7 @@ from datetime import datetime
 import pandas as pd
 import requests
 
-from .comum import RAIZ, Gravador, extrair_do_texto, ler_sites, limpar_html, linha_vazia, rotulo_saiu, cidade_do_titulo, lote_de_teste
+from .comum import RAIZ, Gravador, completar_pelo_texto, ler_sites, limpar_html, linha_vazia, rotulo_saiu, cidade_do_titulo, lote_de_teste
 
 API = "https://api-v2.suporteleiloes.com.br/api/website/v2/lotes"
 SITES_PLATAFORMA = RAIZ / "dados" / "suporteleiloes_sites.csv"
@@ -210,6 +210,8 @@ def linha_do_lote(lote: dict, site: dict) -> dict:
         "data_encerramento": lote.get("dataFechamento"),
         "data_limite_propostas": lote.get("dataLimiteLances") or lei.get("dataLimitePropostas"),
         "valor_avaliacao": _valor_pos(lote.get("valorAvaliacao")),
+        "valor_mercado": _valor_pos(lote.get("valorMercado")),
+        "aceita_proposta": lote.get("permitirPropostas"),
         "lance_inicial_1": _valor_pos(lote.get("valorInicial")),
         "lance_inicial_2": _valor_pos(lote.get("valorInicial2")),
         "lance_inicial_3": _valor_pos(lote.get("valorInicial3")),
@@ -239,7 +241,7 @@ def linha_do_lote(lote: dict, site: dict) -> dict:
         "data_coleta": datetime.now().isoformat(timespec="seconds"),
     })
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    completar_pelo_texto(linha, titulo, descricao, linha["observacao"])
     return linha
 
 

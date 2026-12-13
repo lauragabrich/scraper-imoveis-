@@ -23,9 +23,14 @@ Só há lotes abertos na API de lotes: --incluir-encerrados não muda nada nesta
 1. --descobrir: reconhece a plataforma pela página inicial (/v3/js/vlance/ ou o atendimento
    leiloesjudiciais). Resultado: dados/leiloesjudiciais_sites.csv.
 2. Coleta: por site, todos os lotes do tipo Imóveis. Pausa de 0,5 s entre pedidos.
+
+O portal www.leiloesjudiciais.com.br junta os leilões de todos os leiloeiros da empresa, inclusive dos que não
+estão na nossa lista. Ele não tem essa API: lê-se o mapa do site e os dados que cada página traz (__NUXT_DATA__),
+pulando os leilões dos leiloeiros que já têm leitor (nm_url_leiloeiro).
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 import time
@@ -33,11 +38,13 @@ from datetime import datetime
 
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, extrair_do_texto, limpar_html,
-                    linha_vazia, lote_de_teste, num_br, rotulo_saiu)
+from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, limpar_html,
+                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_da_pagina)
+from .html_util import Sessao as SessaoHtml
 
 
 PLATAFORMA = "leiloesjudiciais"
+PORTAL = "leiloesjudiciais.com.br"
 SITES_PLATAFORMA = RAIZ / "dados" / "leiloesjudiciais_sites.csv"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 PAUSA = 0.5
@@ -195,6 +202,11 @@ def linha_do_lote(lote: dict, site: dict, lei: dict | None = None, hoje: str | N
         "aceita_parcelamento": (lote.get("nu_parcelas") or 1) > 1,
         "parcelas_max": lote.get("nu_parcelas"),
         "entrada_min_pct": _pos(lote.get("vl_percentualentrada")) if (lote.get("nu_parcelas") or 1) > 1 else None,
+        "condicoes_pagamento": (f"Parcelamento em até {lote.get('nu_parcelas')} parcelas; entrada de "
+                                f"{lote.get('vl_percentualentrada')}%"
+                                + (f"; correção: {lote['indice_correcao']}" if lote.get("indice_correcao") else "")
+                                if (lote.get("nu_parcelas") or 1) > 1 else None),
+        "habilitados": (lei or {}).get("nu_qtdeliberados"),
         "categoria": lote.get("nm_categoria") or "Imóveis", "tipo_imovel": lote.get("nm_subcategoria"),
         "titulo": titulo, "descricao": descricao,
         "uf": lote.get("nm_estado"), "cidade": lote.get("nm_cidade"),
@@ -212,13 +224,61 @@ def linha_do_lote(lote: dict, site: dict, lei: dict | None = None, hoje: str | N
     })
     linha.update({k: " | ".join(v) or None for k, v in docs.items()})
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    completar_pelo_texto(linha, titulo, descricao)
     return linha
 
 
 def lote_aberto(lote: dict, lei: dict | None) -> bool:
     """A API já só traz lotes abertos; tira os de leilão cancelado/suspenso."""
     return not rotulo_saiu(lote.get("nm_statuslote"), (lei or {}).get("nm_statusmontagem"))
+
+
+# --- portal ------------------------------------------------------------------------------------
+
+def dados_nuxt(h: str) -> dict:
+    """Dados da página: uma lista achatada em que cada valor é a posição de outro."""
+    m = re.search(r'(?s)<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', h)
+    itens = json.loads(m.group(1)) if m else []
+
+    def valor(i):
+        v = itens[i] if isinstance(i, int) and 0 <= i < len(itens) else None
+        if isinstance(v, list):                       # ["Reactive", 5] = só uma marca; o valor está em 5
+            if v and isinstance(v[0], str):
+                return valor(v[1]) if len(v) > 1 else None
+            return [valor(x) for x in v]
+        return {k: valor(x) for k, x in v.items()} if isinstance(v, dict) else v
+
+    return (valor(0) or {}).get("data") or {} if itens else {}
+
+
+def dominios_com_leitor() -> set[str]:
+    out = set()
+    for f in (RAIZ / "dados").glob("*_sites.csv"):
+        if f.name != "leiloeiros_sites.csv":
+            with open(f, encoding="utf-8-sig") as arq:
+                out |= {x["dominio"] for x in csv.DictReader(arq) if x.get("dominio")}
+    return out - {PORTAL}
+
+
+def linha_do_portal(h: str, leilao_id: str, lote_id: str, site: dict) -> dict | None:
+    """Página /lote/<leilão>/<lote> -> linha, ou None se não é imóvel aberto."""
+    d = dados_nuxt(h)
+    lote, lei = (d.get(f"dadosLotes-{leilao_id}-{lote_id}") or {}).get("lote"), d.get(f"dadosLeilao-{leilao_id}")
+    if not lote or lote.get("nm_categoria") != "Imóveis" or not lote_aberto(lote, lei) \
+            or lote_de_teste(lote.get("nm_titulo_lote")):
+        return None
+    linha = linha_do_lote(lote, site, lei)
+    origin = site["origin"].rstrip("/")
+    texto = texto_da_pagina(h) or ""
+    inicio = max(texto.find("voltar para página principal"), 0)
+    comitentes = (lei or {}).get("comitente") or []
+    comitentes = [comitentes] if isinstance(comitentes, dict) else comitentes
+    linha.update({
+        "url_lote": f"{origin}/lote/{leilao_id}/{lote_id}", "url_leilao": f"{origin}/leilao/{leilao_id}",
+        "leiloeiros_site": lote.get("nm_leiloeiro"), "estados_site": None,
+        "comitente": linha["comitente"] or " | ".join(c["nm"] for c in comitentes if c and c.get("nm")) or None,
+        "texto_pagina": texto[inicio:].split("Inscreva-se em Nossa Newsletter")[0].strip() or None})
+    return linha
 
 
 # --- 3. coleta --------------------------------------------------------------------------------
@@ -242,7 +302,39 @@ class LeiloesJudiciaisColetor:
             time.sleep(PAUSA)
         return itens
 
+    def coletar_portal(self, site: dict) -> list[dict]:
+        s = SessaoHtml(site["origin"])
+        leiloes = dict.fromkeys(re.findall(r"/leilao/(\d+)<", s.get("/sitemap/leiloes.xml")))
+        lotes: dict[str, set] = {}
+        for a, b in re.findall(r"/lote/(\d+)/(\d+)<", s.get("/sitemap/lotes.xml")):
+            lotes.setdefault(a, set()).add(b)
+        if not leiloes:
+            raise RuntimeError("mapa do site sem leilões: o site pode ter mudado")
+        cobertos, linhas, pulados = dominios_com_leitor(), [], 0
+        for n in leiloes | dict.fromkeys(lotes):
+            time.sleep(PAUSA)
+            d = dados_nuxt(s.get(f"/leilao/{n}"))
+            lei = d.get(f"dadosLeilao-{n}") or {}
+            dominio = re.sub(r"^(?:https?://)?(?:www\.)?|/.*$", "", lei.get("nm_url_leiloeiro") or "")
+            if dominio in cobertos:
+                pulados += 1
+                continue
+            pagina = d.get(f"dadosLotes-{n}") or {}        # os 40 primeiros lotes, com a categoria
+            vistos = {str(x["lote_id"]): x for x in pagina.get("items") or []}
+            imoveis = [i for i, x in vistos.items() if x.get("nm_categoria") == "Imóveis" and lote_aberto(x, lei)]
+            if imoveis:
+                imoveis += sorted(lotes.get(n, set()) - set(vistos))
+            for i in imoveis:
+                time.sleep(PAUSA)
+                linha = linha_do_portal(s.get(f"/lote/{n}/{i}"), n, i, site)
+                if linha:
+                    linhas.append(dict(linha, escopo_coleta=self.escopo))
+        print(f"    {len(leiloes)} leilões, {pulados} de sites que já têm leitor, {len(linhas)} imóveis gravados", flush=True)
+        return linhas
+
     def coletar_site(self, site: dict) -> list[dict]:
+        if site["dominio"] == PORTAL:
+            return self.coletar_portal(site)
         sessao = Sessao(site["origin"])
         filtros = sessao.json("core/api/get-dados-filtros")
         tipos = [t["id"] for t in (filtros.get("tipos") or []) if "imó" in t["nome"].lower() or "imo" in t["nome"].lower()]

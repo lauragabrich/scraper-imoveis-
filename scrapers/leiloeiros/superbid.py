@@ -32,7 +32,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, extrair_do_texto, limpar_html,
+from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, limpar_html,
                     linha_vazia, lote_de_teste)
 
 PLATAFORMA = "superbid"
@@ -108,6 +108,13 @@ def _pos(v) -> float | None:
     return v if v > 0 else None
 
 
+def _int(v) -> int | None:
+    try:
+        return int(float(str(v).replace(",", ".")))
+    except (TypeError, ValueError):
+        return None
+
+
 def linha_da_oferta(o: dict, site: dict) -> dict:
     origin = site["origin"].rstrip("/")
     prod, leilao = o.get("product") or {}, o.get("auction") or {}
@@ -132,6 +139,14 @@ def linha_da_oferta(o: dict, site: dict) -> dict:
               "Retirado" if st.get("removed") else "Sub judice" if st.get("subjudice") else "Aberto")
     vendedor = (o.get("seller") or {}).get("name")
     cc = o.get("commercialCondition") or {}
+    # quadro de características do imóvel (id do campo -> valor)
+    props = {}
+    for gr in (prod.get("template") or {}).get("groups") or []:
+        for pr in gr.get("properties") or []:
+            if pr.get("value") not in (None, "", []):
+                props.setdefault(pr.get("id"), pr.get("value"))
+    sit = str(props.get("situacao") or "").lower()
+    contrib = re.search(r"\d[\d.\-/]{3,}\d", str(props.get("numerodocontribuinte") or ""))
 
     linha = linha_vazia()
     linha.update({
@@ -146,7 +161,7 @@ def linha_da_oferta(o: dict, site: dict) -> dict:
         "praca_atual": int(m_praca.group(1)) if m_praca else (1 if praca else None),
         "data_1_praca": fim if not m_praca or m_praca.group(1) == "1" else None,
         "data_2_praca": fim if m_praca and m_praca.group(1) == "2" else None,
-        "data_encerramento": fim,
+        "data_encerramento": fim, "data_publicacao": _data(o.get("publishedAt")),
         "lance_inicial_1": _pos(det.get("initialBidValue")) if not m_praca or m_praca.group(1) == "1" else None,
         "lance_inicial_2": _pos(det.get("initialBidValue")) if m_praca and m_praca.group(1) == "2" else None,
         "valor_avaliacao": _pos(det.get("reservedPrice")),
@@ -154,7 +169,7 @@ def linha_da_oferta(o: dict, site: dict) -> dict:
         "incremento": _pos((o.get("currentBidIncrement") or {}).get("currentBidIncrement")),
         "maior_lance": _pos(det.get("currentMaxBid")) if o.get("totalBids") else None,
         "qtd_lances": o.get("totalBids"), "visitas": o.get("visits"),
-        "parcelas_max": cc.get("maxInstallments"), "aceita_parcelamento": (cc.get("maxInstallments") or 0) > 1,
+        "parcelas_max": cc.get("maxInstallments"), "aceita_parcelamento": cc["maxInstallments"] > 1 if cc.get("maxInstallments") else None,
         "entrada_min_pct": _pos(cc.get("minAdvanceRate")), "comissao_pct": _pos(cc.get("auctioneerCommissionPercent")),
         "categoria": (prod.get("productType") or {}).get("description") or "Imóveis",
         "tipo_imovel": " / ".join(x for x in ((sub.get("category") or {}).get("description"), sub.get("description")) if x)
@@ -162,6 +177,19 @@ def linha_da_oferta(o: dict, site: dict) -> dict:
         "titulo": titulo, "descricao": descricao,
         "uf": uf, "cidade": cidade,
         "latitude": geo.get("lat") or None, "longitude": geo.get("lon") or None,
+        "endereco": props.get("endereco") or loc.get("address") or None,
+        "area_total": _pos(props.get("areatotal")), "area_terreno": _pos(props.get("areadoterreno")),
+        "area_construida": _pos(props.get("areaconstruida")),
+        "area_privativa": _pos(props.get("areaprivativa") or props.get("areautil")),
+        "quartos": _int(props.get("quartos")), "banheiros": _int(props.get("banheiros")),
+        "vagas": _int(props.get("quantidadedevagas")),
+        "ocupado": True if sit.startswith("ocupad") else False if sit.startswith("desocupad") else None,
+        "inscricao_iptu": contrib.group(0) if contrib else None,
+        "em_construcao": (not str(props["statusdaobra"]).lower().startswith("finaliz")) if props.get("statusdaobra") else None,
+        "tipo_execucao": "alienação fiduciária" if "fiduciaria" in str(props.get("tipodevenda") or "").lower() else None,
+        "valor_debitos": _pos(props.get("valortotaldosdebitos")),
+        "condicoes_pagamento": (f"Condições de Pagamento: {props['condicoesdepagamento']}"
+                                if props.get("condicoesdepagamento") else None),
         "processo": jud.get("processNumber") or None, "vara": jud.get("vara") or None,
         "comarca": jud.get("district") or None,
         "comitente": None if judicial else vendedor,
@@ -170,7 +198,9 @@ def linha_da_oferta(o: dict, site: dict) -> dict:
         "data_coleta": datetime.now().isoformat(timespec="seconds"),
     })
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
-    linha.update(extrair_do_texto(" ".join(x for x in (titulo, descricao) if x)))
+    completar_pelo_texto(linha, titulo, descricao, linha["condicoes_pagamento"])
+    if not linha["matricula_texto"] and props.get("matricula"):
+        linha["matricula_texto"] = re.sub(r"[^\d\-/]", "", str(props["matricula"])) or None
     return linha
 
 

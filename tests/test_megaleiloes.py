@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, ".")
 from scrapers.leiloeiros.comum import COLUNAS
-from scrapers.leiloeiros.megaleiloes import fim_do_relogio, linha_do_lote, lote_aberto, pracas
+from scrapers.leiloeiros.megaleiloes import fim_do_relogio, fotos_do_lote, linha_do_lote, lote_aberto, pracas
 
 SITE = {"dominio": "megaleiloes.com.br", "origin": "https://www.megaleiloes.com.br", "leiloeiros": "", "estados": ""}
 URL = ("https://www.megaleiloes.com.br/imoveis/terrenos-e-lotes/sp/aguas-de-santa-barbara/"
@@ -160,6 +160,15 @@ def test_praca_unica():
     assert pracas(PRACA_UNICA) == [("Data", "2026-12-14T10:56:00", 255800.0)]
     assert fim_do_relogio(PRACA_UNICA) == "2026-12-14T10:56:00"
     assert not lote_aberto({"status_lote": "Vendido", "data_encerramento": "2027-01-01T00:00:00"}, "2026-12-09")
+
+
+def test_fotos_do_lote():
+    h = ('"https://cdn1.megaleiloes.com.br/batches/132169/aa11_670x380.jpg" '
+         '"https://cdn1.megaleiloes.com.br/batches/132169/bb22_320x240.jpg" '
+         '"https://cdn1.megaleiloes.com.br/batches/132169/bb22_1024x768.jpg" '
+         '"https://cdn1.megaleiloes.com.br/batches/999999/cc33_1024x768.jpg"')     # outro lote: fica de fora
+    assert fotos_do_lote(h, "X132169") == ["https://cdn1.megaleiloes.com.br/batches/132169/aa11_670x380.jpg",
+                                           "https://cdn1.megaleiloes.com.br/batches/132169/bb22_1024x768.jpg"]
 
 
 if __name__ == "__main__":

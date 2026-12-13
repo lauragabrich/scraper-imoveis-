@@ -9,7 +9,9 @@ import tempfile
 import pandas as pd
 
 sys.path.insert(0, ".")
-from scrapers.leiloeiros.comum import COLUNAS, Gravador, cidade_do_titulo, extrair_do_texto, lote_de_teste, num_br
+from scrapers.leiloeiros.comum import (COLUNAS, Gravador, cidade_do_titulo, completar_pelo_texto, data_habilitacao,
+                                       extrair_condicoes, linha_vazia, separar_endereco, tipo_padronizado,
+                                       extrair_do_texto, lote_de_teste, num_br, texto_da_pagina)
 from scrapers.leiloeiros.suporteleiloes import eh_imovel, linha_do_lote, lote_aberto
 
 LOTE = {
@@ -147,6 +149,84 @@ def test_gravar_e_progresso():
         g.salvar_progresso(p)
         assert g.progresso()["feitos"] == {"saraivaleiloes.com.br": 1}       # continua a mesma coleta
         assert g.progresso(nova=True)["feitos"] == {}
+
+
+def test_extrair_condicoes():
+    e = extrair_condicoes("Em leilão judicial não é aceito carta de crédito nem financiamento bancário.")
+    assert e["aceita_financiamento"] is False and e["aceita_fgts"] is None
+    e = extrair_condicoes("Condições comerciais: • imóvel desocupado; • livre de ônus; • aceita financiamento e FGTS.")
+    assert e["aceita_financiamento"] is True and e["aceita_fgts"] is True and e["ocupado"] is False
+    e = extrair_condicoes("Somente à vista, vedada a utilização de FGTS. IPTU: 12345678 Matrícula: 5432 Ofício: 1. "
+                          "Número do bem: 8787707889972 .")
+    assert e["aceita_fgts"] is False and e["aceita_parcelamento"] is False
+    assert e["numero_imovel_caixa"] == "8787707889972" and e["inscricao_iptu"] == "12345678"
+    e = extrair_condicoes("Imóvel Ocupado. Desocupação por conta do adquirente. IPTU (exceto área maior) e Condomínio, "
+                          "serão quitados pelo Vendedor até a data do leilão. Valor do IPTU: R$ 1.234,56 "
+                          "VENDA CONDICIONAL (valor de venda sob aprovação do vendedor)")
+    assert e["ocupado"] is True and e["desocupacao_responsabilidade"] == "arrematante"
+    assert e["debitos_responsabilidade"] == "vendedor" and e["iptu_valor"] == 1234.56
+    assert e["lance_condicional"] is True and "quitados pelo Vendedor" in e["debitos_texto"]
+    e = extrair_condicoes("Sinal de 25% e o saldo em 24 parcelas mensais com juros de 10% a.a. (Tabela Price) + IPCA.")
+    assert e["aceita_parcelamento"] is True and e["parcelas_max"] == 24 and e["entrada_min_pct"] == 25
+    assert "Tabela Price" in e["condicoes_pagamento"]
+    e = extrair_condicoes("Casa com terreno ocupado pela construção, 3 quartos sendo uma suíte, 2 banheiros. "
+                          "Matrícula 42.706 do 1º Ofício de Registro de Imóveis de Rio Claro/SP, esquina.")
+    assert e["ocupado"] is None and e["suites_texto"] == 1 and e["banheiros_texto"] == 2
+    assert e["cartorio"] == "1º Ofício de Registro de Imóveis de Rio Claro/SP"
+    assert extrair_condicoes("Para verificar se o imóvel está ocupado, entre em contato.")["ocupado"] is None
+    e = extrair_condicoes("O débito de IPTU anterior à arrematação será sub-rogado no respectivo preço.")
+    assert e["debitos_responsabilidade"] == "pagos com o valor do lance"
+
+
+def test_habilitacao_e_texto_da_pagina():
+    assert data_habilitacao("habilitando-se previamente no site www.megaleiloes.com.br, até as 10:00hs do dia "
+                            "14/12/2026. O VENDEDOR") == "2026-12-14T10:00:00"
+    assert data_habilitacao("A habilitação deverá ser feita até o dia 20/01/2027 às 18h") == "2027-01-20T18:00:00"
+    t = texto_da_pagina("<html><script>x=1</script><div>LOTE 001</div><div>Lote 2</div><p>Casa &amp; quintal</p></html>")
+    assert t == "Casa & quintal"
+
+
+def test_tipo_endereco_e_execucao():
+    assert tipo_padronizado("Fazendas, sítios e chácaras") == "rural"
+    assert tipo_padronizado("Imóveis Rurais / Terrenos") == "rural"
+    assert tipo_padronizado("Imóveis", "Casa 201m² – Rio Claro/SP") == "casa"
+    assert tipo_padronizado(None, "APARTAMENTO 45 m² com vaga de garagem") == "apartamento"
+    assert separar_endereco("Rua Doutor Luiz Migliano, 1986, Jardim Caboré, São Paulo, SP", "São Paulo") == \
+        {"rua": "Rua Doutor Luiz Migliano", "numero": "1986", "bairro": "Jardim Caboré"}
+    assert separar_endereco("RUA DA FE N. 265 Apto. 307")["numero"] == "265"
+    assert separar_endereco("Avenida 7 de Setembro nº 969, na Cidade de Sabino") == \
+        {"rua": "Avenida 7 de Setembro", "numero": "969", "bairro": None}
+    assert separar_endereco("Rua Itapema, nº 235, Bairro São Francisco, Catanduva/SP")["bairro"] == "São Francisco"
+    l = dict(linha_vazia(), titulo="Casa com 2 pavimentos", judicial=True, vara="1ª Vara do Trabalho de Xanxerê",
+             descricao="Endereço: Rua Cel. Pedro Alves, nº 120, Centro. Imóvel com penhora averbada. "
+                       "Padrão de acabamento médio, bom estado de conservação. Casa em condomínio fechado, 2º pavimento.")
+    completar_pelo_texto(l, l["titulo"], l["descricao"])
+    assert l["tipo_padronizado"] == "casa" and l["tipo_execucao"] == "trabalhista"
+    assert l["rua"] == "Rua Cel Pedro Alves" and l["numero"] == "120" and l["onus"] is True
+    assert l["padrao_acabamento"] == "médio" and l["estado_conservacao"] == "bom" and l["em_condominio"] is True
+    assert l["andar"] is None                                   # casa: pavimento não é andar
+    e = extrair_condicoes("Nos casos em que houver locação com direito de preferência, o comprador assume.")
+    assert e["direito_preferencia"] is None
+    assert extrair_condicoes("Aceita Visitação: nao. Imóvel livre e desembaraçado de ônus.")["permite_visita"] is False
+
+
+def test_descricao_em_ficha():
+    e = extrair_do_texto("Área útil: 48,00 m² Área comum: 24,9373 m² Área total construída: 72,9373 m²")
+    assert e["area_privativa_texto"] == 48 and e["area_construida_texto"] == 72.9373 and e["area_total_texto"] is None
+    assert extrair_do_texto("Área comum: 24,93 m² Área total: 72,93 m²")["area_total_texto"] == 72.93
+    e = extrair_do_texto("área útil de 35,45 m², área real privativa de 40,50 m²")       # privativa manda
+    assert e["area_privativa_texto"] == 40.5
+    assert extrair_do_texto("50 m² de área total: ótimo lote")["area_total_texto"] == 50
+    assert extrair_do_texto("Matrícula: nº 76.047 – 1º Cartório")["matricula_texto"] == "76047"
+
+
+def test_divida_nao_e_conta_do_mes():
+    e = extrair_condicoes("Condomínio: R$ 450,00 mensais. IPTU: R$ 90,00")
+    assert e["condominio_valor"] == 450 and e["iptu_valor"] == 90
+    for t in ("Débitos de condomínio: R$ 64.692,51. Dívida de IPTU R$ 900,00",
+              "Débitos informados IPTU: R$ 2.775,08 (em 11/2026) Condomínio: R$ 64.692,51"):
+        e = extrair_condicoes(t)
+        assert e["condominio_valor"] is None and e["iptu_valor"] is None
 
 
 if __name__ == "__main__":
