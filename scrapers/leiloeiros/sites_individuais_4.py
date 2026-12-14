@@ -496,6 +496,32 @@ LEILOTECH_SITES = (
     "vasconcelosleiloes.com.br", "vmleiloes.com.br")
 
 
+# --- gpleiloes.com.br --------------------------------------------------------------------
+# O robots.txt libera para robôs o /leiloes.json, com todos os leilões ativos; só ele é lido. As fotos são proibidas lá, e
+# do edital o arquivo só diz o nome (fica em json_original). Um leilão já encerrado pode continuar no arquivo.
+
+def gp_listar(s: Sessao) -> dict:
+    leiloes = json.loads(s.get("/leiloes.json") or "{}").get("leiloesAtivos")
+    if not leiloes:
+        raise RuntimeError("nenhum leilão em /leiloes.json: o site pode ter mudado")
+    return {i["link"]: {"titulo": txt(x["titulo"]) if len(x["itens"]) == 1 else txt(i["descricao"])[:120], "_pedir": "/leiloes.json",
+                        "leilao": {k: v for k, v in x.items() if k != "itens"}, "lote": i}
+            for x in leiloes for i in x["itens"] if sem_acento(i.get("categoria") or "").upper().startswith("IMOVE")}
+
+
+def gp_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    x, i = item["leilao"], item["lote"]
+    descricao, n = i["descricao"].strip(), i.get("qtosLancesRecebidos")
+    processo = acha(f"({PROCESSO})", descricao)
+    cidade, uf = cidade_uf(acha(r"(?i)munic[íi]pio de ([^,;.]+/[A-Z]{2})", descricao) or item["titulo"])
+    return {
+        "lote_id": i["id"], "leilao_codigo": x["codigoLeilao"], "numero_lote": i["numeroLote"], "tipo_imovel": i.get("subcategoria"),
+        "comitente": x.get("comitente"), "descricao": descricao, "cidade": cidade, "uf": uf,
+        "processo": processo, "vara": acha(r"(\d+ª Vara .+?/[A-Z]{2})\b", descricao), "judicial": True if processo else None, "modalidade": "Judicial" if processo else None,
+        **pracas({1: i["encerramento"].replace(" ", "T")}, {1: i.get("lanceMinimo")}), "qtd_lances": n, "maior_lance": i.get("valorAtual") if n else None,
+        "_matricula": acha(r"(?i)matriculad[oa],? sob o n[.º°o ]*(\d[\d.]*)", descricao), "_pagina": f"<p>{html_lib.escape(descricao)}</p>"}
+
+
 SITES = {
     "lancecertoleiloes.com.br": (lancecerto_listar, lancecerto_ler),
     "cristianoescolaleiloes.com.br": (cristiano_listar, cristiano_ler),
@@ -507,6 +533,7 @@ SITES = {
     "leiloeirobonatto.com": (bonatto_listar, bonatto_ler),
     "sumareleiloes.com.br": (sumare_listar, sumare_ler),
     "paulobotelholeiloeiro.com.br": (botelho_listar, botelho_ler),
+    "gpleiloes.com.br": (gp_listar, gp_ler),
 }
 SITES.update(dict.fromkeys(LEILOTECH_SITES, (leilotech_listar, leilotech_ler)))
-SITES_COM_JSON = {"cristianoescolaleiloes.com.br", *LEILOTECH_SITES}
+SITES_COM_JSON = {"gpleiloes.com.br", "cristianoescolaleiloes.com.br", *LEILOTECH_SITES}

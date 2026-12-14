@@ -316,6 +316,21 @@ def limpar_html(texto: str | None) -> str | None:
     return re.sub(r"[ \t\xa0]+", " ", t).strip()
 
 
+# "150,34,80 ha" (também com ponto ou traço) e "150 hectares, 34 ares e 80 centiares": 1 ha = 100 ares = 10.000 centiares
+_HECTARES = re.compile(
+    r"(?<![\d.,/-])(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d\d)[.,](\d\d)|-(\d\d)-(\d\d))(?:,\d+)?\s*(?:ha\b|hectares?\b)"
+    r"|(?<![\d.,/-])(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:ha|hectares?)[\s,]*(?:e\s+)?(\d{1,2})\s*(?:ares?|a)(?:[\s,]*(?:e\s+)?(\d{1,2})(?:,\d+)?\s*(?:centiares?|ca))?\b",
+    re.I)
+
+
+def hectares_decimais(t: str) -> str:
+    """'150,34,80 ha' -> '150,3480 ha', para a área não ser lida só pelo final."""
+    def trocar(m):
+        g = [x for x in m.groups() if x]
+        return f"{g[0].replace('.', '')},{g[1]:0>2}{g[2] if len(g) > 2 else '0':0>2} ha"
+    return _HECTARES.sub(trocar, t)
+
+
 def extrair_do_texto(texto: str | None) -> dict:
     """Campos que muitos sites só têm na descrição. Pega a 1ª ocorrência de cada um.
     area_texto = área sem dizer de quê ("Casa c/ 95 m²"); só é preenchida se nenhum
@@ -325,7 +340,7 @@ def extrair_do_texto(texto: str | None) -> dict:
                              "matricula_texto")}
     if not texto:
         return out
-    t = re.sub(r"\s+", " ", limpar_html(texto))
+    t = hectares_decimais(re.sub(r"\s+", " ", limpar_html(texto)))
 
     def procurar(areas):
         for campo, (antes, depois) in areas.items():

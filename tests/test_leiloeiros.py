@@ -86,6 +86,12 @@ def test_eh_imovel():
     assert not eh_imovel({"bem": {"tipoPai": None, "isImovel": True, "siteTitulo": "Veículo Ford Fiesta | 1998"}})
     assert extrair_do_texto("LOTE VAGO | 360 M² | PARQUE BRASILÉIA")["area_texto"] == 360
     assert extrair_do_texto("Sítio de aproximadamente 15 hectares")["area_terreno_texto"] == 150000
+    for escrita in ("150,34,80 ha", "150.34.80ha", "150.34,80 ha", "150-34-80 hectares", "150,34.80,00 ha", "150ha 34a 80ca",
+                    "150 hectares, 34 ares e 80 centiares", "150,3480 ha"):
+        assert extrair_do_texto(f"Fazenda com {escrita} de terras")["area_terreno_texto"] == 1503480, escrita
+    assert extrair_do_texto("Fazenda com 1.250,34,80 ha")["area_terreno_texto"] == 12503480
+    assert extrair_do_texto("Fazenda com 1.250,50 ha")["area_terreno_texto"] == 12505000
+    assert extrair_do_texto("Fazenda com 12 ha a 30 km da cidade")["area_terreno_texto"] == 120000
     assert extrair_do_texto("Casa c/ aprox. 180 m² de área construída, em terreno c/ aprox. 275 m²") == \
         dict(extrair_do_texto(""), area_construida_texto=180, area_terreno_texto=275)
     assert extrair_do_texto("Casa com área construída estimada de 65 m²")["area_construida_texto"] == 65

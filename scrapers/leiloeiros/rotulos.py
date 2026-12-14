@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from .comum import num_br
+from .comum import hectares_decimais, num_br
 
 _N = r"(\d[\d.]*(?:,\d+)?)"
 _UN = r"\s*(m²|m2\b|metros quadrados|ha\b|hectares?)"
@@ -45,7 +45,7 @@ def sem_falso_onus(descricao: str | None, pagamento: str | None = None) -> tuple
 
 def completar_pelos_rotulos(linha: dict, texto: str | None) -> dict:
     """Chamar depois de completar_pelo_texto. texto = descrição sem HTML."""
-    t = re.sub(r"\s+", " ", texto or "")
+    t = hectares_decimais(re.sub(r"\s+", " ", texto or ""))
     for campo, rotulo in _AREAS.items():
         if linha.get(campo) is None:
             linha[campo] = _area(rotulo, t)
