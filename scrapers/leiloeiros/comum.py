@@ -161,7 +161,7 @@ _TEXTO_IMOVEL = re.compile(
     r"\b(apartamento|apto|casa|sobrado|resid[êe]ncia|terreno|im[óo]ve(l|is)|sala comercial|salas? n?[º°.]*\s*\d+|loja|"
     r"galp[ãa]o|pavilh[ãa]o|fazenda|s[íi]tio|ch[áa]cara|pr[ée]dio|gleba|edif[íi]cio|kitnet|cobertura|flat|"
     r"lote urbano|lote de terreno|lote n?[º°o.]*\s*\d+\s*,?\s*(da )?quadra|quadra \d+|[áa]rea de terras?|"
-    r"fra[çc][ãa]o (ideal|de terras?)|hectares?|matr[íi]cula|box de garagem|vaga de garagem|unidade aut[ôo]noma|"
+    r"fra[çc][ãa]o (ideal|de terras?)|hectares?|matr[íi]cula|(?:vagas?|box(?:es)?) de (?:garagem|estacionamento)|unidade aut[ôo]noma|"
     r"[áa]rea (privativa|constru[íi]da|[úu]til|total)|\d+\s*(dormit[óo]rios?|quartos?|su[íi]tes?))\b",
     re.I)
 _TEXTO_NAO_IMOVEL = re.compile(
@@ -352,7 +352,7 @@ def extrair_do_texto(texto: str | None) -> dict:
     m = re.search(r"\b(\d{1,2}|uma|duas|tr[eê]s|quatro|cinco)\s*(?:\(\w+\)\s*)?vagas?\b", t, re.I)
     if m:
         out["vagas_texto"] = _inteiro(m.group(1))
-    elif re.search(r"\b(?:uma|com) vaga\b|vaga de garagem", t, re.I):
+    elif re.search(r"\b(?:uma|com) vaga\b|vaga de (?:garagem|estacionamento)", t, re.I):
         out["vagas_texto"] = 1
     m = re.search(r"matr[íi]cula(?:d[oa]s?)?(?: sob)?(?: o)?(?: n[º°o.]*| número)?\s*:?\s*(?:n[º°o.]+\s*)?(\d[\d.\-/]*\d|\d)", t, re.I)
     if m:
@@ -590,7 +590,7 @@ _TIPOS = (   # (tipo, padrão) — vale o que aparece primeiro no texto
                 r"\blotes?\b(?= e terrenos| vago| urbano| residencial| comercial)|[áa]rea de terras?|[áa]rea urbana"),
     ("comercial", r"sala comercial|\bsalas?\b|\blojas?\b|galp[ãa]o|pavilh[ãa]o|pr[ée]dio|comercia(?:l|is)|industria(?:l|is)|"
                   r"escrit[óo]rio|consult[óo]rio|ponto comercial|hotel|pousada|posto de combust|armaz[ée]m|dep[óo]sito"),
-    ("garagem", r"vagas? de garagem|box de garagem|\bgaragem\b"),
+    ("garagem", r"(?:vagas?|box(?:es)?) de (?:garagem|estacionamento)|\bgaragem\b"),
 )
 
 

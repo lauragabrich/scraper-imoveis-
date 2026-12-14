@@ -1,5 +1,5 @@
 """
-Sites na plataforma BOSS da Triacca ("BOSS 4.0 Plataforma para Leilões ... triacca.com.br"): Lunelli e Alexsandro.
+Sites na plataforma BOSS da Triacca ("BOSS 4.0 Plataforma para Leilões ... triacca.com.br"): Lunelli, Alexsandro e Lara Forster.
 
 Como funciona
 -------------
@@ -117,17 +117,19 @@ def linha_do_lote(html: str, site: dict, url: str, item: dict | None = None) -> 
     cab = _txt((re.search(r'(?s)<h2><img id="forma"[^>]*>(.*?)</h2>', h) or [None, ""])[1])
     m = re.search(r'(?s)class="(?:em-btn2?)">(.*?)</div>', h)
     selo = _txt(m.group(1)) if m else None
-    venda_direta = bool(re.search(r"venda direta", f"{cab} {selo}", re.I))
+    venda_direta = bool(re.search(r"venda direta", f"{cab} {selo} {titulo} {item.get('titulo')}", re.I))
     m = re.search(r"\d{7}-?\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}", t)
     processo = m.group(0) if m else None
     m = re.search(r"que\s+(?:[oa]\s+)?(.{3,200}?)\s+move(?:m)?\s+contra\s+(.{3,400}?)\.(?:\s|$)", _txt(descricao))
     exequente, executado = m.groups() if m else (None, None)
     docs = [(_txt(n), origin + "/" + u) for u, n in re.findall(r'(?s)<a href="(arquivos/[^"]+)"[^>]*>(.*?)</a>', h)
             if "nomea" not in u]
+    docs += [("Edital", origin + "/" + u) for u in dict.fromkeys(re.findall(r'href="(fotos/editais/[^"]+\.pdf)"', h))]
     docs = [("Matrícula" if "/matriculas/" in u else n, u) for n, u in docs]
     matriculas = [u for n, u in docs if re.search(r"matr[íi]cula", n, re.I)]
     fotos = list(dict.fromkeys(origin + "/" + u for u in re.findall(r'data-src="(fotos/produtos/[^"]+)"', h)
                                or re.findall(r'<img src="(fotos/produtos/[^"]+)"', h)))
+    ultimo = _reais((re.search(r"último lance:(.{0,25})", t) or [None, ""])[1])
     geo = re.search(r"maps/place/(-?\d+\.\d+),\s*(-?\d+\.\d+)", h)
     m = re.search(r'name="id_produtos" value="(\d+)"', h)
     ident = m.group(1) if m else url.rsplit("/", 1)[-1]
@@ -149,7 +151,7 @@ def linha_do_lote(html: str, site: dict, url: str, item: dict | None = None) -> 
         "judicial": True if processo else None, "venda_direta": venda_direta,
         "status_lote": item.get("situacao") or selo, "praca_atual": atual,
         "data_1_praca": d1, "data_2_praca": d2, "data_encerramento": d2 or d1,
-        "valor_avaliacao": avaliacao, "lance_inicial_1": avaliacao if d1 else None, "lance_inicial_2": valor2,
+        "valor_avaliacao": avaliacao, "lance_inicial_1": avaliacao if d1 else None, "lance_inicial_2": valor2, "maior_lance": ultimo,
         "lance_inicial_atual": valor2 if atual == 2 else avaliacao,
         "visitas": int(visitas.group(1).replace(".", "")) if visitas else None,
         "aceita_parcelamento": True if parcelas else None, "parcelas_max": max(parcelas, default=None),

@@ -33,10 +33,11 @@ def _area(rotulo: str, t: str) -> float | None:
 
 def sem_falso_onus(descricao: str | None, pagamento: str | None = None) -> tuple[str, str]:
     """Textos para o extrator geral sem as frases que ele tomaria por ônus do imóvel:
-    'sendo ônus do interessado verificar...' (obrigação), 'eventuais ônus e outros débitos' (regra geral) e, nas condições de pagamento, 'o bem penhorado'
+    'sendo ônus do interessado verificar...' (obrigação), 'eventuais ônus e outros débitos' (regra geral), 'conforme auto de penhora e avaliação' (documento) e, nas condições de pagamento, 'o bem penhorado'
     e 'garantido por hipoteca do próprio bem' (regras do parcelamento)."""
     d = re.sub(r"(?i)\b[ôo]nus (?=d[oe] (?:interessado|arrematante|comprador|licitante))", "responsabilidade ", descricao or "")
     d = re.sub(r"(?i)\beventuais [ôo]nus e (?:outros )?", "eventuais ", d)
+    d = re.sub(r"(?i)\b(auto|laudo)s? de penhora(?: e (?:de )?avalia[çc][ãa]o)?", r"\1 de avaliação", d)
     p = re.sub(r"(?i)\bbem penhorado\b", "bem", pagamento or "")
     p = re.sub(r"(?i)\bhipotec\w+", "garantia", p)
     return d, p

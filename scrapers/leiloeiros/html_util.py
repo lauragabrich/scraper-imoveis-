@@ -3,15 +3,27 @@ from __future__ import annotations
 
 import html as html_lib
 import re
+import tempfile
 import time
+from pathlib import Path
 from urllib.parse import urljoin
 
+import certifi
 import requests
 
-from .comum import limpar_html, num_br
+from .comum import RAIZ, limpar_html, num_br
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 PAUSA = 0.5
+
+
+def com_intermediario(arquivo: str) -> str:
+    """Autoridades confiáveis + um certificado intermediário público (dados/certificados) que o servidor do site esquece
+    de enviar. O navegador completa essa corrente sozinho; aqui ela é completada sem desligar a verificação."""
+    saida = Path(tempfile.gettempdir()) / f"corrente_{arquivo}"
+    saida.write_text(Path(certifi.where()).read_text(encoding="utf-8") + "\n"
+                     + (RAIZ / "dados" / "certificados" / arquivo).read_text(encoding="utf-8"), encoding="utf-8")
+    return str(saida)
 
 
 class Sessao:
@@ -30,10 +42,11 @@ class Sessao:
             cab["Accept"] = "application/json"
         return self._pedir("GET", caminho, tentativas, params=params, headers=cab)
 
-    def post(self, caminho: str, dados: dict | list, cabecalhos: dict | None = None, tentativas: int = 4) -> str:
-        """POST com JSON, como a tela do site faz."""
+    def post(self, caminho: str, dados: dict | list, cabecalhos: dict | None = None, tentativas: int = 4,
+             formulario: bool = False) -> str:
+        """POST com JSON (ou como formulário), como a tela do site faz."""
         cab = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json", **(cabecalhos or {})}
-        return self._pedir("POST", caminho, tentativas, json=dados, headers=cab)
+        return self._pedir("POST", caminho, tentativas, headers=cab, **{"data" if formulario else "json": dados})
 
     def _pedir(self, metodo: str, caminho: str, tentativas: int, **kw) -> str:
         url, erro = self.url(caminho), ""

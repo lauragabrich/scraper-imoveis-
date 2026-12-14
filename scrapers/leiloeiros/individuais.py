@@ -13,7 +13,7 @@ import re
 import time
 from datetime import date, datetime
 
-from . import sites_individuais, sites_individuais_2, sites_individuais_3
+from . import sites_individuais, sites_individuais_2, sites_individuais_3, sites_individuais_4
 from .comum import (RAIZ, UFS, Gravador, cidade_do_titulo, completar_pelo_texto, extrair_condicoes, linha_vazia,
                     lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
                     titulo_de_nao_imovel)
@@ -22,7 +22,7 @@ from .rotulos import completar_pelos_rotulos, sem_falso_onus
 
 PLATAFORMA = "individuais"
 SITES_PLATAFORMA = RAIZ / "dados" / "individuais_sites.csv"
-_PARTES = (sites_individuais, sites_individuais_2, sites_individuais_3)
+_PARTES = (sites_individuais, sites_individuais_2, sites_individuais_3, sites_individuais_4)
 SITES = {dominio: funcoes for parte in _PARTES for dominio, funcoes in parte.SITES.items()}
 SITES_COM_JSON = set().union(*(parte.SITES_COM_JSON for parte in _PARTES))
 
