@@ -31,7 +31,7 @@ import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, limpar_html,
-                    linha_vazia, lote_de_teste, rotulo_saiu)
+                    linha_vazia, lote_de_teste, rotulo_saiu, sem_pregao)
 
 PLATAFORMA = "bomvalor"
 SITES_PLATAFORMA = RAIZ / "dados" / "bomvalor_sites.csv"
@@ -228,7 +228,7 @@ def linha_do_lote(lote: dict, site: dict, url: str, hoje: str | None = None) -> 
 def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(linha.get("status_lote"), linha.get("status_leilao")):
         return False
-    if linha.get("venda_direta"):
+    if sem_pregao(linha):
         return True
     fim = linha.get("data_encerramento")
     return not fim or fim[:10] >= (hoje or datetime.now().isoformat())[:10]

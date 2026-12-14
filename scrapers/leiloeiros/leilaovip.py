@@ -26,7 +26,7 @@ from datetime import datetime
 import requests
 
 from .comum import (RAIZ, Gravador, completar_pelo_texto, limpar_html, linha_vazia, lote_de_teste, num_br,
-                    texto_da_pagina, texto_de_imovel)
+                    sem_pregao, texto_da_pagina, texto_de_imovel)
 from .rotulos import completar_pelos_rotulos, sem_falso_onus
 
 PLATAFORMA = "leilaovip"
@@ -298,7 +298,7 @@ class LeilaoVipColetor:
                 total += 1
                 linha = linha_do_lote(h, caminho, codigo, evento, site)
                 fim = linha["data_encerramento"]
-                if lote_de_teste(linha["titulo"]) or (fim and fim < agora) or re.search(
+                if lote_de_teste(linha["titulo"]) or (fim and fim < agora and not sem_pregao(linha)) or re.search(
                         r"vendid|arrematad|cancelad|retirad|encerrad", linha["status_lote"] or "", re.I) \
                         or not texto_de_imovel(f"{linha['tipo_imovel'] or ''} {linha['titulo'] or ''}", linha["descricao"]):
                     fora += 1

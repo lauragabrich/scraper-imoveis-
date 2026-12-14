@@ -36,7 +36,7 @@ from datetime import datetime, timedelta
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, limpar_html,
-                    linha_vazia, lote_de_teste, rotulo_saiu)
+                    linha_vazia, lote_de_teste, rotulo_saiu, sem_pregao)
 
 PLATAFORMA = "asta"
 SITES_PLATAFORMA = RAIZ / "dados" / "asta_sites.csv"
@@ -205,7 +205,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     """Não saiu (retirado, vendido...) e ainda tem data por vir (venda direta vale sempre)."""
     if rotulo_saiu(linha.get("status_lote")):
         return False
-    if linha.get("venda_direta"):
+    if sem_pregao(linha):
         return True
     datas = [linha.get(c) for c in ("data_1_praca", "data_2_praca", "data_3_praca", "data_encerramento") if linha.get(c)]
     return not datas or max(datas) >= (hoje or datetime.now().isoformat(timespec="seconds"))

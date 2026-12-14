@@ -29,7 +29,7 @@ import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, descobrir_por_marca, limpar_html,
-                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_da_pagina, texto_de_imovel,
+                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
                     titulo_de_nao_imovel)
 
 PLATAFORMA = "baston"
@@ -203,7 +203,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(linha.get("status_leilao")) or rotulo_saiu(linha.get("status_lote")):
         return False
     d = linha.get("data_encerramento")
-    return not d or d >= (hoje or date.today().isoformat())
+    return not d or sem_pregao(linha) or d >= (hoje or date.today().isoformat())
 
 
 class BastonColetor:

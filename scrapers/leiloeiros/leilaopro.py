@@ -35,7 +35,8 @@ import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, texto_da_pagina, limpar_html,
-                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_de_imovel, titulo_de_nao_imovel)
+                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_de_imovel,
+                    titulo_de_nao_imovel)
 
 PLATAFORMA = "leilaopro"
 SITES_PLATAFORMA = RAIZ / "dados" / "leilaopro_sites.csv"
@@ -403,7 +404,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     """Não vendido/suspenso e com alguma data ainda por vir (venda direta: sempre)."""
     if rotulo_saiu(linha.get("status_lote")):
         return False
-    if linha.get("venda_direta"):
+    if sem_pregao(linha):
         return True
     datas = [linha.get(c) for c in ("data_1_praca", "data_2_praca", "data_3_praca", "data_encerramento") if linha.get(c)]
     if not datas:

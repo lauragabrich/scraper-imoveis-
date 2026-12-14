@@ -27,7 +27,7 @@ import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, data_habilitacao, texto_da_pagina, ler_sites, limpar_html, linha_vazia,
-                    lote_de_teste, num_br, rotulo_saiu)
+                    lote_de_teste, num_br, rotulo_saiu, sem_pregao)
 
 PLATAFORMA = "megaleiloes"
 SITES_PLATAFORMA = RAIZ / "dados" / "megaleiloes_sites.csv"
@@ -166,6 +166,8 @@ def linha_do_lote(html: str, site: dict, url: str, hoje: str | None = None) -> d
     codigo = codigo.upper() if codigo else None
     titulo = _texto((re.search(r'<h1 class="section-header">(.*?)</h1>', html, re.S) or [None, None])[1])
     m = re.search(r'id="tab-description"[^>]*>\s*<div class="content">(.*?)</div>', html, re.S)
+    if not m:                                   # página da venda direta (lista /venda): outro desenho, sem abas
+        m = re.search(r'class="section-header">\s*Descrição\s*</div>\s*<div class="description"[^>]*>(.*?)</div>', html, re.S)
     descricao = limpar_html(m.group(1)) if m else None
     tipo_venda = _texto((re.search(r'class="batch-type">([^<]+)<', html) or [None, None])[1])
     situacao = _texto((re.search(r'class="instance-text">([^<]+)<', html) or [None, None])[1])
@@ -186,8 +188,9 @@ def linha_do_lote(html: str, site: dict, url: str, hoje: str | None = None) -> d
     icones = {k.strip(): _texto(v) for k, v in re.findall(r"<b>([^<]{2,30})</b><br>([^<]{1,40})</span>", html)}
     proc = re.search(r"\b\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b", c.get("Processo") or "")
     m_com = re.search(r"comiss[ãa]o[^%]{0,80}?(\d{1,2}(?:,\d+)?)\s*%", descricao or "", re.I)
-    judicial = (tipo_venda or "").lower().startswith("judicial") if tipo_venda else (codigo or "").startswith("J")
-    venda_direta = "venda direta" in (tipo_venda or "").lower()
+    judicial = None if re.fullmatch(r"\s*venda(?:\s+direta)?\s*", tipo_venda or "", re.I) else \
+        (tipo_venda or "").lower().startswith("judicial") if tipo_venda else (codigo or "").startswith("J")
+    venda_direta = bool(re.match(r"venda\b", (tipo_venda or "").strip(), re.I))       # "Venda" (lista /venda) ou "Venda Direta"
     lote_n = re.search(r"\d+", c.get("Número Lote") or "")
     m_cep = re.search(r"\b(\d{5}-?\d{3})\b", c.get("Localização") or "")
 
@@ -204,7 +207,8 @@ def linha_do_lote(html: str, site: dict, url: str, hoje: str | None = None) -> d
         "data_2_praca": so_pracas[1][1] if len(so_pracas) > 1 else None,
         "data_3_praca": so_pracas[2][1] if len(so_pracas) > 2 else None,
         "data_encerramento": next((d for d in reversed(datas) if d), None) or fim_do_relogio(html),
-        "valor_avaliacao": _reais(c.get("Valor de Avaliação")),
+        "valor_avaliacao": _reais(c.get("Valor de Avaliação")) or (
+            _reais((re.search(r"AVALIAÇÃO:\s*(R\$\s*[\d.]+,\d{2})", descricao or "") or [None, None])[1]) if venda_direta else None),
         "lance_inicial_1": so_pracas[0][2] if so_pracas else None,
         "lance_inicial_2": so_pracas[1][2] if len(so_pracas) > 1 else None,
         "lance_inicial_3": so_pracas[2][2] if len(so_pracas) > 2 else None,
@@ -259,7 +263,7 @@ def fotos_do_lote(html: str, codigo: str | None) -> list[str]:
 def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(linha.get("status_lote")):
         return False
-    if linha.get("venda_direta"):
+    if sem_pregao(linha):
         return True
     fim = linha.get("data_encerramento")
     return not fim or fim >= (hoje or datetime.now().isoformat(timespec="seconds"))
@@ -276,16 +280,16 @@ class MegaLeiloesColetor:
 
     @staticmethod
     def listar(sessao: Sessao) -> dict[str, str]:
-        """código -> link, de todas as páginas de /imoveis."""
-        links, p = {}, 1
-        while p <= MAX_PAGINAS:
-            novos = {cod.upper(): u for u, cod in _LINK_LOTE.findall(sessao.get("imoveis", {"pagina": p}))
-                     if cod.upper() not in links}
-            if not novos:
-                break
-            links.update(novos)
-            p += 1
-            time.sleep(PAUSA)
+        """código -> link, de todas as páginas de /imoveis e de /venda (a venda direta não aparece em /imoveis)."""
+        links = {}
+        for lista in ("imoveis", "venda"):
+            for p in range(1, MAX_PAGINAS + 1):
+                novos = {cod.upper(): u for u, cod in _LINK_LOTE.findall(sessao.get(lista, {"pagina": p}))
+                         if cod.upper() not in links}
+                if not novos:
+                    break
+                links.update(novos)
+                time.sleep(PAUSA)
         return links
 
     def coletar_site(self, site: dict) -> list[dict]:

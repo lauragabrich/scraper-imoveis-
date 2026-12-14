@@ -31,7 +31,7 @@ import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, descobrir_por_marca, limpar_html,
-                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_da_pagina, texto_de_imovel,
+                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
                     titulo_de_nao_imovel)
 
 PLATAFORMA = "softgt"
@@ -107,6 +107,16 @@ def leiloes(h: str) -> list[str]:
     """Links dos leilões atuais na página inicial (lotes/<n> ou leiloes/<n>)."""
     return list(dict.fromkeys(m.group(1) for m in re.finditer(
         r'href=["\']?(?:https?://[^"\'/\s>]+)?/?((?:lotes|leiloes|detalhe-edital)/\d+)/?["\'\s>]', h or "")))
+
+
+def paginas_de_venda_direta(h: str) -> list[str]:
+    """Links do menu "Venda Direta" (lotes/consulta/4, home/2...), fora /venda-direta/, que é sempre lida."""
+    out = []
+    for u, rotulo in re.findall(r'(?s)<a\b[^>]*href=["\']([^"\'#]+)["\'][^>]*>(.{0,200}?)</a>', h or ""):
+        u = re.sub(r"^https?://[^/]+", "", u).strip("/")
+        if re.search(r"venda\s+direta", _texto(rotulo) or "", re.I) and re.match(r"(?:lotes/consulta|home)/\d+$", u):
+            out.append(u)
+    return list(dict.fromkeys(out))
 
 
 def cartoes(h: str) -> dict[str, str]:
@@ -292,7 +302,8 @@ def linha_do_lote(html: str, site: dict, url: str, item: dict | None = None) -> 
     hoje = datetime.now().isoformat(timespec="minutes")
     com_data = sorted(datas)
     praca_atual = next((k for k in com_data if datas[k] >= hoje), None)
-    venda_direta = bool(re.search(r"venda direta|aliena[çc][ãa]o particular", f"{titulo} {descricao or ''}"[:600], re.I))
+    venda_direta = bool(re.search(r"venda direta|aliena[çc][ãa]o particular", f"{titulo} {descricao or ''}"[:600], re.I)) \
+        or bool(re.fullmatch(r"[àa] venda", (item.get("situacao") or "").strip(), re.I))
     leilao_id = controle.get("codleilao") or item.get("leilao")
 
     linha = linha_vazia()
@@ -341,7 +352,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(re.sub(r"(?i)fechado", "", linha.get("status_lote") or "")):
         return False
     d = linha.get("data_encerramento")
-    return not d or d >= (hoje or date.today().isoformat())
+    return not d or sem_pregao(linha) or d >= (hoje or date.today().isoformat())
 
 
 class SoftGTColetor:
@@ -359,6 +370,12 @@ class SoftGTColetor:
         vd = sessao.get("venda-direta/")
         lista += [x for x in leiloes(vd) if x not in lista]
         textos = {**cartoes(vd), **textos}
+        for u in paginas_de_venda_direta(home):      # em alguns sites a venda direta é uma lista de lotes, sem leilão
+            time.sleep(PAUSA)
+            h = sessao.get(u)
+            lista += [x for x in leiloes(h) if x not in lista]
+            if lotes_do_leilao(h):
+                lista.append(u)
         linhas, vistos, lidas = [], set(), 0
         for lei in lista:
             if lei.startswith("detalhe-edital") and re.search(r"finalizado|encerrado|leil[ãa]o teste|teste simulador", textos.get(lei, ""), re.I):

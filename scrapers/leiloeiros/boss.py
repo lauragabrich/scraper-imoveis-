@@ -22,7 +22,7 @@ from datetime import date, datetime
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, limpar_html, linha_vazia, lote_de_teste,
-                    num_br, rotulo_saiu, texto_da_pagina, texto_de_imovel, titulo_de_nao_imovel)
+                    num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel, titulo_de_nao_imovel)
 from .rotulos import sem_falso_onus
 
 PLATAFORMA = "boss"
@@ -177,7 +177,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(linha.get("status_lote")):
         return False
     d = linha.get("data_encerramento")
-    return not d or d >= (hoje or date.today().isoformat())
+    return not d or sem_pregao(linha) or d >= (hoje or date.today().isoformat())
 
 
 class BossColetor:
@@ -197,7 +197,7 @@ class BossColetor:
                     or rotulo_saiu(item["situacao"]) or titulo_de_nao_imovel(item["titulo"]):
                 continue
             fim = item["data_2"] or item["data_1"]
-            if fim and fim < date.today().isoformat():      # a página inicial guarda os leilões antigos
+            if fim and fim < date.today().isoformat() and not re.search(r"venda direta|proposta", item["situacao"] or "", re.I):      # a página inicial guarda os leilões antigos
                 continue
             time.sleep(PAUSA)
             h = sessao.get(u)

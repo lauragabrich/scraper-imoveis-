@@ -277,6 +277,7 @@ def linha_do_lote(h: str, codigo: str, ponto: dict, site: dict) -> dict:
         "lote_id": ilo, "leilao_id": il, "leilao_codigo": cod_site.group(1) if cod_site else None,
         "url_lote": f"{origin}/imovel/{codigo}",
         "judicial": bool(ponto.get("c_jud")) if ponto else None,
+        "venda_direta": status_lote == "Recebendo proposta",          # o site chama esta lista de "Venda Direta"
         "modalidade": ("Judicial" if ponto.get("c_jud") else "Extrajudicial") if ponto else None,
         "status_lote": status_lote, "praca_atual": atual.get("n"),
         "data_1_praca": next((p["data"] for p in pr if p["n"] == 1), None),

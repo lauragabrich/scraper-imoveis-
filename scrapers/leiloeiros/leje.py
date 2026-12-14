@@ -27,7 +27,7 @@ from datetime import datetime
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, limpar_html, linha_vazia, lote_de_teste,
-                    num_br, texto_da_pagina, texto_de_imovel)
+                    num_br, sem_pregao, texto_da_pagina, texto_de_imovel)
 from .rotulos import completar_pelos_rotulos, sem_falso_onus
 
 PLATAFORMA = "leje"
@@ -233,7 +233,7 @@ class LejeColetor:
                 vistos.add(linha["lote_id"])
                 fim = linha["data_encerramento"]
                 if lote_de_teste(linha["titulo"]) or not texto_de_imovel(linha["titulo"], linha["descricao"]) \
-                        or (fim and fim < agora):
+                        or (fim and fim < agora and not sem_pregao(linha)):
                     fora += 1
                     continue
                 linhas.append(dict(linha, escopo_coleta=self.escopo))

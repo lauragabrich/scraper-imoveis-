@@ -37,7 +37,7 @@ import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, descobrir_por_marca, limpar_html,
-                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_da_pagina, texto_de_imovel,
+                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
                     titulo_de_nao_imovel)
 
 PLATAFORMA = "sishp"
@@ -120,6 +120,11 @@ def leiloes_da_home(h: str, origin: str) -> list[str]:
 
 def lotes_da_home(h: str) -> list[str]:
     return list(dict.fromkeys(re.findall(r"goTo\('(?:\./)?lote\.php\?idLote=(\d+)", h or "")))
+
+
+def vendas_diretas_da_home(h: str) -> list[str]:
+    """Lotes em venda direta: só aparecem na página inicial e têm página própria (loteVendaDireta.php)."""
+    return list(dict.fromkeys(re.findall(r"goTo\('(?:\./)?loteVendaDireta\.php\?idLote=(\d+)", h or "")))
 
 
 def lotes_do_leilao(h: str) -> list[dict]:
@@ -263,6 +268,7 @@ def linha_do_lote(html: str, site: dict, url: str, item: dict | None = None,
         "lote_id": lote_id, "numero_lote": numero, "url_lote": url, "leilao_id": leilao_id,
         "url_leilao": f"{origin}/leilao.php?idLeilao={leilao_id}" if leilao_id else None,
         "leilao_titulo": leilao_titulo, "modalidade": inf.get("Modalidade"),
+        "venda_direta": "loteVendaDireta" in url or bool(re.search(r"venda direta", inf.get("Modalidade") or "", re.I)),
         "judicial": True if re.search(r"^judicial", tipo, re.I) else (False if re.search(r"extra", tipo, re.I) else None),
         "status_lote": status, "praca_atual": praca_atual,
         "data_abertura_lances": (pr.get(1) or {}).get("abertura"),
@@ -289,7 +295,9 @@ def linha_do_lote(html: str, site: dict, url: str, item: dict | None = None,
         "data_coleta": datetime.now().isoformat(timespec="seconds"),
     })
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo or leilao_titulo)
-    completar_pelo_texto(linha, titulo, descricao, observacoes)
+    valor = re.search(r'Valor para proposta</span>\s*<div[^>]*>(.*?)</div>', h, re.S)          # só na venda direta
+    completar_pelo_texto(linha, titulo, descricao, observacoes,
+                         f"Valor para proposta: {_texto(valor.group(1))}" if valor else None)
     return linha
 
 
@@ -297,7 +305,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(linha.get("status_lote")):
         return False
     d = linha.get("data_encerramento")
-    return not d or d >= (hoje or date.today().isoformat())
+    return not d or sem_pregao(linha) or d >= (hoje or date.today().isoformat())
 
 
 class SishpColetor:
@@ -318,6 +326,8 @@ class SishpColetor:
                 itens.setdefault(it["id"], it)
         for i in lotes_da_home(home):
             itens.setdefault(i, {"id": i, "titulo": None})
+        for i in vendas_diretas_da_home(home):
+            itens[i] = {"id": i, "titulo": None, "pagina": "loteVendaDireta.php"}
         linhas, lidas, docs_leilao = [], 0, {}
         for it in itens.values():
             if it.get("categoria") and not re.search(r"im[óo]ve|terren|rural|apartam|casa|sala|galp|pr[ée]dio|fazend|ch[áa]car",
@@ -325,7 +335,7 @@ class SishpColetor:
                 continue
             if titulo_de_nao_imovel(it.get("titulo")) or lote_de_teste(it.get("titulo")):
                 continue
-            url = f"{sessao.origin}/lote.php?idLote={it['id']}"
+            url = f"{sessao.origin}/{it.get('pagina') or 'lote.php'}?idLote={it['id']}"
             time.sleep(PAUSA)
             h = sessao.get(url)
             lidas += 1

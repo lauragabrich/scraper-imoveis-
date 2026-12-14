@@ -9,6 +9,7 @@ import html as html_lib
 import json
 import re
 import time
+from datetime import date
 from urllib.parse import quote
 
 from .comum import num_br
@@ -187,9 +188,9 @@ def dados_next(h: str) -> str:
     return "".join(json.loads(f'"{x}"') for x in re.findall(r'(?s)self\.__next_f\.push\(\[1,"(.*?)"\]\)', h))
 
 
-def simon_cartoes(h: str) -> tuple[list[dict], int]:
+def simon_cartoes(h: str, tipo: str = "LOTE") -> tuple[list[dict], int]:
     r, out = dados_next(h), []
-    for m in re.finditer(r'\{"card_type":"LOTE"', r):
+    for m in re.finditer(rf'\{{"card_type":"{tipo}"', r):
         try:
             out.append(json.JSONDecoder().raw_decode(r[m.start():])[0])
         except ValueError:
@@ -212,11 +213,53 @@ def simon_listar(s: Sessao) -> dict:
         if u == "/leiloes/imoveis" and cartoes and len(abertos) == len(cartoes) < total:
             paginas = outras
         time.sleep(PAUSA)
+    vistos, total = set(), 0
+    for u in ("/vendas-diretas/imoveis", "/vendas-diretas"):         # a venda direta tem lista e página próprias
+        cartoes, n = simon_cartoes(s.get(u), "VENDA_DIRETA")
+        total = total or n
+        for c in cartoes:
+            if (c.get("categoria") or {}).get("categoria_pai") == "IMOVEIS":
+                vistos.add(c["slug"])
+                out[s.url("/vendas-diretas/" + c["slug"])] = {
+                    "situacao": "Vendido" if c.get("vendido") else "Encerrado" if c.get("finalizado") else None}
+        time.sleep(PAUSA)
+    if len(vistos) < total:                              # a página só mostra 12; o "ver mais" depende do navegador
+        print(f"    venda direta: {len(vistos)} de {total} imóveis na lista do site", flush=True)
     return out
+
+
+def simon_venda_direta(h: str, r: str, orig: str) -> dict | None:
+    i = r.find('"vdData":{')
+    if i < 0:
+        return None
+    j = json.JSONDecoder().raw_decode(r[i + len('"vdData":'):])[0]
+    im, mapa = j.get("dados_imovel") or {}, j.get("dados_streetview") or {}
+    if (j.get("categoria") or {}).get("categoria_pai") not in ("IMOVEIS", None):
+        return None
+    cidade, categoria = (j.get("cidade") or "").title() or None, (j.get("categoria") or {}).get("nome") or "Imóvel"
+    valor = numero(j.get("valor_inicial")) or numero(j.get("valor_de_edital"))
+    processo = acha(PROCESSO, j.get("numero_processo"))
+    return {
+        "lote_id": f"vd-{j['id']}", "titulo": f"{categoria} em {cidade}/{j.get('estado')}" if cidade else categoria,
+        "descricao": linhas(j.get("descricao")), "tipo_imovel": categoria, "modalidade": "Venda Direta", "venda_direta": True,
+        "judicial": True if processo else None, "status_lote": "Vendido" if j.get("vendido") else "Disponível",
+        "ocupacao_texto": "Desocupado" if im.get("desocupado") else None, "endereco": re.sub(r"^[^,]+/[A-Z]{2},\s*", "", j.get("localizacao") or "").strip() or None,
+        "cidade": cidade, "uf": j.get("estado"), "bairro": j.get("bairro") or None,
+        "area_total": numero(im.get("area_total")) or numero(j.get("area")), "area_privativa": numero(im.get("area_privativa")),
+        "area_terreno": numero(im.get("area_terreno")), "quartos": inteiro(im.get("quartos")),
+        "banheiros": inteiro(im.get("banheiros")), "vagas": inteiro(im.get("vaga_garagem")),
+        "latitude": numero(mapa.get("latitude")), "longitude": numero(mapa.get("longitude")),
+        "processo": processo, "exequente": j.get("nome_exequente"), "executado": j.get("nome_executado"),
+        "comitente": (j.get("vendedor") or {}).get("nome"), "valor_avaliacao": numero(j.get("avaliacao_total")),
+        "lance_inicial_1": valor, "lance_inicial_atual": valor, "aceita_proposta": True,
+        **colunas_documentos([(d.get("name") or "", d["url"]) for d in j.get("documentos") or [] if d.get("url")]),
+        **colunas_fotos([f["url"] for f in j.get("imagens") or [] if f.get("url")], orig), "_json": j, "_pagina": sem_codigo(h)}
 
 
 def simon_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
     r = dados_next(h)
+    if "/vendas-diretas/" in url:
+        return simon_venda_direta(h, r, orig)
     i = r.find('"loteData":{')
     if i < 0:
         return None
@@ -262,12 +305,63 @@ def simon_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
 # --- turanileiloes.com.br ----------------------------------------------------------------
 # A página pública monta o lote pelo navegador; os dados vêm em JSON de /lotes/<id>/atualiza-pagina.
 
+TURANI_VD = "https://venda-direta.turanileiloes.com.br"
+
+
 def turani_listar(s: Sessao) -> dict:
-    lotes = json.loads(s.get("/busca", {"s": "", "categoria": "imoveis", "abertos": 1}, ajax="json") or "[]")
-    return {x["link"]: {"titulo": x["titulo"], "_pedir": f"/lotes/{x['id']}/atualiza-pagina"} for x in lotes}
+    out = {}
+    for categoria in ("imoveis", "venda-direta"):
+        lotes = json.loads(s.get("/busca", {"s": "", "categoria": categoria, "abertos": 1}, ajax="json") or "[]")
+        out.update((x["link"], {"titulo": x["titulo"], "_pedir": f"/lotes/{x['id']}/atualiza-pagina"}) for x in lotes)
+        time.sleep(PAUSA)
+    ja = {acha(r"/(\d+)-[^/]*$", u) for u in out}
+    # a compra direta tem um site à parte; lá o número é o lote do site principal e c/m/t... são de outras origens
+    for ref in dict.fromkeys(re.findall(r'data-lot="([^"]+)"', s.get(TURANI_VD))):
+        if ref not in ja:
+            out[f"{TURANI_VD}/lote-{ref}.html"] = {}
+    return out
+
+
+def turani_compra_direta(h: str, url: str) -> dict:
+    p = h[h.find("<body"):]
+    f = {txt(a): txt(b) for a, b in re.findall(r'(?s)<div class="sprow">\s*<span>(.*?)</span>\s*<b>(.*?)</b>', p)}
+    t = txt(p)
+    bairro, _, cidade_uf = (f.get("Bairro / cidade") or f.get("Distrito / cidade") or "").rpartition(" · ")
+    cidade, _, uf = cidade_uf.partition("/")
+    minimo = numero(acha(r'data-count="([\d.]+)" data-prefix="R\$', p)) or num_br(acha(r"R\$ ([\d.,]+)", f.get("Lance mínimo")))
+    prazo = re.search(r"propostas até (\d{2}/\d{2}/\d{4}),? ?(\d+h\d*)?", f.get("Modalidade") or "")
+    onus = acha(r"Há ocupação, dívidas ou ônus\?(?: Posso financiar\?)? \+ (.+?)(?= [A-ZÀ-Ú][^.?]{5,70}\? \+ | [A-ZÀ-Ú][^.]{3,40} Fale|$)", t)
+    onus = onus if onus and len(onus) < 900 else None
+    oficial = acha(r'href="([^"]+)"[^>]*>\s*Ver an', p)
+    sub = txt(acha(r'(?s)</h1>\s*(<p.*?</p>)', p))
+    parcela = re.search(r"Entrada mínima de (\d+)% e saldo em até (\d+) parcelas", f.get("Parcelamento") or "")
+    coord = re.search(r"(-\d{1,2}\.\d{5,}),\s*(-\d{1,2}\.\d{5,})", p)
+    data = data_br(f"{prazo.group(1)} {(prazo.group(2) or '23h59')}") if prazo else None
+    return {
+        "lote_id": "vd-" + (acha(r"/lote-(.+)\.html", url) or ""), "titulo": txt(acha(r"(?s)<h1[^>]*>(.*?)</h1>", p)) or None,
+        "descricao": "\n".join([sub or ""] + [f"{k}: {v}" for k, v in f.items()]).strip() or None,
+        "tipo_imovel": f.get("Tipo"), "modalidade": "Venda Direta", "venda_direta": True,
+        # o prazo só separa as propostas da venda imediata: passado ele, o primeiro lance leva o imóvel
+        "status_lote": "Venda imediata" if data and data[:10] < date.today().isoformat() else "Recebendo propostas",
+        "data_limite_propostas": data, "endereco": f.get("Localização") if f.get("Localização") != bairro else None, "bairro": bairro or None, "cidade": cidade or None,
+        "uf": uf or None, "processo": acha(PROCESSO, f.get("Edital / processo")),
+        "comitente": COMPREI if "comprei.pgfn" in (oficial or "") else None,
+        "latitude": float(coord.group(1)) if coord else None, "longitude": float(coord.group(2)) if coord else None,
+        "valor_avaliacao": num_br(acha(r"R\$ ([\d.,]+)", f.get("Avaliação"))), "lance_inicial_1": minimo, "lance_inicial_atual": minimo,
+        "aceita_proposta": True, "condicoes_pagamento": f.get("Parcelamento") or "Proposta parcelada condicionada ao aceite do vendedor",
+        "aceita_parcelamento": True if f.get("Parcelamento") else None,
+        "entrada_min_pct": float(parcela.group(1)) if parcela else None, "parcelas_max": int(parcela.group(2)) if parcela else None,
+        "visitas": inteiro((acha(r"([\d.]+) pessoas já visualizaram", t) or "").replace(".", "")),
+        "observacao": f"Anúncio oficial: {oficial}" if oficial else None, "_texto": onus,
+        "desocupacao_responsabilidade": "vendedor" if re.search(r"desocupação[^.]{0,30} (?:é )?feita pelo vendedor", t) else None,
+        # só as fotos com a referência deste lote (a página mostra também as de outros)
+        **colunas_fotos(re.findall(rf'(?:src|href)="(assets/{acha(r"/(lote-.+)[.]html", url)}-[^"]+)"', p), TURANI_VD),
+        "_json": f, "_pagina": sem_codigo(h)}
 
 
 def turani_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
+    if url.startswith(TURANI_VD):
+        return turani_compra_direta(h, url)
     j = json.loads(h)
     lances = len(j.pop("lances", None) or []) + len(j.pop("lances_parcelados", None) or [])      # nomes de quem deu lance
     descricao = linhas(j.get("observacoes")) or ""

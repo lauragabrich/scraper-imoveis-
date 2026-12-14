@@ -22,7 +22,8 @@ import time
 from datetime import date, datetime
 
 from .comum import (RAIZ, UFS, Gravador, cidade_do_titulo, completar_pelo_texto, limpar_html, linha_vazia,
-                    lote_de_teste, num_br, rotulo_saiu, texto_da_pagina, texto_de_imovel, titulo_de_nao_imovel)
+                    lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
+                    titulo_de_nao_imovel)
 from .html_util import PAUSA, Sessao, acha as _acha, txt as _txt
 from .rotulos import completar_pelos_rotulos, sem_falso_onus
 
@@ -262,7 +263,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     d = linha.get("data_encerramento")
     # o site mantém lotes abertos depois da data do leilão ("Liberado para Lance", "Envio de Proposta")
     aberto = re.search(r"liberado para lance|proposta", linha.get("status_lote") or "", re.I)
-    return not d or bool(aberto) or d >= (hoje or date.today().isoformat())
+    return not d or bool(aberto) or sem_pregao(linha) or d >= (hoje or date.today().isoformat())
 
 
 class BlueintraColetor:

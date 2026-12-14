@@ -33,7 +33,8 @@ import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, descobrir_por_marca, limpar_html,
-                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, texto_da_pagina, texto_de_imovel)
+                    linha_vazia, lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina,
+                    texto_de_imovel)
 
 PLATAFORMA = "leiloar"
 SITES_PLATAFORMA = RAIZ / "dados" / "leiloar_sites.csv"
@@ -363,7 +364,7 @@ def eh_imovel(linha: dict) -> bool:
 def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(linha.get("status_lote")) or re.search(r"fechad|arrematad", linha.get("status_lote") or "", re.I):
         return False
-    if linha.get("venda_direta"):
+    if sem_pregao(linha):
         return True
     datas = [linha.get(c) for c in ("data_1_praca", "data_2_praca", "data_3_praca") if linha.get(c)]
     return not datas or max(datas) >= (hoje or date.today().isoformat())

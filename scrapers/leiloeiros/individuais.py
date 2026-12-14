@@ -15,7 +15,8 @@ from datetime import date, datetime
 
 from . import sites_individuais, sites_individuais_2, sites_individuais_3
 from .comum import (RAIZ, UFS, Gravador, cidade_do_titulo, completar_pelo_texto, extrair_condicoes, linha_vazia,
-                    lote_de_teste, num_br, rotulo_saiu, texto_da_pagina, texto_de_imovel, titulo_de_nao_imovel)
+                    lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
+                    titulo_de_nao_imovel)
 from .html_util import PAUSA, Sessao, acha, reais, sem_codigo, txt
 from .rotulos import completar_pelos_rotulos, sem_falso_onus
 
@@ -96,7 +97,7 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     if rotulo_saiu(linha.get("status_lote")):
         return False
     d = linha.get("data_encerramento")
-    return not d or bool(linha.get("venda_direta")) or d >= (hoje or date.today().isoformat())
+    return not d or sem_pregao(linha) or d >= (hoje or date.today().isoformat())
 
 
 def ler_lote(site: dict, url: str, pagina: str, item: dict) -> dict | None:

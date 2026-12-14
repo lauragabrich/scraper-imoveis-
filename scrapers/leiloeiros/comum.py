@@ -118,6 +118,38 @@ def rotulo_saiu(*rotulos: str | None) -> bool:
     return any(p in texto for p in LOTE_SAIU_PALAVRAS)
 
 
+SEM_PREGAO = re.compile(r"venda\s+direta|compra\s+direta|compre\s+j[áa]|propostas?\b|à venda\b|comprei\b|loteamento|"
+                        r"iniciativa\s+particular", re.I)
+
+
+VALOR_DE_VENDA = re.compile(r"(?:valor|pre[çc]o)\s+(?:m[íi]nimo\s+)?(?:d[ea]|para)\s+(?:a\s+)?(?:venda|proposta)s?\s*[:=\-–]?\s*"
+                            r"R\$\s*([\d.]+,\d{2})", re.I)
+
+
+def sem_pregao(linha: dict) -> bool:
+    """Venda direta, recebendo proposta, "compre já"...: o imóvel está à venda mesmo sem data ou com a data do
+    leilão no passado. Usar depois de rotulo_saiu (vendido, encerrado e cancelado continuam de fora)."""
+    return bool(linha.get("venda_direta")) or any(
+        SEM_PREGAO.search(str(linha.get(k) or "")) for k in ("status_lote", "status_leilao", "modalidade"))
+
+
+def completar_modalidade(linha: dict) -> None:
+    """Modalidade escrita só no título do lote ou do leilão (o campo do site, quando existe, fica como está)."""
+    t = f"{linha.get('titulo') or ''} | {linha.get('leilao_titulo') or ''}"
+    nome = next((n for rx, n in (
+        (r"\b(?:venda|compra)\s+direta\b", "Venda Direta"),
+        (r"aliena[çc][ãa]o\s+(?:por\s+)?(?:iniciativa\s+)?particular|iniciativa\s+particular",
+         "Alienação por Iniciativa Particular"),
+        (r"\blicita[çc][ãa]o\b|\bconcorr[êe]ncia\s+(?:p[úu]blica|eletr[ôo]nica|n[ºo°.]|\d)", "Licitação"),
+        (r"\btomada\s+de\s+pre[çc]os?\b", "Tomada de Preço")) if re.search(rx, t, re.I)), None)
+    if not nome:
+        return
+    if not linha.get("modalidade"):
+        linha["modalidade"] = nome
+    if nome.startswith(("Venda", "Alienação")):
+        linha["venda_direta"] = True
+
+
 def lote_de_teste(titulo: str | None) -> bool:
     """Lotes de demonstração dos sites ("Simulador de Leilão - Pratique!", "LEILÃO TESTE PARA DEMONSTRAÇÃO")."""
     return bool(re.search(r"\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b|"
@@ -651,10 +683,15 @@ def completar_pelo_texto(linha: dict, *textos: str | None) -> dict:
     o tipo padronizado, rua/número/bairro (do endereço) e o tipo de execução.
     Nunca troca um valor que veio de campo do site."""
     texto = " \n ".join(x for x in textos if x)
+    completar_modalidade(linha)
     linha.update(extrair_do_texto(texto))
     for k, v in extrair_condicoes(texto).items():
         if v is not None and linha.get(k) is None:
             linha[k] = v
+    if linha.get("venda_direta") and not linha.get("lance_inicial_atual") and not linha.get("lance_inicial_1"):
+        m = VALOR_DE_VENDA.search(texto)            # sem pregão o preço costuma vir só escrito no texto
+        if m:
+            linha["lance_inicial_1"] = linha["lance_inicial_atual"] = num_br(m.group(1))
     if not linha.get("tipo_padronizado"):
         linha["tipo_padronizado"] = tipo_padronizado(linha.get("tipo_imovel"), linha.get("categoria"),
                                                      linha.get("titulo"), (linha.get("descricao") or "")[:300])
