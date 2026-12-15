@@ -20,22 +20,26 @@ import json
 import re
 import unicodedata
 from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[2]
 SITES_CSV = RAIZ / "dados" / "leiloeiros_sites.csv"
+REPETIDOS_CSV = RAIZ / "dados" / "leiloeiros_repetidos.csv"
 
 # Colunas de saída, iguais para todas as plataformas (ordem do Parquet).
 COLUNAS = {
     # origem
     "plataforma": "string", "site": "string", "leiloeiros_site": "string", "estados_site": "string",
+    "catalogo_repetido_de": "string",    # site já lido que tem os mesmos imóveis (não contar duas vezes); ao gravar
     "lote_id": "string", "numero_lote": "string", "url_lote": "string",
     "url_leilao": "string",              # quando o site não deixa montar o link do lote
     # leilão
     "leilao_id": "string", "leilao_codigo": "string", "leilao_titulo": "string",
-    "modalidade": "string",              # Judicial / Extrajudicial / Venda Direta ...
+    "modalidade": "string",              # como o site escreve: Judicial / LEILÃO EXTRAJUDICIAL / Venda Direta ...
+    "modalidade_padronizada": "string",  # um dos nomes de modalidade_padronizada(); preenchida ao gravar
     "judicial": "boolean", "venda_direta": "boolean",
     "status_lote": "string", "status_lote_codigo": "Int64", "status_leilao": "string",
     "praca_atual": "Int64",
@@ -150,9 +154,47 @@ def completar_modalidade(linha: dict) -> None:
         linha["venda_direta"] = True
 
 
+_MODALIDADES = (                                         # a 1ª que aparecer na modalidade ou nos títulos
+    ("proposta", r"\btomada\s+de\s+(?:pre[çc]o|proposta)s?\b|\b(?:venda|aliena[çc][ãa]o|im[óo]ve(?:l|is))\s+(?:por|mediante)\s+propostas?\b|"
+                 r"\brecebimento\s+de\s+propostas?\b"),
+    # Comprei = site da PGFN para vender por iniciativa particular os bens penhorados nas execuções fiscais
+    ("iniciativa particular", r"aliena[çc][ãa]o\s+(?:por\s+)?(?:iniciativa\s+)?particular|iniciativa\s+particular|aliena[çc][ãa]o\s+p\.|"
+                              r"\bcomprei\b"),
+    ("licitação", r"\blicita[çc][ãa]o\b|\bconcorr[êe]ncia\s+(?:p[úu]blica|eletr[ôo]nica|n[ºo°.]|\d)"),
+    ("venda direta", r"\b(?:venda|compra|aliena[çc][ãa]o)\s+direta\b"),
+)
+
+
+def modalidade_padronizada(linha: dict) -> str:
+    """proposta / iniciativa particular / licitação / venda direta / leilão judicial / leilão extrajudicial /
+    leilão (tipo não informado). Se a venda é da Justiça ou não, nas quatro primeiras, está na coluna `judicial`."""
+    titulos = " | ".join(str(linha.get(k) or "") for k in ("modalidade", "titulo", "leilao_titulo"))
+    status = str(linha.get("status_lote") or "")
+    if re.match(r"\s*(?:recebendo |aberto para |envie sua |em )?propostas?\b", status, re.I):
+        return "proposta"
+    for nome, rx in _MODALIDADES:
+        if re.search(rx, f"{titulos} | {status}", re.I):
+            return nome
+    if linha.get("venda_direta") or re.match(r"\s*à venda\b", status, re.I):
+        return "venda direta"
+    judicial, processo, origem = linha.get("judicial"), linha.get("processo"), linha.get("tipo_execucao")
+    if not processo and re.search(r"\bextra-?judicial", titulos, re.I):
+        judicial = False
+    if judicial is None:                                 # o site não diz: pelo começo da descrição
+        texto = f"{titulos} | {str(linha.get('descricao') or '')[:800]}"
+        if origem in ("alienação fiduciária", "extrajudicial") or re.search(r"\bextra-?judicial", texto, re.I):
+            judicial = False
+        elif processo or origem or re.search(
+                r"\bjudicial\b|\d{7}-?\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}|\bvara (?:c[íi]vel|d[aeo]\b|federal|[úu]nica)|\bbem penhorado\b", texto, re.I):
+            judicial = True
+    return "leilão (tipo não informado)" if judicial is None else "leilão judicial" if judicial else "leilão extrajudicial"
+
+
 def lote_de_teste(titulo: str | None) -> bool:
-    """Lotes de demonstração dos sites ("Simulador de Leilão - Pratique!", "LEILÃO TESTE PARA DEMONSTRAÇÃO")."""
-    return bool(re.search(r"\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b|"
+    """Lotes de demonstração dos sites ("Simulador de Leilão - Pratique!", "LEILÃO TESTE PARA DEMONSTRAÇÃO",
+    "LEILÃO SIMULAÇÃO", "comitente para teste")."""
+    return bool(re.search(r"\bsimula[çc][ãa]o\b(?! de financ)|\bfins de treinamento\b|^\W*treinamento\W*$|^\W*(?:teste\W*)+$|"
+                          r"\bcomitente para teste\b|\bim[óo]vel teste\b|^\W*lorem ipsum\b|\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b|"
                           r"\bleil[aã]o (de )?teste\b|\bpara demonstra[çc][ãa]o\b", titulo or "", re.I))
 
 
@@ -741,6 +783,13 @@ def sem_acento(s: str) -> str:
 
 # --- gravação e progresso ----------------------------------------------------------------
 
+@lru_cache(maxsize=1)
+def catalogos_repetidos() -> dict:
+    """{site: site que já traz os mesmos imóveis}, de dados/leiloeiros_repetidos.csv."""
+    r = pd.read_csv(REPETIDOS_CSV, dtype=str)
+    return {d: c.split(" ")[0].rstrip(",") for d, c in zip(r["dominio"], r["coberto_por"])}
+
+
 class Gravador:
     """Grava os imóveis de um site e guarda o progresso da coleta da plataforma."""
 
@@ -809,7 +858,8 @@ class Gravador:
             extra = f" ({rotulo_site(site)})" if rotulo_site else ""
             print(f"[{p}] {i}/{len(pendentes)} {site['dominio']}{extra}", flush=True)
             try:
-                linhas = coletar_site(site)
+                linhas = [x for x in coletar_site(site)
+                          if not any(lote_de_teste(x.get(k)) for k in ("titulo", "leilao_titulo", "descricao"))]
             except Exception as e:
                 prog["falhas"][site["dominio"]] = f"{type(e).__name__}: {e}"[:300]
                 self.salvar_progresso(prog)
@@ -832,6 +882,8 @@ class Gravador:
         return 0 if not faltam else 2
 
     def gravar_site(self, coleta: str, dominio: str, linhas: list[dict]) -> str:
+        repetido = catalogos_repetidos().get(dominio)
+        linhas = [{**x, "modalidade_padronizada": modalidade_padronizada(x), "catalogo_repetido_de": repetido} for x in linhas]
         df = pd.DataFrame(linhas, columns=list(COLUNAS))
         for col, tipo in COLUNAS.items():
             if tipo == "float64":

@@ -61,6 +61,12 @@ def _leitor():
     return ler_pagina_caixa
 
 
+# Nome comum às duas bases (coluna modalidade_padronizada dos leiloeiros, ver leiloeiros/comum.py).
+# Venda Online: ganha a maior proposta até o fim do cronômetro.
+MODALIDADE_PADRONIZADA = {"Leilão SFI - Edital Único": "leilão extrajudicial", "Licitação Aberta": "licitação",
+                          "Venda Online": "proposta", "Venda Direta Online": "venda direta"}
+
+
 # --- Lista -----------------------------------------------------------------------------
 
 def _num_br(v):
@@ -108,7 +114,8 @@ def ler_lista(caminho: str) -> tuple[str, list[dict]]:
             "numero_imovel": mid.group(1), "uf": r["uf"], "cidade": r["cidade"], "bairro": r["bairro"],
             "endereco": r["endereco"], "preco": _num_br(r["preco"]), "valor_avaliacao": _num_br(r["valor_avaliacao"]),
             "desconto_pct": _num_br(r["desconto"]), "aceita_financiamento": r["financiamento"].lower().startswith("s"),
-            "descricao_lista": r["descricao"], "modalidade": r["modalidade"], "link": r["link"],
+            "descricao_lista": r["descricao"], "modalidade": r["modalidade"],
+            "modalidade_padronizada": MODALIDADE_PADRONIZADA.get(r["modalidade"]), "link": r["link"],
             "data_lista": data, **_descricao_lista(r["descricao"]),
         })
     return data, imoveis
@@ -137,6 +144,23 @@ def _lances(html: str) -> dict:
     maior = max(itens, key=lambda x: x["valor"] or 0)
     return {"lances_qtd": len(itens), "maior_lance": maior["valor"], "maior_lance_em": maior["data"],
             "lances": json.dumps(itens, ensure_ascii=False)}
+
+
+def _extras(texto: str, html: str, cidade: str | None = None) -> dict:
+    """O que a página mostra e o leitor do projeto de avaliação não devolve."""
+    linhas = [re.sub(r"\s+", " ", x).strip() for x in texto.splitlines()]
+    linhas = [x for x in linhas if x]
+    i = next((n for n, x in enumerate(linhas) if x.startswith("Valor de avalia")), 0)
+    nome = re.sub(r"\s*Im[óo]vel em disputa.*$", "", linhas[i - 1], flags=re.I) if i else None
+    if nome and cidade and nome.upper().startswith(f"{cidade.upper()} - "):
+        nome = None                                      # sem nome, a página mostra "CIDADE - BAIRRO"
+    m = re.search(r"Edital publicado em:\s*(\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2})", texto)
+    site = re.search(r"SiteLeiloeiro\((?:&quot;|[\"'])([^\"'&)]+)", html)
+    campanha = re.search(r"Im[óo]vel participante da (Campanha [^\n.]{3,60}?)(?: - |\.|\n|$)", texto, re.I)
+    return {"nome_empreendimento": nome or None,
+            "edital_publicado_em": datetime.strptime(m.group(1), "%d/%m/%Y %H:%M:%S").isoformat() if m else None,
+            "site_leiloeiro": site.group(1).strip() if site else None,
+            "campanha": campanha.group(1).strip() if campanha else None}
 
 
 def _texto(v):
@@ -227,7 +251,7 @@ class CaixaColetor:
             "regras_despesas": c.get("regras_despesas"), "descricao_pagina": c.get("descricao"),
             "campos_nao_achados": ", ".join(x for x in lido["nao_encontrados"] if x != "Modalidade") or None,
             "avisos_leitor": " | ".join(lido["avisos"]) or None,
-            "texto_pagina": texto,
+            "texto_pagina": texto, **_extras(texto, html, im["cidade"]),
         }
         fotos = list(dict.fromkeys(BASE + f for f in re.findall(r"/fotos/F\d+\.jpg", html, re.I)))
         out["fotos"] = " | ".join(fotos) or None

@@ -2,7 +2,8 @@
 Sites de um leiloeiro só, cada um com o seu sistema.
 
 A parte comum (baixar, montar a linha, gravar) fica aqui; cada site tem duas funções curtas em sites_individuais*.py:
-    listar(sessao)          -> {link do lote: o que a lista já diz (título, situação...)}
+    listar(sessao)          -> {link do lote: o que a lista já diz (título, situação...)}; None quando o próprio site diz
+                               que não há nada aberto (lista vazia sem essa certeza é tratada como falha)
     ler(h, url, item, orig) -> as colunas que a página do lote traz (None = não é para coletar)
 Áreas, quartos, matrícula, pagamento etc. saem do texto, em `montar`.
 """
@@ -13,7 +14,7 @@ import re
 import time
 from datetime import date, datetime
 
-from . import sites_individuais, sites_individuais_2, sites_individuais_3, sites_individuais_4
+from . import sites_individuais, sites_individuais_2, sites_individuais_3, sites_individuais_4, sites_individuais_5
 from .comum import (RAIZ, UFS, Gravador, cidade_do_titulo, completar_pelo_texto, extrair_condicoes, linha_vazia,
                     lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
                     titulo_de_nao_imovel)
@@ -22,7 +23,7 @@ from .rotulos import completar_pelos_rotulos, sem_falso_onus
 
 PLATAFORMA = "individuais"
 SITES_PLATAFORMA = RAIZ / "dados" / "individuais_sites.csv"
-_PARTES = (sites_individuais, sites_individuais_2, sites_individuais_3, sites_individuais_4)
+_PARTES = (sites_individuais, sites_individuais_2, sites_individuais_3, sites_individuais_4, sites_individuais_5)
 SITES = {dominio: funcoes for parte in _PARTES for dominio, funcoes in parte.SITES.items()}
 SITES_COM_JSON = set().union(*(parte.SITES_COM_JSON for parte in _PARTES))
 
@@ -117,6 +118,9 @@ class IndividuaisColetor:
     def coletar_site(self, site: dict) -> list[dict]:
         sessao = Sessao(site["origin"])
         lista = SITES[site["dominio"]][0](sessao)
+        if lista is None:
+            print("    nenhum imóvel à venda agora", flush=True)
+            return []
         if not lista:
             raise RuntimeError("nenhum lote na lista: o site pode ter mudado")
         saida = []

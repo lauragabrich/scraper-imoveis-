@@ -5,6 +5,7 @@ Testes dos coletores de leiloeiros sem rede (extração do texto, lote da API ->
 """
 import sys
 import tempfile
+from pathlib import Path
 
 import pandas as pd
 
@@ -140,7 +141,11 @@ def test_cidade_do_titulo_e_lote_de_teste():
     assert cidade_do_titulo("VEÍCULO FIAT/UNO 1990") == (None, None)            # UNO não é UF
     assert cidade_do_titulo(None) == (None, None)
     assert lote_de_teste("Simulador de Leilão - Pratique!")
-    assert not lote_de_teste("Casa em Testa Branca/SP")
+    for t in ("LEILÃO SIMULAÇÃO", "SIMULAÇÃO - TREINAMENTO", "TREINAMENTO", "teste", "teste teste teste", "comitente para teste",
+              "Imóvel Teste - 0039", "Bem #1 (apenas para fins de treinamento)", "Lorem ipsum dolor sit amet"):
+        assert lote_de_teste(t), t
+    for t in ("Casa em Testa Branca/SP", "Centro de treinamento com 3.000 m²", "Haras: trato e treinamento de cavalos", None):
+        assert not lote_de_teste(t), t
 
 
 def test_gravar_e_progresso():
@@ -233,6 +238,62 @@ def test_divida_nao_e_conta_do_mes():
               "Débitos informados IPTU: R$ 2.775,08 (em 11/2026) Condomínio: R$ 64.692,51"):
         e = extrair_condicoes(t)
         assert e["condominio_valor"] is None and e["iptu_valor"] is None
+
+
+def test_modalidade_padronizada():
+    from scrapers.leiloeiros.comum import modalidade_padronizada
+    for esperado, campos in (
+            ("leilão judicial", {"modalidade": "ON-LINE", "judicial": True}),
+            ("leilão judicial", {"descricao": "2ª VARA DA COMARCA DE BOA VIAGEM/CE"}),
+            ("leilão extrajudicial", {"modalidade": "LEILÃO EXTRAJUDICIAL", "judicial": False}),
+            ("leilão extrajudicial", {"judicial": True, "leilao_titulo": "Leilão Extrajudicial de Imóveis"}),
+            ("leilão judicial", {"judicial": True, "titulo": "Casa", "processo": "0386966-64.2007.8.13.0694"}),
+            ("venda direta", {"modalidade": "LEILÃO JUDICIAL", "judicial": True, "venda_direta": True}),
+            ("venda direta", {"status_lote": "VENDA DIRETA TRT/RJ"}),
+            ("iniciativa particular", {"modalidade": "Alienação P. Eletrônica", "judicial": True}),
+            ("iniciativa particular", {"modalidade": "Extrajudicial Online", "leilao_titulo": "Comprei - PGFN - Terreno"}),
+            ("proposta", {"modalidade": "Tomada de preço"}),
+            ("proposta", {"modalidade": "LEILÃO JUDICIAL", "status_lote": "Proposta"}),
+            ("licitação", {"titulo": "Concorrência Pública 03/2026 - Terreno"}),
+            ("leilão (tipo não informado)", {"modalidade": "ONLINE", "titulo": "Apartamento"})):
+        assert modalidade_padronizada({**linha_vazia(), **campos}) == esperado, campos
+
+
+def test_catalogo_repetido():
+    """Site que repete o catálogo de outro sai marcado; os outros ficam com a coluna vazia."""
+    with tempfile.TemporaryDirectory() as pasta:
+        g = Gravador("individuais", pasta_local=pasta)
+        for dominio, esperado in (("nordesteleiloes.com", "nordesteleiloes.com.br"), ("nordesteleiloes.com.br", None)):
+            chave = g.gravar_site("2026-12-14", dominio, [dict(linha_vazia(), titulo="Casa")])
+            v = pd.read_parquet(Path(pasta) / chave)["catalogo_repetido_de"][0]
+            assert (None if pd.isna(v) else v) == esperado
+
+
+def test_sites_individuais_sem_imovel_e_datas_escritas():
+    from scrapers.leiloeiros import sites_individuais_5 as p5
+
+    class Falsa:
+        def __init__(self, pagina):
+            self.pagina = pagina
+
+        def get(self, *a, **k):
+            return self.pagina
+
+        def url(self, u):
+            return "https://x" + u
+
+    card = '<a class="lot-card" href="/lote/a1"><span class="lot-card__eyebrow">Imóvel · Camaquã - RS/RS</span><h3 x>Casa</h3></a>'
+    assert p5.barros_listar(Falsa("<p>0<!-- --> <!-- -->lotes encontrados</p>")) is None      # o site diz que não há
+    assert p5.barros_listar(Falsa(f"<p>1 lote encontrado</p>{card}")) == {"https://x/lote/a1": {"titulo": "Casa", "local": "Camaquã - RS/RS"}}
+    for pagina in ("<p>outra página</p>", f"<p>30 lotes encontrados</p>{card}"):              # mudou, ou veio só uma parte
+        try:
+            p5.barros_listar(Falsa(pagina))
+        except RuntimeError:
+            continue
+        raise AssertionError("devia falhar em vez de dizer que não há imóvel")
+    assert p5.data_escrita("15 de outubro de 2026, às 13h") == "2026-10-15T13:00:00"
+    assert p5.datas_das_pracas("1º LEILÃO: 24-05-2026 10:00 2º LEILÃO: 07-06-2026 15:00") == \
+        {1: "2026-05-24T10:00:00", 2: "2026-06-07T15:00:00"}
 
 
 if __name__ == "__main__":

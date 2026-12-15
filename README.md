@@ -141,11 +141,11 @@ python main.py --portal caixa --lista Lista_imoveis_geral.csv --sem-s3 --limit 2
 
 | Grupo | Colunas |
 |---|---|
-| Lista | `numero_imovel`, `uf`, `cidade`, `bairro`, `endereco`, `preco` (no Leilão SFI = lance do 1º leilão), `valor_avaliacao`, `desconto_pct`, `aceita_financiamento`, `descricao_lista`, `modalidade`, `link`, `data_lista`, `tipo`, `area_total`, `area_privativa`, `area_terreno`, `quartos`, `vagas`, `salas` |
+| Lista | `numero_imovel`, `uf`, `cidade`, `bairro`, `endereco`, `preco` (no Leilão SFI = lance do 1º leilão), `valor_avaliacao`, `desconto_pct`, `aceita_financiamento`, `descricao_lista`, `modalidade`, `modalidade_padronizada` (mesmos nomes dos leiloeiros: leilão extrajudicial / licitação / proposta / venda direta), `link`, `data_lista`, `tipo`, `area_total`, `area_privativa`, `area_terreno`, `quartos`, `vagas`, `salas` |
 | Valores e datas | `valor_minimo_venda` (Venda Direta, Venda Online, Licitação), `lance_minimo_1`, `data_1_leilao`, `lance_minimo_2`, `data_2_leilao` (Leilão SFI), `data_encerramento` (Licitação, Venda Online), `tempo_restante` |
-| Leilão | `edital`, `numero_item`, `leiloeiro`, `pdf_edital_url` |
+| Leilão | `edital`, `edital_publicado_em`, `numero_item`, `leiloeiro`, `site_leiloeiro`, `pdf_edital_url` |
 | Disputa (Venda Online) | `em_disputa`, `lances_qtd`, `maior_lance`, `maior_lance_em`, `lances` (JSON com valor e data de cada lance) |
-| Imóvel (página) | `tipo_pagina`, `quartos_pagina`, `banheiros`, `vagas_pagina`, `area_total_pagina`, `area_privativa_pagina`, `area_terreno_pagina`, `descricao_pagina`, `indica_condominio`, `fotos` (links separados por `|`), `qtd_fotos` |
+| Imóvel (página) | `nome_empreendimento` (condomínio ou loteamento), `campanha`, `tipo_pagina`, `quartos_pagina`, `banheiros`, `vagas_pagina`, `area_total_pagina`, `area_privativa_pagina`, `area_terreno_pagina`, `descricao_pagina`, `indica_condominio`, `fotos` (links separados por `|`), `qtd_fotos` |
 | Endereço (página) | `rua`, `numero`, `complemento`, `bairro_pagina`, `cep`, `cidade_pagina`, `uf_pagina` |
 | Jurídico | `matricula`, `comarca`, `oficio`, `inscricao_imobiliaria`, `averbacao_leiloes_negativos`, `gravame`, `gravame_texto`, `pdf_matricula_url` |
 | Pagamento e despesas | `formas_pagamento`, `formas_pagamento_texto`, `regras_despesas` |
@@ -155,12 +155,13 @@ python main.py --portal caixa --lista Lista_imoveis_geral.csv --sem-s3 --limit 2
 CREATE EXTERNAL TABLE imoveis.caixa (
   `numero_imovel` string, `uf` string, `cidade` string, `bairro` string, `endereco` string,
   `preco` double, `valor_avaliacao` double, `desconto_pct` double, `aceita_financiamento` boolean,
-  `descricao_lista` string, `modalidade` string, `link` string, `data_lista` string, `tipo` string,
+  `descricao_lista` string, `modalidade` string, `modalidade_padronizada` string, `link` string, `data_lista` string, `tipo` string,
   `area_total` double, `area_privativa` double, `area_terreno` double,
   `quartos` bigint, `vagas` bigint, `salas` bigint,
   `valor_minimo_venda` double, `lance_minimo_1` double, `data_1_leilao` string,
   `lance_minimo_2` double, `data_2_leilao` string, `data_encerramento` string, `tempo_restante` string,
-  `edital` string, `numero_item` string, `leiloeiro` string,
+  `edital` string, `edital_publicado_em` string, `numero_item` string, `leiloeiro` string, `site_leiloeiro` string,
+  `nome_empreendimento` string, `campanha` string,
   `em_disputa` boolean, `lances_qtd` bigint, `maior_lance` double, `maior_lance_em` string, `lances` string,
   `tipo_pagina` string, `quartos_pagina` bigint, `banheiros` bigint, `vagas_pagina` bigint,
   `area_total_pagina` double, `area_privativa_pagina` double, `area_terreno_pagina` double,
@@ -221,6 +222,7 @@ Colunas de condições de venda (dez/2026, pedido do professor: datas, valores e
 Valem o campo do site quando existe; se não, são tiradas do texto (descrição, observações, condições):
 | Grupo | Colunas |
 |---|---|
+| Modalidade | `modalidade` (como o site escreve) e `modalidade_padronizada` (leilão judicial / leilão extrajudicial / venda direta / proposta / iniciativa particular / licitação / leilão (tipo não informado)) |
 | Datas | `data_abertura_lances`, `data_limite_habilitacao`, `data_publicacao` (além das praças/encerramento) |
 | Valores | `valor_mercado`, `comissao_valor`, `habilitados`, `valor_debitos` |
 | Pagamento | `aceita_parcelamento`, `parcelas_max`, `entrada_min_pct`, `aceita_financiamento`, `aceita_fgts`, `aceita_proposta`, `proposta_min_pct`, `lance_condicional`, `condicoes_pagamento` (texto) |
@@ -232,7 +234,11 @@ Valem o campo do site quando existe; se não, são tiradas do texto (descrição
 Catálogos compartilhados (Bomvalor, Mega): `dados/<plataforma>_sites.csv` tem uma linha só, com os
 domínios da lista que mostram o mesmo catálogo na coluna `espelhos`.
 Leilões Judiciais, Bomvalor e Mega só têm os lotes em andamento: `--incluir-encerrados` não muda nada nelas.
-Sites sem imóvel (fora dos leitores): LeilõesBR (93 sites de arte e antiguidades).
+Sites de um leiloeiro só, cada um com o seu sistema: plataforma `individuais` (`sites_individuais*.py`). Os que hoje
+não têm imóvel à venda também têm leitor: a coleta registra "nenhum imóvel à venda agora" e olha de novo na próxima vez.
+Sites que repetem o catálogo de outro já lido (`dados/leiloeiros_repetidos.csv`): alguns também são coletados, com a coluna
+`catalogo_repetido_de` preenchida. **Para contar imóveis, use só as linhas em que ela está vazia.**
+Sites sem leitor e o motivo de cada um: `dados/leiloeiros_sem_leitor.csv`.
 
 ```powershell
 # --plataforma suporteleiloes | suaplataforma | soleon | leilaopro | leiloesjudiciais | asta | superbid

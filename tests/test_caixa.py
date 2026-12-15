@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from scrapers.caixa import CaixaColetor, _descricao_lista, _lances, ler_lista
+from scrapers.caixa import CaixaColetor, _descricao_lista, _extras, _lances, ler_lista
 
 LANCES_HTML = (
     "<h6>Lances registrados nesta disputa:</h6><table><tbody>"
@@ -50,7 +50,16 @@ def test_lista_numero_pelo_link_e_descricao():
     assert casa["numero_imovel"] == "8444426808690"                          # não o "8,44443E+12" do Excel
     assert casa["preco"] == 176561.98 and casa["valor_avaliacao"] == 166000.0 and casa["aceita_financiamento"] is False
     assert (casa["tipo"], casa["area_terreno"], casa["quartos"], casa["vagas"], casa["salas"]) == ("Casa", 120.33, 3, 1, 1)
+    assert casa["modalidade_padronizada"] == "leilão extrajudicial" and terreno["modalidade_padronizada"] == "venda direta"
     assert terreno["aceita_financiamento"] is True and terreno["quartos"] is None and terreno["desconto_pct"] == 69.01
+
+
+def test_extras_da_pagina():
+    e = _extras("Buscar\nCONDOMINIO LE VERT JARDIN Imóvel em disputa\nValor de avaliação: R$ 1,00\n(Edital publicado em: 25/11/2026 14:59:16)\n"
+                "Imóvel participante da Campanha Blue Friday Imóveis CAIXA - Condomínio: ...", "javascript:SiteLeiloeiro(&quot;www.mgl.com.br&quot;)")
+    assert e == {"nome_empreendimento": "CONDOMINIO LE VERT JARDIN", "edital_publicado_em": "2026-11-25T14:59:16",
+                 "site_leiloeiro": "www.mgl.com.br", "campanha": "Campanha Blue Friday Imóveis CAIXA"}, e
+    assert _extras("PICUI - JK\nValor de avaliação: R$ 1,00", "", "PICUI")["nome_empreendimento"] is None
 
 
 def test_descricao_sem_campos():
