@@ -662,13 +662,17 @@ _TIPOS = (   # (tipo, padrão) — vale o que aparece primeiro no texto
 )
 
 
+SEU_TERRENO = re.compile(r"(?i)\b(?:(?:seu|sua|o|e|com)\s+)*(?:respectiv[oa]s?|pr[óo]prio)\s+terrenos?\b[^;]*?(?:\.(?=\s+[A-ZÀ-Ú])|;|$)|\bseu\s+terreno\b")
+
+
 def tipo_padronizado(*textos: str | None) -> str | None:
     """'Apartamentos' / 'CASA' / 'Fazendas, sítios e chácaras' -> apartamento / casa / rural... Tenta cada texto
     na ordem (tipo do site, título, começo da descrição); no texto, vale o tipo citado primeiro."""
     for t in textos:
         if not t:
             continue
-        achados = [(m.start(), tipo) for tipo, rx in _TIPOS for m in [re.search(rx, t[:400], re.I)] if m]
+        t = SEU_TERRENO.sub(" ", t[:400])    # "imóvel com área construída de 531m², com seu respectivo terreno [que é o lote 115 da quadra 5]": não é terreno
+        achados = [(m.start(), tipo) for tipo, rx in _TIPOS for m in [re.search(rx, t, re.I)] if m]
         if achados:
             tipos = {tp for _, tp in achados}
             if "rural" in tipos and tipos <= {"rural", "terreno"}:

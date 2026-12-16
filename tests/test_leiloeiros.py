@@ -201,6 +201,12 @@ def test_tipo_endereco_e_execucao():
     assert tipo_padronizado("Fazendas, sítios e chácaras") == "rural"
     assert tipo_padronizado("Imóveis Rurais / Terrenos") == "rural"
     assert tipo_padronizado("Imóveis", "Casa 201m² – Rio Claro/SP") == "casa"
+    # "respectivo terreno" é o chão de um imóvel construído, não um terreno à venda
+    assert tipo_padronizado(None, "Imóvel Desocupado com área construída de 531,60m² em Leme/SP",
+                            "Imóvel com área construída de 531,60m², com seu respectivo terreno que é constituido pelo lote "
+                            "n. 115 da quadra 05, do loteamento CIDADE JARDIM.") is None
+    assert tipo_padronizado("PRÉDIO localizado na PRAÇA CRUZ VERMELHA, nºs 10 e 12, e respectivo terreno, Rio de Janeiro/RJ.") == "comercial"
+    assert tipo_padronizado("Terreno próprio com 200m²") == "terreno" and tipo_padronizado("Casa em terreno de 360 m²") == "casa"
     assert tipo_padronizado(None, "APARTAMENTO 45 m² com vaga de garagem") == "apartamento"
     assert separar_endereco("Rua Doutor Luiz Migliano, 1986, Jardim Caboré, São Paulo, SP", "São Paulo") == \
         {"rua": "Rua Doutor Luiz Migliano", "numero": "1986", "bairro": "Jardim Caboré"}
