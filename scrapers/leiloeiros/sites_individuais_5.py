@@ -5,16 +5,19 @@ não há nada aberto (não é falha) e só dá erro quando a página não tem ma
 """
 from __future__ import annotations
 
+import base64
 import html as html_lib
 import json
 import re
 import time
+from datetime import date
+from urllib.parse import quote
 
 from .comum import num_br, rotulo_saiu, sem_acento, texto_de_imovel, titulo_de_nao_imovel
-from .html_util import PAUSA, Sessao, acha, colunas_documentos, colunas_fotos, data_br, linhas, links_de_arquivo, reais, sem_codigo, txt
+from .html_util import PAUSA, UA, Sessao, acha, colunas_documentos, colunas_fotos, data_br, linhas, links_de_arquivo, reais, sem_codigo, txt
 from .sites_individuais import PROCESSO, pracas
 from .sites_individuais_2 import inteiro
-from .sites_individuais_3 import data_utc, deseulance_ler, deseulance_listar, documentos, nordeste_ler, nordeste_listar
+from .sites_individuais_3 import data_utc, deseulance_ler, deseulance_listar, documentos, nordeste_ler, nordeste_listar, rossi_ler
 from .sites_individuais_4 import cidade_uf as _cidade_uf, sumare_ler, sumare_listar
 
 MESES = {m: n for n, m in enumerate(("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"), 1)}
@@ -554,12 +557,554 @@ def barros_ler(h: str, url: str, item: dict, orig: str) -> dict:
         **colunas_fotos(list(dict.fromkeys(re.findall(r'src="(https://files\.doulhe\.com\.br/[^"]+)"', corpo))), orig), "_pagina": f"<p>{html_lib.escape(t)}</p>"}
 
 
+# --- batistaleiloes.com.br ---------------------------------------------------------------
+# Site em Firebase. O índice público "catalogIndex" lista todos os lotes (categoria, praças, cidade); a ficha do lote
+# fica fechada, mas a do leilão é pública e traz a descrição, o processo, a vara e o edital (um lote por leilão).
+# A chave e o projeto são os que o próprio site manda ao navegador, lidos do programa dele a cada coleta.
+
+FIRESTORE = "https://firestore.googleapis.com/v1/projects/{}/databases/(default)/documents/{}"
+BATISTA_ABERTO = ("scheduled", "open", "live")
+_SO_DO_SITE = ("updatedBy", "updatedByEmail", "participationProtocol")      # quem editou a ficha: não vai para a base
+
+
+def firestore(v):
+    """Valor no formato do Firestore ({"stringValue": ...}) -> valor comum do Python."""
+    if not isinstance(v, dict):
+        return v
+    if "mapValue" in v:
+        return {k: firestore(x) for k, x in (v["mapValue"].get("fields") or {}).items()}
+    if "arrayValue" in v:
+        return [firestore(x) for x in v["arrayValue"].get("values") or []]
+    if "fields" in v:
+        return {k: firestore(x) for k, x in v["fields"].items()}
+    tipo, valor = next(iter(v.items()), (None, None))
+    return int(valor) if tipo == "integerValue" else None if tipo == "nullValue" else valor
+
+
+def batista_listar(s: Sessao) -> dict | None:
+    js = acha(r'src="(/assets/index-[\w-]+\.js)"', s.get("/"))
+    codigo = s.get(js) if js else ""
+    chave, projeto = acha(r'apiKey:"(AIza[\w-]+)"', codigo), acha(r'projectId:"([\w-]+)"', codigo)
+    if not (chave and projeto):
+        raise RuntimeError("chave do site não encontrada: o site pode ter mudado")
+    indice = json.loads(s.get(FIRESTORE.format(projeto, "catalogIndex"), {"key": chave, "pageSize": 300}) or "{}")
+    if "documents" not in indice:
+        raise RuntimeError("índice de lotes não encontrado: o site pode ter mudado")
+    out = {}
+    for doc in indice["documents"]:
+        for lote in (firestore(doc).get("lots") or {}).values():
+            if lote.get("status") not in BATISTA_ABERTO:
+                continue
+            if lote.get("category") != "Imóveis" and not texto_de_imovel(lote.get("title"), lote.get("snippet")):
+                continue
+            out[s.url(f"/lotes/{lote['id']}")] = {
+                "titulo": lote.get("title"), "situacao": lote.get("status"), "_lote": lote,
+                "_pedir": FIRESTORE.format(projeto, f"auctions/{lote['auctionId']}") + f"?key={chave}"}
+    return out or None
+
+
+def batista_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
+    lote = item.pop("_lote", None) or {}
+    lei = {k: v for k, v in (firestore(json.loads(h or "{}")) or {}).items() if k not in _SO_DO_SITE}
+    if not lote or not lei:
+        return None
+    fases = sorted(lote.get("phases") or [], key=lambda f: f.get("startsAt") or "")
+    datas = {n: data_utc(f.get("startsAt")) for n, f in enumerate(fases, 1)}
+    fins = {n: data_utc(f.get("endsAt")) for n, f in enumerate(fases, 1)}
+    valores = {n: f.get("value") for n, f in enumerate(fases, 1)}
+    tipo = (lei.get("type") or lote.get("auctionType") or "").lower()
+    docs = [((d.get("title") or d.get("type") or "Documento"), d.get("fileUrl")) for d in lei.get("documents") or [] if d.get("fileUrl")]
+    return {
+        "lote_id": lote.get("id"), "numero_lote": lote.get("number"), "leilao_id": lei.get("id") or lote.get("auctionId"),
+        "url_leilao": f"{orig}/leiloes/{lei.get('id') or lote.get('auctionId')}", "titulo": lote.get("title"),
+        "leilao_titulo": lei.get("title"), "descricao": linhas(lei.get("description")) or lote.get("snippet"),
+        "modalidade": tipo.capitalize() or None,
+        "judicial": True if tipo == "judicial" else False if tipo == "extrajudicial" else None,
+        "status_lote": lote.get("status"), "status_leilao": lei.get("status"),
+        "cidade": lote.get("city") or lei.get("city"), "uf": lote.get("state") or lei.get("state"),
+        "processo": lei.get("processNumber"), "vara": lei.get("courtBranch") or acha(r"(?i)(.*\bvara\b.*)", lei.get("sellerOrCourt")),
+        "comitente": lei.get("sellerOrCourt"), "comissao_pct": lei.get("commissionPercent"),
+        "condicoes_pagamento": lei.get("paymentTerms"), "qtd_lances": lote.get("bidCount"),
+        "maior_lance": lote.get("currentBid"),
+        **pracas(datas, valores, fins), **colunas_documentos(docs), "_json": lei,
+    }
+
+
+# --- odarlicanezinleiloes.com.br ---------------------------------------------------------
+# Site em Supabase: a tabela pública "auctions" tem um imóvel por linha (sem valores; eles ficam no edital). A situação
+# não é atualizada pelo site ("upcoming" depois de encerrar), então vale a data. A chave é a pública do próprio site.
+
+def odarli_listar(s: Sessao) -> dict | None:
+    js = acha(r'src="(/assets/index-[\w-]+\.js)"', s.get("/"))
+    codigo = s.get(js) if js else ""
+    api, chave = acha(r'"(https://[a-z0-9]+\.supabase\.co)"', codigo), acha(r'"(eyJ[\w-]+\.[\w-]+\.[\w-]+)"', codigo)
+    if not (api and chave):
+        raise RuntimeError("chave do site não encontrada: o site pode ter mudado")
+    s.s.headers.update({"apikey": chave, "Authorization": f"Bearer {chave}"})
+    hoje = date.today().isoformat()
+    out = {}
+    for x in json.loads(s.get(f"{api}/rest/v1/auctions", {"select": "*", "order": "start_date.desc"}) or "[]"):
+        fim = max(d for d in (x.get("end_date"), x.get("end_date_second"), x.get("start_date_second"), x.get("start_date"), "") if d)
+        if fim[:10] >= hoje and x.get("status") not in ("finished", "closed", "cancelled", "sold"):
+            out[s.url(f"/leilao/{x['id']}")] = {"titulo": x.get("title"), "situacao": x.get("status"),
+                                                "_pedir": f"{api}/rest/v1/auctions?select=*&id=eq.{x['id']}"}
+    return out or None
+
+
+def odarli_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
+    x = next(iter(json.loads(h or "[]")), None)
+    if not x:
+        return None
+    x = {k: v for k, v in x.items() if not k.startswith("meet_url")}
+    datas = {1: data_utc(x.get("start_date")), 2: data_utc(x.get("start_date_second"))}
+    fins = {1: data_utc(x.get("end_date")), 2: data_utc(x.get("end_date_second"))}
+    processo = x.get("edital_number") or acha(PROCESSO, x.get("observations"))
+    docs = [(d.get("name") or "Documento", d.get("url")) for d in x.get("attachments") or [] if d.get("url")]
+    return {
+        "lote_id": str(x["id"]), "titulo": " - ".join(t for t in (x.get("title"), x.get("subtitle")) if t),
+        "descricao": x.get("description"), "observacao": x.get("observations"), "status_lote": x.get("status"),
+        "processo": processo, "judicial": True if processo else None, "visitas": x.get("view_count"),
+        **pracas(datas, None, fins), **colunas_documentos(docs), **colunas_fotos(x.get("images") or [], orig),
+        "_json": x,
+    }
+
+
+# --- LeilãoWeb (fernandafreireleiloes.com.br; lorranaleiloes e ruamgotardoleiloes mostram o catálogo da Nova Serrana) --
+# Aplicativo que lê uma API com um "token de visitante": o site pede o token com o client_id e o client_secret públicos
+# que estão no próprio programa dele (/js/app.*.js), e o endereço da API está no programa ou em /runtime-config.js.
+
+LEILAOWEB_FIM = ("encerrado", "cancelado", "sustado", "suspenso", "finalizado", "vendido", "arrematado")
+_CAT_IMOVEL = r"(?i)im[óo]ve|casa|apartament|terreno|sala|loja|galp|pr[ée]dio|ch[áa]cara|s[íi]tio|fazenda|[áa]rea|rural|urbano|box|garage"
+
+
+def leilaoweb_listar(s: Sessao) -> dict | None:
+    h = s.get("/")
+    codigo = "".join(s.get(u) for u in dict.fromkeys(re.findall(r'src="(/(?:js/app\.[\w.]+\.js|runtime-config\.js))"', h)))
+    api = acha(r"WEB_API_URL:\s*'(https://[^']+?)/?'", codigo) or acha(r'"(https://api\.[\w.-]+?)/?"', codigo)
+    ident = acha(r"WEB_IDENTITY_URL:\s*'(https://[^']+?)/?'", codigo) or acha(r'"(https://id\.[\w.-]+?)/?"', codigo)
+    cliente, segredo = acha(r'"client_id","([^"]+)"', codigo), acha(r'"client_secret","([^"]+)"', codigo)
+    if not (api and ident and cliente and segredo):
+        raise RuntimeError("endereço ou chave da API não encontrados: o site pode ter mudado")
+    token = json.loads(s.post(f"{ident}/connect/token", {"client_id": cliente, "client_secret": segredo,
+                                                          "grant_type": "client_credentials"}, formulario=True))
+    s.s.headers["Authorization"] = f"Bearer {token['access_token']}"
+    leiloes, n, total = [], 1, 1
+    while n <= total:
+        j = json.loads(s.get(f"{api}/leilao", {"pageSize": 50, "pageNumber": n}))
+        leiloes += j.get("data") or []
+        total, n = int(j.get("totalPages") or 0), n + 1
+        time.sleep(PAUSA)
+    out = {}
+    for lei in leiloes:
+        if (lei.get("status") or "").lower() in LEILAOWEB_FIM or not lei.get("qtdLotes"):
+            continue
+        lotes, n, total = [], 1, 1
+        while n <= total:
+            time.sleep(PAUSA)
+            j = json.loads(s.get(f"{api}/lote", {"LeilaoId": lei["id"], "PageSize": 100, "PageNumber": n}))
+            lotes += j.get("data") or []
+            total, n = int(j.get("totalPages") or 0), n + 1
+        imoveis = [x for x in lotes if (x.get("status") or "").lower() not in LEILAOWEB_FIM and (
+            re.search(_CAT_IMOVEL, x.get("categoria") or "") or re.search(_CAT_IMOVEL, lei.get("categoria") or ""))]
+        if not imoveis:
+            continue
+        time.sleep(PAUSA)
+        detalhe = json.loads(s.get(f"{api}/leilao/{lei['id']}") or "{}")
+        detalhe = detalhe.get("data", detalhe) or lei
+        for x in imoveis:
+            out[s.url(f"/lote/{x['loteId']}")] = {"titulo": linhas(x.get("descricao")), "situacao": x.get("status"),
+                                                  "_leilao": detalhe, "_pedir": f"{api}/Lote/{x['loteId']}"}
+    return out or None
+
+
+def leilaoweb_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
+    j = json.loads(h or "{}")
+    j, lei = j.get("data", j) or {}, item.pop("_leilao", None) or {}
+    if not j.get("loteId"):
+        return None
+    j = {k: v for k, v in j.items() if k != "campos"}          # campos "sensíveis" vêm mascarados ("R$ ******")
+    lei = {k: v for k, v in lei.items() if k not in ("regrasHabilitacao", "linkYoutube")}
+    pr = sorted(lei.get("pracas") or [], key=lambda p: p.get("numeroPraca") or 0)
+    datas = {p.get("numeroPraca") or i: data_utc(p.get("dataExecucao")) for i, p in enumerate(pr, 1)}
+    valores = {p.get("numeroPraca") or i: p.get("valorLanceInicial") for i, p in enumerate(j.get("pracasValorLanceInicial") or [], 1)}
+    if not valores:
+        valores = {p.get("numeroPraca") or i: p.get("lanceInicial") for i, p in enumerate(pr, 1)}
+    if not datas and lei.get("dataLeilao"):
+        datas = {1: data_utc(lei["dataLeilao"])}
+    end = ((j.get("local") or {}).get("endereco")) or {}
+    rua = ", ".join(str(x) for x in (end.get("logradouro"), end.get("numero"), end.get("complemento"), end.get("bairro")) if x)
+    parcela = lei.get("configuracaoParcela") or {}
+    tipo = (lei.get("tipo") or "").lower()
+    docs = [(a.get("nome") or "Documento", (a.get("arquivo") or {}).get("url")) for a in j.get("anexos") or []]
+    docs = [(("Matrícula" if re.search(r"(?i)\brgi\b|matr", n) else n), u) for n, u in docs if u]
+    fotos = [(f.get("arquivo") or {}).get("url") for f in j.get("fotos") or []]
+    ocupacao = (j.get("tipoLote") or {}).get("descricao")
+    return {
+        "lote_id": str(j["loteId"]), "numero_lote": str(j.get("numeroLote") or "") or None,
+        "leilao_id": str(lei.get("id") or j.get("leilaoId") or "") or None,
+        "url_leilao": f"{orig}/lotes/{lei.get('id') or j.get('leilaoId')}",
+        "titulo": linhas(j.get("descricao")), "leilao_titulo": lei.get("titulo"),
+        "descricao": linhas(j.get("descricaoDetalhada")) or linhas(j.get("observacao")),
+        "modalidade": tipo.capitalize() or None,
+        "judicial": True if tipo == "judicial" or j.get("judicial") else False if "extra" in tipo else None,
+        "status_lote": (j.get("status") or {}).get("descricao") if isinstance(j.get("status"), dict) else j.get("status"),
+        "status_leilao": lei.get("status"), "categoria": "Imóveis", "tipo_imovel": (j.get("categoria") or {}).get("descricao")
+        if isinstance(j.get("categoria"), dict) else j.get("categoria"),
+        "valor_avaliacao": j.get("valorAvaliacao") or None, "incremento": j.get("valorIncremento") or None,
+        "processo": (j.get("loteJudicial") or {}).get("numProcesso"),
+        "vara": (j.get("loteJudicial") or {}).get("vara") if isinstance((j.get("loteJudicial") or {}).get("vara"), str) else None,
+        "comitente": lei.get("nome") if lei.get("nome") and not re.match(r"(?i)comitente \d", lei.get("nome")) else None,
+        "comissao_pct": lei.get("comissao") or None,
+        "aceita_parcelamento": bool(lei.get("lanceParcelado")) or None,
+        "parcelas_max": parcela.get("maximoParcelas"), "entrada_min_pct": parcela.get("minimoEntrada"),
+        "endereco": rua or None, "bairro": end.get("bairro"), "cidade": end.get("cidade"), "uf": end.get("estado"),
+        "cep": end.get("cep"), "ocupado": False if ocupacao and re.match(r"(?i)desocupad", ocupacao) else
+        True if ocupacao and re.match(r"(?i)ocupad", ocupacao) else None, "ocupacao_texto": ocupacao,
+        **pracas(datas, valores), **colunas_documentos(docs), **colunas_fotos([f for f in fotos if f], orig),
+        "_json": {"lote": j, "leilao": lei},
+    }
+
+
+# --- leiloeiro.lel.br (André Menegat, RS) ------------------------------------------------
+# Aplicativo Ionic (/mob/), sem robots.txt. A lista "ListaBens" traz todos os bens à venda (tipoItem IMOVEIS, VEICULOS...) e "GetItem"
+# a ficha de cada um. Fotos e editais ficam num S3 público. Não pede chave.
+
+MENEGAT_API = "/app/v1/TLeilao.php?svc="
+MENEGAT_S3 = "https://leiloeiro.s3-sa-east-1.amazonaws.com"
+
+
+def menegat_listar(s: Sessao) -> dict | None:
+    j = json.loads(s.get(MENEGAT_API + "ListaBens&") or "{}")
+    if not j.get("status"):
+        raise RuntimeError("lista de bens não encontrada: o site pode ter mudado")
+    # a página do bem só abre por dentro do aplicativo (o link direto dá 404): o link do lote é a ficha que ele lê
+    return {s.url(f"{MENEGAT_API}GetItem&id={x['id']}"): {"titulo": x.get("descricao")}
+            for x in j.get("itens") or [] if x.get("tipoItem") == "IMOVEIS"} or None
+
+
+def menegat_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
+    x = (json.loads(h or "{}") or {}).get("item")
+    if not x:
+        return None
+    tipo = x.get("tipoEdital") or ""
+    datas = {n: f"{d}T{x.get('hora') or '00:00'}:00" for n, d in
+             enumerate((x.get("data"), x.get("data2"), x.get("data3"), x.get("data4")), 1) if d}
+    fim = (x.get("dhEncerramento") or x.get("dhTermino") or "").replace(" ", "T")[:16]
+    docs = [("Edital", f"{MENEGAT_S3}/editais/{quote(x['linkPdf'])}")] if x.get("linkPdf") else []
+    extra = "\n".join(t for t in (x.get("nomeDepositario"), x.get("enderecoDepositario")) if t)
+    return {
+        "lote_id": str(x["id"]), "leilao_id": x.get("edital"), "titulo": x.get("descricao"), "url_leilao": f"{orig}/mob/",
+        "descricao": "\n".join(t for t in (x.get("descricao"), x.get("observacao")) if t),
+        "modalidade": tipo or None, "judicial": False if "EXTRAJUDICIAL" in tipo else True if "JUDICIAL" in tipo else None,
+        "processo": x.get("numeroProcesso") or None, "vara": x.get("vara") or None,
+        "exequente": x.get("exequente") if "JUDICIAL" in tipo and "EXTRA" not in tipo else None,
+        "executado": x.get("executado") or None,
+        "comitente": acha(r"(?i)comitente vendedora?:\s*(.+)", x.get("exequente")),
+        "valor_avaliacao": _num_ponto(x.get("avaliacao")),
+        "maior_lance": _num_ponto(x.get("ultimoLance")),
+        **pracas(datas), "lance_inicial_atual": _num_ponto(x.get("lanceSugerido")),   # o site não diz de que praça é
+        "data_encerramento": max([*datas.values(), *([f"{fim}:00"] if fim else [])], default=None),
+        "data_publicacao": data_escrita(x.get("dtExpEdital")),
+        **colunas_documentos(docs), **colunas_fotos([f"{MENEGAT_S3}/imgEditais/{quote(f)}" for f in x.get("fotos") or []], orig),
+        "_texto": extra or None, "_json": x,
+    }
+
+
+def _num_ponto(v) -> float | None:
+    """'26190.00' -> 26190.0."""
+    try:
+        return float(v) or None
+    except (TypeError, ValueError):
+        return None
+
+
+# --- leilaoonline.com.br (na planilha: leilaoonline.net) ---------------------------------
+# Mesmo sistema da Rossi Leilões (sites_individuais_3): a página de lote é lida pelo leitor dela, e aqui só se completa o
+# que ela não acha neste site (título, cidade, leilão). A categoria Imóveis lista os lotes direto. O robots.txt pede
+# para o robô da IA não entrar: escrito a partir de páginas salvas por ela no navegador (16/12/2026).
+
+def leilaoonline_listar(s: Sessao) -> dict | None:
+    h = s.get("/leilao/LeilaoPorCategoria/2/leilao-imoveis")
+    conferir(h, "LeilaoPorCategoria")
+    lotes = dict.fromkeys(re.findall(r'href="(?:https?://[^/"]+)?(/lote/detalhe/\d+)(?:/[^"]*)?"', h))
+    if not lotes and re.search(r"(?i)n.o existem lotes em andamento", txt(h)):
+        return None
+    return {s.url(u): {} for u in lotes} or None
+
+
+def leilaoonline_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    x = rossi_ler(h, url, item, orig)
+    titulo = html_lib.unescape(acha(r'class="bgbox-img"[^>]*\balt="([^"]+)"', h) or re.sub(r"^Leil.o Online - ", "", txt(acha(r"(?s)<title>(.*?)</title>", h))))
+    local = re.search(r"\bem ([^/]+?)\s*/\s*([A-Z]{2})$", titulo) or re.search(r"- ([^-]+?) - ([A-Z]{2})$", titulo) \
+        or re.search(r"^([^.,-]+?) - ([A-Z]{2})\.", x.get("descricao") or "")
+    leilao = acha(r'href="([^"]*/leilao/detalhe/\d+)"', h)
+    x.update({"titulo": titulo or x["titulo"], "url_leilao": leilao, "leilao_id": acha(r"/(\d+)$", leilao), "lote_id": acha(r"/lote/detalhe/(\d+)", url)})
+    if local and not x.get("cidade"):
+        x["cidade"], x["uf"] = local.group(1).strip(), local.group(2)
+    return x
+
+
+# --- webleiloes.com.br (sistema FlexAuction) ---------------------------------------------
+# /imoveis lista todos os imóveis (32 por página, "?pagina=N"); a página do lote traz tudo em HTML: praças, avaliação,
+# processo, vara, autor e réu, endereço com coordenadas, áreas, fotos e documentos (os de download vêm com o caminho em
+# base64, "data-url"). O robots.txt pede para o robô da IA não entrar: escrito a partir de páginas salvas por ela no
+# navegador (16/12/2026), sem acesso do assistente ao site.
+
+WEB_AREAS = {"útil": "area_privativa", "privativa": "area_privativa", "total": "area_total", "construída": "area_construida", "terreno": "area_terreno"}
+
+
+def webleiloes_listar(s: Sessao) -> dict | None:
+    out, total = {}, None
+    for pagina in range(1, 60):
+        time.sleep(PAUSA)
+        h = s.get("/imoveis", {"pagina": pagina} if pagina > 1 else None)
+        if pagina == 1:
+            conferir(txt(h), r"\d+ itens|Nenhum")
+            total = inteiro(acha(r"de (\d+) itens", txt(h)))
+        novos = 0
+        for b in re.split(r'<div class="card-item ', h)[1:]:
+            u = acha(r'class="card-title[^"]*" href="([^"]+)"', b)
+            if u and s.url(u) not in out:
+                novos += 1
+                out[s.url(u)] = {"titulo": txt(acha(r'(?s)class="card-title[^"]*"[^>]*>(.*?)</a>', b)),
+                                 "situacao": txt(acha(r'(?s)class="card-status[^"]*">(.*?)<', b)) or None,
+                                 "lote": acha(r"Lote (\w+)", txt(acha(r'(?s)class="card-batch-id"[^>]*>(.*?)</a>', b)))}
+        if not novos or total is None or len(out) >= total:
+            break
+    if total and len(out) != total:
+        print(f"    o site diz {total} imóveis e a lista trouxe {len(out)}", flush=True)
+    return out or None
+
+
+def webleiloes_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    lote = acha(r"-(\d+)$", url)
+    info = acha(r'(?s)class="product-info">(.*?)(?:compare-toggle|Valor atual)', h) or ""
+    ficha = {txt(k): txt(v) for k, v in re.findall(r'(?s)<div class="product-detail">\s*([^<]+?)\s*<span[^>]*>(.*?)</span>', h)}
+    campo = lambda rotulo: next((v for k, v in ficha.items() if re.fullmatch(rotulo, k, re.I)), None) or None
+    tipo = txt(acha(r'(?s)class="product-card-type">(.*?)</span>', info)) or None
+    pr = {int(n): (data_br(d), num_br(acha(r"([\d.]+,\d{2})", txt(v)))) for n, d, v in re.findall(
+        r'(?s)instance-row-icon">\s*(\d)\s*</div>.*?instance-row-date">([^<]+)</div>\s*<div class="instance-row-value">(.*?)</div>', h)}
+    endereco = txt(acha(r"(?s)Localiza\S+?</h2>\s*<div[^>]*>(.*?)</div>", h)) or None
+    partes = [x.strip() for x in (endereco or "").split(",")]
+    lat_lon = re.search(r"maps/embed/v1/place\?[^\"]*?q=(-?\d+\.\d+),(-?\d+\.\d+)", h)
+    areas = {}
+    for rotulo, valor in re.findall(r"(?s)<small>[ÁA]rea ([^<]+)</small>\s*<strong>([^<]+)</strong>", h):
+        if col := next((c for k, c in WEB_AREAS.items() if k in rotulo.lower()), None):
+            areas[col] = num_br(acha(r"([\d.]+(?:,\d+)?)", valor))
+    docs = [(txt(n), s if s.startswith("http") else "https:" + s) for s, n in re.findall(
+        r'(?s)<a class="d-block" href="([^"#]+)"[^>]*>(.*?)</a>', acha(r'(?s)class="mt-4 documents">(.*?)</div>\s*</div>', h) or "")]
+    docs += [(txt(n), orig + base64.b64decode(c).decode()) for c, n in re.findall(r'(?s)data-url="([^"]+)"[^>]*>(.*?)</a>', h)]
+    fotos = [u for u in dict.fromkeys(re.findall(rf'(?:src|href)="((?:https:)?//[^"]+/storage/batches/\w+/{lote}/[^"]+\.(?:png|jpe?g|webp))"', h))
+             if "_thumb" not in u]
+    lances = int(n) if (n := acha(r'title="Lances"></i>\s*(\d+)', info)) else None
+    judicial = tipo == "Judicial" if tipo else None
+    return {
+        "lote_id": lote, "leilao_codigo": campo("Leil.o"), "numero_lote": item.get("lote"),
+        "titulo": txt(acha(r"(?s)<h1[^>]*>(.*?)</h1>", h)) or item.get("titulo"), "status_lote": txt(acha(r'(?s)class="card-status[^"]*">(.*?)<', info)) or item.get("situacao"),
+        "modalidade": tipo, "judicial": judicial, "venda_direta": bool(tipo and re.search(r"(?i)venda direta", tipo)),
+        "descricao": linhas(acha(r"(?s)Descri\S+? do lote</h2>\s*<div[^>]*>(.*?)</div>", h)),
+        "processo": acha(f"({PROCESSO})", campo("Processo") or ""), "exequente": campo("Autor"), "executado": campo("R.u"),
+        "vara": campo("Vara"), "comarca": campo("Comarca"), "endereco": endereco,
+        "bairro": partes[-3] if len(partes) >= 4 else None, "cidade": partes[-2] if len(partes) >= 3 else None, "uf": partes[-1] if len(partes) >= 3 else None,
+        "latitude": float(lat_lon.group(1)) if lat_lon else None, "longitude": float(lat_lon.group(2)) if lat_lon else None,
+        "valor_avaliacao": num_br(acha(r"([\d.]+,\d{2})", campo("Valor de avalia..o") or "")), "incremento": num_br(acha(r"([\d.]+,\d{2})", campo("Incremento") or "")),
+        "maior_lance": num_br(acha(r"([\d.]+,\d{2})", campo("Valor atual") or "")) if lances else None, "qtd_lances": lances,
+        "visitas": inteiro(acha(r'title="Visualiza\S+?"></i>\s*(\d+)', info)),
+        "data_abertura_lances": data_br(acha(r"In.cio do leil.o: ([\d/]+ [\d:]+)", txt(h))),
+        "data_publicacao": data_br(acha(r"Data da publica..o: ([\d/]+ [\d:]+)", txt(h))),
+        **areas, **pracas({n: x[0] for n, x in pr.items()}, {n: x[1] for n, x in pr.items()}),
+        **colunas_documentos(docs), **colunas_fotos(fotos, orig)}
+
+
+# --- leilo.com.br ------------------------------------------------------------------------
+# Leilo é sobretudo de veículos. A busca pública (api.leilo.com.br/v1/lote/busca-elastic, tipo "Imoveis") devolve os
+# imóveis com valores das praças, datas, comissão, fotos e arquivos. A descrição e o edital só vêm pela conexão ao vivo
+# do site (socket.io, evento "get-elastic-response"), aberta uma vez para todos os lotes; se ela falhar, o lote entra
+# sem a descrição. O robots.txt pede para o robô da IA não entrar: escrito a partir de páginas salvas por ela no
+# navegador (16/12/2026), sem acesso do assistente ao site.
+
+LEILO_API = "https://api.leilo.com.br/v1"
+LEILO_FORA = {"AgPagamento", "Vendido", "Finalizado", "Cancelado", "Retirado", "Arrematado", "Encerrado"}
+
+
+def leilo_detalhes(veiculos: list[str]) -> dict:
+    """{veiUid: lote completo}, pedido pela conexão ao vivo do site, como a página do lote faz."""
+    try:
+        from websockets.sync.client import connect
+    except ImportError:
+        print("    sem a biblioteca websockets: os imóveis entram sem a descrição", flush=True)
+        return {}
+    out = {}
+    try:
+        with connect("wss://api.leilo.com.br/socket.io/?EIO=4&transport=websocket", origin="https://leilo.com.br",
+                     user_agent_header=UA, open_timeout=30) as ws:
+            ws.recv(timeout=30)                          # "0{...}": abertura
+            ws.send("40{}")
+            while not ws.recv(timeout=30).startswith("40"):
+                pass
+            for n, v in enumerate(veiculos):
+                ws.send(f'42{n}["get-elastic-response",{json.dumps({"veiUid": v})}]')
+                fim = time.time() + 30
+                while time.time() < fim:
+                    m = ws.recv(timeout=30)
+                    if m == "2":                         # sinal de vida do servidor
+                        ws.send("3")
+                    elif (r := re.match(rf"43{n}(\[.*)", m, re.S)):
+                        lote = (json.loads(r.group(1)) or [None])[0]
+                        if lote:
+                            out[v] = lote
+                        break
+                time.sleep(PAUSA)
+    except Exception as e:                               # a descrição é um extra: sem ela o lote ainda entra
+        print(f"    conexão ao vivo da Leilo falhou ({type(e).__name__}): {len(out)} de {len(veiculos)} descrições", flush=True)
+    return out
+
+
+def leilo_listar(s: Sessao) -> dict | None:
+    lotes, inicio = [], 0
+    while True:
+        pedido = {"from": inicio, "size": 100, "requisicoesBusca": [{"campo": "tipo", "tipo": "exata", "label": "Tipo", "valor": "Imoveis",
+                  "range": {"min": 0, "max": 0}, "itensSelecionadosMultiplaEscolha": [], "itensSelecionadosMarca": []}],
+                  "listaOrdenacao": [{"campo": "dataFim", "tipoCampo": "long", "tipoOrdenacao": "asc"}]}
+        pagina = json.loads(s.post(f"{LEILO_API}/lote/busca-elastic", pedido, {"Origin": "https://leilo.com.br"}) or "[]")
+        if not isinstance(pagina, list):
+            raise RuntimeError("a busca da Leilo mudou de formato: o leitor precisa ser revisto")
+        lotes += pagina
+        if len(pagina) < 100:
+            break
+        inicio += 100
+        time.sleep(PAUSA)
+    lotes = [x for x in lotes if x.get("tipo") == "Imoveis" and x.get("situacao") not in LEILO_FORA]
+    detalhes = leilo_detalhes([x["veiculo"]["id"] for x in lotes if (x.get("veiculo") or {}).get("id")])
+    return {s.url(f"/lote/{x['id']}/"): {"titulo": (x.get("nome") or "").strip(), "situacao": x.get("situacao"), "lote": x,
+                                         "_detalhe": detalhes.get((x.get("veiculo") or {}).get("id"))} for x in lotes} or None
+
+
+def leilo_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    x = {**item["lote"], **(item.pop("_detalhe", None) or {})}
+    leilao, valor = x.get("leilao") or {}, x.get("valor") or {}
+    lance = valor.get("lance") or {}
+    nome = (x.get("nome") or "").strip()
+    local = re.match(r"\s*([^/]+?)\s*/\s*([A-Za-z]{2})\b", nome)                 # "Montividiu/GO - Casa com 228,50 m²"
+    judicial = leilao.get("tipoUrl") == "judicial"
+    docs = [(a.get("descricao") or "Arquivo", a["url"]) for a in x.get("arquivos") or [] if a.get("url")]
+    if leilao.get("editalUrl"):
+        docs.insert(0, ("Edital", leilao["editalUrl"]))
+    primeira = data_utc(leilao.get("dataPrimeiraPraca") or leilao.get("data") or x.get("dataFim"))
+    segunda = data_utc(leilao.get("dataSegundaPraca"))
+    return {
+        "lote_id": x.get("id"), "numero_lote": str(x.get("numero") or "") or None, "titulo": nome, "leilao_id": leilao.get("id"),
+        "leilao_titulo": leilao.get("nome"), "status_lote": x.get("situacao"), "comitente": (x.get("comitente") or {}).get("nome"),
+        "descricao": re.sub(r"(?i)\b(im[óo]vel):(?=\S)", r"\1: ", linhas(x.get("descricao")) or nome),   # "Imóvel:Ocupado"
+        "cidade": local.group(1).title() if local else None, "uf": local.group(2).upper() if local else None,
+        "judicial": judicial or None, "modalidade": "Judicial" if judicial else None,
+        "incremento": valor.get("incremento") or None, "comissao_pct": valor.get("comissaoPorcentagem"),
+        "maior_lance": lance.get("valor") or None, "qtd_lances": lance.get("quantidade"),
+        "aceita_financiamento": x.get("permiteFinanciamento"),
+        "observacao": leilao.get("local") and f"Local do leilão: {leilao['local']} ({leilao.get('cidade') or ''})".replace(" ()", ""),
+        **pracas({1: primeira, 2: segunda}, {1: valor.get("minimo"), 2: valor.get("segundaPraca")}),
+        **colunas_documentos(docs), **colunas_fotos(x.get("fotosUrls") or [], orig), "_json": x}
+
+
+# --- capitalleiloes.com.br ---------------------------------------------------------------
+# Site em JSF (PrimeFaces). A página inicial lista os leilões (vara ou comitente, situação, datas); a do leilão
+# (detalhe-leilao.xhtml?seq=N) tem a tabela de lotes, as fotos e os documentos. Os valores (1ª e 2ª hasta, avaliação,
+# incremento, lance atual) só vêm quando se clica na lupa do lote: um pedido AJAX com o ViewState da página, na mesma
+# sessão. O lote não tem página própria: o link é o do leilão com "#lote<N>". O servidor declara UTF-8 mas pode mandar
+# Latin-1, por isso o texto é lido aqui e não pelo Sessao.get.
+# O robots.txt do site pede para o robô da IA não entrar: este leitor foi escrito a partir de páginas salvas por ela no
+# navegador (16/12/2026), sem acesso do assistente ao site.
+
+CAPITAL_FORA = r"(?i)encerrad|suspens|cancelad|arrematad|vendid|prejudicad|adiad|sustad|retirad"
+
+
+def capital_pedir(s: Sessao, caminho: str, dados: dict | None = None) -> str:
+    cab = {"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"} if dados else None
+    for t in range(3):
+        r = s.s.request("POST" if dados else "GET", s.url(caminho), data=dados, headers=cab, timeout=90)
+        if r.status_code == 200:
+            try:
+                return r.content.decode("utf-8")
+            except UnicodeDecodeError:
+                return r.content.decode("cp1252", errors="replace")
+        time.sleep((5, 20, 60)[t])
+    raise RuntimeError(f"{s.url(caminho)}: HTTP {r.status_code}")
+
+
+def capital_valores(h: str) -> dict:
+    return {txt(k): num_br(acha(r"([\d.]+,\d{2})", txt(v)))
+            for k, v in re.findall(r'(?s)class="ui-panelgrid-cell colLabel15">(.*?)</td>\s*<td[^>]*>(.*?)</td>', h)}
+
+
+def capital_listar(s: Sessao) -> dict | None:
+    inicial = capital_pedir(s, "/")
+    conferir(inicial, 'class="boxLeiloes"')
+    out = {}
+    for seq, b in re.findall(r'(?s)<a href="/public/detalhe-leilao\.xhtml\?seq=(\d+)" class="boxLeiloes">(.*?)</a>', inicial):
+        quem, situacao = txt(acha(r"(?s)<h1[^>]*>(.*?)</h1>", b)), txt(acha(r"(?s)<h2[^>]*>(.*?)</h2>", b))
+        if re.search(CAPITAL_FORA, situacao) or re.search(r"(?i)leil.o teste", txt(b)):
+            continue
+        caminho = f"/public/detalhe-leilao.xhtml?seq={seq}"
+        time.sleep(PAUSA)
+        h = capital_pedir(s, caminho)
+        estado = acha(r'name="javax\.faces\.ViewState"[^>]*value="([^"]+)"', h)
+        corpo = acha(r'(?s)id="formDetalheDadosLeilao:tableItemLeilao_data"[^>]*>(.*?)</tbody>', h)
+        if not estado or corpo is None:
+            raise RuntimeError(f"leilão sem a tabela de lotes: {s.url(caminho)}")
+        if (n := re.search(r"\(\d+ - (\d+) de (\d+),", h)) and n.group(1) != n.group(2):
+            print(f"    {s.url(caminho)}: o site diz {n.group(2)} lotes e mostra {n.group(1)}", flush=True)
+        docs = [(txt(n), u) for u, n in re.findall(r"(?s)window\.open\('([^']+\.pdf)'[^>]*>(.*?)</button>", h)]
+        fotos = re.findall(r'<img src="(https?://[^"]+/images/galeria/\d+/[^"?]+)"', h)
+        datas = {int(n): data_br(f"{d} {hr}") for n, d, hr in
+                 re.findall(r"(?s)<b>(\d)\S* Data:\s*</b>\s*(\d{2}/\d{2}/\d{4}).*?Hor\S+?:\s*</b>\s*(\d{1,2}:\d{2})", h)}
+        if not datas and (d := acha(r"(?s)<b>Data:\s*</b>\s*(\d{2}/\d{2}/\d{4})", h)):
+            datas = {1: data_br(d)}
+        local = txt(acha(r"(?s)<b>Local:\s*</b>(.*?)<", h)) or None
+        for linha in re.findall(r'(?s)<tr data-ri="\d+".*?</tr>', corpo):
+            celulas = [txt(c) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", linha)]
+            botao = acha(r'<button id="(formDetalheDadosLeilao:tableItemLeilao:\d+:\w+)"', linha)
+            if len(celulas) < 4 or not botao:
+                raise RuntimeError(f"linha de lote em formato novo: {s.url(caminho)}")
+            time.sleep(PAUSA)
+            resposta = capital_pedir(s, "/public/detalhe-leilao.xhtml", {
+                "javax.faces.partial.ajax": "true", "javax.faces.source": botao, "javax.faces.partial.execute": "@all",
+                "javax.faces.partial.render": "formDetalheDadosLeilao:dadosItemLeilao formBase:divBotoesBase",
+                botao: botao, "formDetalheDadosLeilao": "formDetalheDadosLeilao", "javax.faces.ViewState": estado})
+            docs_lote = [(txt(n), u) for u, n in re.findall(r"(?s)window\.open\('([^']+\.pdf)'[^>]*>(.*?)</button>", resposta)]
+            out[f"{s.url(caminho)}#lote{celulas[1]}"] = {
+                "titulo": celulas[2], "situacao": celulas[3], "leilao": seq, "quem": quem, "situacao_leilao": situacao,
+                "datas": datas, "local": local, "valores": capital_valores(resposta), "docs": docs_lote or docs,
+                "fotos": fotos, "_pedir": caminho}
+    return out or None
+
+
+def capital_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    v, quem = item["valores"], item["quem"]
+    valor = lambda rotulo: next((x for k, x in v.items() if re.search(rotulo, k, re.I)), None)
+    judicial = bool(re.search(r"(?i)\bvara\b|ju[íi]zo", quem))
+    direta = bool(re.search(r"(?i)venda direta", f"{quem} {item.get('situacao_leilao')}"))
+    local = re.findall(r"(?:,|\bEM)\s+([^,]+?)\s*-\s*([A-Z]{2})\b", item["titulo"])     # "..., ÁGUAS LINDAS DE GOIÁS-GO"
+    cidade, uf = (re.sub(r"^(?:AV(?:ENIDA)?\.?|RUA|ALAMEDA|ROD(?:OVIA)?\.?)\s+", "", local[-1][0].strip()).title().replace(" De ", " de ").replace(" Do ", " do ").replace(" Da ", " da "), local[-1][1]) if local else (None, None)
+    datas = {int(n): d for n, d in item["datas"].items()}
+    return {
+        "lote_id": f"{item['leilao']}-{url.rsplit('#lote', 1)[-1]}", "leilao_id": item["leilao"], "numero_lote": url.rsplit("#lote", 1)[-1],
+        "titulo": item["titulo"], "leilao_titulo": quem, "status_lote": item["situacao"], "descricao": item["titulo"],
+        "cidade": cidade, "uf": uf, "vara": quem if judicial else None, "comitente": None if judicial else re.sub(r"\s*#+.*", "", quem) or None,
+        "judicial": judicial or None, "modalidade": "Judicial" if judicial else "Venda Direta" if direta else None, "venda_direta": direta,
+        "valor_avaliacao": valor("avalia"), "incremento": valor("incremento"), "maior_lance": valor("lance atual"),
+        **pracas(datas, {1: valor("1. hasta"), 2: valor("2. hasta")}),
+        "observacao": item.get("local") and f"Local do leilão: {item['local']}",
+        **colunas_documentos(item["docs"]), **colunas_fotos(item["fotos"], orig),
+        "_pagina": f"<p>{html_lib.escape(quem)}</p><p>{html_lib.escape(item['titulo'])}</p>"}
+
+
 # Sites que repetem o catálogo de outro já lido: entram com o mesmo leitor e saem marcados em catalogo_repetido_de.
 REPETIDOS = {
     "pedrooliveiraleiloeiro.com.br": (sumare_listar, sumare_ler),
     "willianquencaleiloeiro.com.br": (sumare_listar, sumare_ler),
     "nordesteleiloes.com": (nordeste_listar, nordeste_ler),
     "deseulance.com.br": (deseulance_listar, deseulance_ler),
+    "ruamgotardoleiloes.com.br": (leilaoweb_listar, leilaoweb_ler),
 }
 
 SITES = {
@@ -572,8 +1117,18 @@ SITES = {
     "alanleiloeiro.lel.br": (alan_listar, alan_ler),
     "lancemaiorleiloes.com.br": (lancemaior_listar, lancemaior_ler),
     "coliseumleiloes.com.br": (coliseum_listar, coliseum_ler),
+    "batistaleiloes.com.br": (batista_listar, batista_ler),
+    "odarlicanezinleiloes.com.br": (odarli_listar, odarli_ler),
+    "fernandafreireleiloes.com.br": (leilaoweb_listar, leilaoweb_ler),
+    "lorranaleiloes.com.br": (leilaoweb_listar, leilaoweb_ler),
+    "leiloeiro.lel.br": (menegat_listar, menegat_ler),
+    "capitalleiloes.com.br": (capital_listar, capital_ler),
+    "leilaoonline.net": (leilaoonline_listar, leilaoonline_ler),
+    "webleiloes.com.br": (webleiloes_listar, webleiloes_ler),
+    "leilo.com.br": (leilo_listar, leilo_ler),
 }
 SITES.update(dict.fromkeys(("evaleiloes.com.br", "finattoleiloes.com.br", "mendesleiloes.com.br"), (evento_listar, evento_ler)))
 SITES.update(dict.fromkeys(("loteleiloes.com.br", "maleiloesro.com.br", "saleiloes.com.br", "superdiasleiloes.com.br"), (ivan_listar, ivan_ler)))
 SITES.update(dict.fromkeys(("fauthleiloes.com.br", "luizcampolina.com.br", "ghisimachadoleiloes.com.br"), (woo_listar, woo_ler)))
-SITES_COM_JSON = {"nordesteleiloes.com"}
+SITES_COM_JSON = {"nordesteleiloes.com", "batistaleiloes.com.br", "odarlicanezinleiloes.com.br", "fernandafreireleiloes.com.br",
+                  "lorranaleiloes.com.br", "ruamgotardoleiloes.com.br", "leiloeiro.lel.br", "webleiloes.com.br"}

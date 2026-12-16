@@ -197,7 +197,7 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 
 | Plataforma | Sites | Como lê | Situação |
 |---|---|---|---|
-| suporteleiloes | 71 | API JSON central (`api-v2.suporteleiloes.com.br`), site escolhido pelo cabeçalho Origin | pronto |
+| suporteleiloes | 77 | API JSON central (`api-v2.suporteleiloes.com.br`), site escolhido pelo cabeçalho Origin | pronto |
 | suaplataforma (Sua Plataforma de Leilão) | 64 | API JSON por site (`/ApiEngine/GetBusca` + `GetInfoLote` para a descrição; documentos da página do lote) | pronto |
 | soleon (SOLEON) | ~116 | HTML: `/lotes/imovel` (lista de imóveis; subtipo pela busca por categoria) → `/item/<id>/detalhes` | pronto |
 | leilaopro (Leilão Pro) | ~77 | HTML: `sitemap.leilao.xml` → página do leilão (JSON-LD com todos os lotes) → página do lote; e `/venda-direta`. Sem categoria no lote: imóvel pelo quadro "Localização / informações do imóvel" ou pelo título/descrição | pronto |
@@ -206,6 +206,7 @@ Lista de sites em `dados/leiloeiros_sites.csv` (976 domínios, da planilha limpa
 | superbid (lojas da Superbid Exchange) | 79 | loja do site em `siteconfig.superbid.net/<host>/style.config.json` → API pública `offer-query.superbid.net/offers` filtrada pela loja e por Imóveis | pronto |
 | bomvalor (Mercado Bomvalor) | 1 catálogo (18 domínios) | os sites "Desenvolvido por Bomvalor" mostram o mesmo catálogo: lido uma vez em `mercado.bomvalor.com.br` (busca de imóveis → JSON `sharedData` da página do lote) | pronto |
 | megaleiloes (Mega Leilões) | 1 catálogo (2 domínios) | HTML: `/imoveis?pagina=N` → página do lote (campos rotulados, praças, PDFs); megaleiloesms.com.br é espelho | pronto |
+| ares (sites em Supabase, "Ares") | 21 | a chave pública que o site manda ao navegador (no `/assets/index-*.js`) → tabela `public_lots` com o leilão, praças, fotos e documentos; leilões ocultos e de simulação ("(SIMULADO)") ficam de fora | pronto |
 
 **Só leilões abertos (padrão)** ou tudo com o histórico (`--incluir-encerrados`; a coluna
 `escopo_coleta` diz qual). Só imóveis (todos os tipos). Fotos, edital e matrícula: só os links.
@@ -238,6 +239,12 @@ Sites de um leiloeiro só, cada um com o seu sistema: plataforma `individuais` (
 não têm imóvel à venda também têm leitor: a coleta registra "nenhum imóvel à venda agora" e olha de novo na próxima vez.
 Sites que repetem o catálogo de outro já lido (`dados/leiloeiros_repetidos.csv`): alguns também são coletados, com a coluna
 `catalogo_repetido_de` preenchida. **Para contar imóveis, use só as linhas em que ela está vazia.**
+Batista Leilões (Firebase), Odarli Canezin (Supabase) e os sites LeilãoWeb (Fernanda Freire; Lorrana e Ruam Gotardo, com o
+catálogo da Nova Serrana) também usam a chave pública do site, lida do programa dele a cada coleta. leiloeiro.lel.br é um
+aplicativo sem chave; como o link direto do bem dá 404, `url_lote` é a ficha que o aplicativo lê.
+Sites cujo robots.txt pede para o robô da IA não entrar (Capital Leilões, Leilão Online, Web Leilões, Leilo e os próximos): o leitor foi escrito a partir
+de páginas salvas no navegador por ela, sem o assistente abrir o site. Capital: o lote não tem página própria, `url_lote`
+é o leilão com `#lote<N>`; os valores vêm do clique na lupa do lote (pedido AJAX do JSF).
 Sites sem leitor e o motivo de cada um: `dados/leiloeiros_sem_leitor.csv`.
 
 ```powershell

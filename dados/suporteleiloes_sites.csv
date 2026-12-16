@@ -75,3 +75,4 @@ leiloesgoias.com.br,https://www.buenoleiloes.com.br,1436,{site}/eventos/leilao/{
 marioricart.lel.br,https://www.ricartleiloes.com.br,145,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},MARIO MILTON BITTENCOURT RICART - JUCERJA 82/2000,RIO DE JANEIRO,outro/sem pista
 portaldosleiloes.com,http://portaldosleiloes.com.br,4533,{site}/lote/{id}-{slug},DOUGLAS RICHER E SILVA NASCIMENTO - JUCEAL 03/2023,NACIONAL,B (suporteleiloes)
 sandrasantosleiloes.com.br,https://www.sandraleiloeira.com.br,3627,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},PÂMELA DE SOUZA ALVES - JUCEES 083/2022 | SANDRA DE FATIMA SANTOS,NACIONAL,B (suporteleiloes)
+renannerisleiloeiro.com.br,https://www.renannerisleiloeiro.com.br,,{site}/eventos/leilao/{leilao_slug}/lote/{id}/{slug},RENAN NERIS DA SILVA - JUCEES 062/2017,"ESPÍRITO SANTO, MINAS GERAIS",B (suporteleiloes)

@@ -421,7 +421,7 @@ def sumare_ler(h: str, url: str, item: dict, orig: str) -> dict:
         **colunas_fotos([u.replace("/thumb/", "/") for u in re.findall(r'src="(https://[^"?]+/images/\d+/\d+/thumb/[^"?]+)', h)], orig), "_pagina": f"<p>{html_lib.escape(t)}</p>"}
 
 
-# --- Leilotech (19 sites com o mesmo sistema) --------------------------------------------
+# --- Leilotech (23 sites com o mesmo sistema) --------------------------------------------
 # A consulta interna do sistema só aceita pedidos assinados e não é usada. O que se lê é o resumo público em HTML que
 # cada página entrega (seção "v2-seo-snapshot"). Limites desse resumo: as listas mostram só os primeiros leilões
 # (até 12 cada), a descrição longa vem cortada ("...") e não há lance inicial nem data da 2ª praça (estão no edital).
@@ -493,7 +493,8 @@ LEILOTECH_SITES = (
     "topoleiloes.com.br", "abrantesleiloes.com", "alleiloes.com.br", "amleiloeiro.com.br", "arrematabem.com.br", "bringelleiloes.com.br",
     "gelsonleiloes.com.br", "jorgemarcoleiloes.com.br", "ksleiloes.com.br", "lancejusto.com.br", "mariaclariceleiloes.com.br", "newtonleiloes.com.br",
     "rdleiloes.com.br", "spencerleiloes.com.br", "tesouroleiloes.com.br", "tulioleiloes.com.br", "vargasepintoleiloes.com.br",
-    "vasconcelosleiloes.com.br", "vmleiloes.com.br")
+    "vasconcelosleiloes.com.br", "vmleiloes.com.br", "dsleiloes.com.br", "lbleiloes.com.br", "marquesleiloes.com.br",
+    "sfleiloes.com.br")
 
 
 # --- gpleiloes.com.br --------------------------------------------------------------------

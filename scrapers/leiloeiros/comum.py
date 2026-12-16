@@ -198,10 +198,11 @@ def modalidade_padronizada(linha: dict) -> str:
 
 def lote_de_teste(titulo: str | None) -> bool:
     """Lotes de demonstração dos sites ("Simulador de Leilão - Pratique!", "LEILÃO TESTE PARA DEMONSTRAÇÃO",
-    "LEILÃO SIMULAÇÃO", "comitente para teste")."""
+    "LEILÃO SIMULAÇÃO", "comitente para teste", "(SIMULADO) Sobrado...", "SIMULADO - NÃO PARTICIPE")."""
     return bool(re.search(r"\bsimula[çc][ãa]o\b(?! de financ)|\bfins de treinamento\b|^\W*treinamento\W*$|^\W*(?:teste\W*)+$|"
                           r"\bcomitente para teste\b|\bim[óo]vel teste\b|^\W*lorem ipsum\b|\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b|"
-                          r"\bleil[aã]o (de )?teste\b|\bpara demonstra[çc][ãa]o\b", titulo or "", re.I))
+                          r"\bleil[aã]o (de )?teste\b|\bpara demonstra[çc][ãa]o\b|\(simulad[oa]\)|^\W*(?:oculto\W+)?\(?simulad[oa]\b",
+                          titulo or "", re.I))
 
 
 # Imóvel pelo texto, para as plataformas sem categoria no lote.

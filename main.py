@@ -83,7 +83,7 @@ def main():
                                                  "leiloesjudiciais", "asta", "bomvalor", "megaleiloes", "superbid",
                                                  "roisoft", "leiloar", "baston", "softgt", "sishp", "leilovia", "msis", "hastapublica", "eleiloes", "leiloariasmart",
                                                  "portalzuk", "globoleiloes", "d1lance", "leje", "grupolance", "leilaovip",
-                                                 "leiloesrn", "boss", "blueintra", "individuais"],
+                                                 "leiloesrn", "boss", "blueintra", "ares", "individuais"],
                         help="Leiloeiros: plataforma a coletar (um leitor por plataforma)")
     parser.add_argument("--sites", type=str,
                         help="Leiloeiros: só estes domínios, separados por vírgula (teste)")
@@ -111,7 +111,7 @@ def main():
                    "d1lance": "D1LanceColetor", "leje": "LejeColetor",
                    "grupolance": "GrupoLanceColetor", "leilaovip": "LeilaoVipColetor",
                    "leiloesrn": "LeiloesRNColetor", "boss": "BossColetor",
-                   "blueintra": "BlueintraColetor",
+                   "blueintra": "BlueintraColetor", "ares": "AresColetor",
                    "individuais": "IndividuaisColetor"}[args.plataforma]
         dominios = [d.strip() for d in args.sites.split(",") if d.strip()] if args.sites else None
         if args.descobrir:

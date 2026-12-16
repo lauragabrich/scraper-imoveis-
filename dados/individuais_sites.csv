@@ -87,3 +87,17 @@ superdiasleiloes.com.br,https://www.superdiasleiloes.com.br,JOSÉ LUÍS GONÇALV
 fauthleiloes.com.br,https://fauthleiloes.com.br,ANTÔNIO CARLOS FAUTH - JUCISRS 136/1997,RIO GRANDE DO SUL,wordpress (site proprio)
 luizcampolina.com.br,https://luizcampolina.com.br,LUIZ WASHINGTON CAMPOLINA SANTOS - JUCEMG 96/1982,MINAS GERAIS,wordpress (site proprio)
 ghisimachadoleiloes.com.br,https://www.ghisimachadoleiloes.com.br,MARCO ANTÔNIO GHISI MACHADO - MATR.AARC 304,SANTA CATARINA,wordpress (site proprio)
+batistaleiloes.com.br,https://www.batistaleiloes.com.br,ALEXSANDRO BATISTA - JUCESP 1097,SÃO PAULO,firebase
+odarlicanezinleiloes.com.br,https://www.odarlicanezinleiloes.com.br,ODARLI CANEZIN - JUCEPAR 640/2000,PARANÁ,supabase
+fernandafreireleiloes.com.br,https://fernandafreireleiloes.com.br,FERNANDA JOSE DA SILVA FREIRE - JUCERJA 276/2021,RIO DE JANEIRO,leilaoweb
+lorranaleiloes.com.br,https://www.lorranaleiloes.com.br,LORRANA RAMOS MENDES GOTARDO - JUCEMG 1425/2025,MINAS GERAIS,leilaoweb
+ruamgotardoleiloes.com.br,https://www.ruamgotardoleiloes.com.br,RUAM CARLOS CHAVES GOTARDO - JUCEES 084/2022,ESPÍRITO SANTO,leilaoweb
+leiloeiro.lel.br,https://leiloeiro.lel.br,ANDRÉ SOARES MENEGAT - JUCISRS 145/1998,RIO GRANDE DO SUL,ionic /app/v1
+dsleiloes.com.br,https://dsleiloes.com.br,DEYSE SCHEERER PIERNOZKA KULTZ - JUCEPAR 19/310-L/2019,PARANÁ,D (leilotech)
+lbleiloes.com.br,https://lbleiloes.com.br,LUIZ BARBOSA DE LIMA JUNIOR - JUCEMS 090/2024,"NACIONAL, PARANÁ",D (leilotech)
+marquesleiloes.com.br,https://marquesleiloes.com.br,ADYEL MARQUES DE PAULA - JUCEPAR 14/261-L/2014,PARANÁ,D (leilotech)
+sfleiloes.com.br,https://sfleiloes.com.br,SIDNEY BELARMINO FERREIRA JUNIOR - JUCEPAR 19/309-L /2019,"PARANÁ, RIO GRANDE DO SUL, NACIONAL",D (leilotech)
+capitalleiloes.com.br,https://www.capitalleiloes.com.br,ADRIANO DE SOUZA CARDOSO - JCDF 33/2004,DISTRITO FEDERAL,jsf primefaces
+leilaoonline.net,https://www.leilaoonline.com.br,RICARDO MIRANDA DE SOUZA - JUCESP 1337,SÃO PAULO,mesmo sistema da Rossi
+webleiloes.com.br,https://www.webleiloes.com.br,TIAGO TESSLER BLECHER - MATR. 19/2022,"NACIONAL, RIO GRANDE DO SUL",flexauction
+leilo.com.br,https://leilo.com.br,"SÉRGIO FLEURY BATISTA - JUCIS 150/2022 | FELIPE GUIMARÃES CARRIJO - JUCEA 017/2012","DISTRITO FEDERAL, NACIONAL, PARÁ",api.leilo.com.br + socket.io

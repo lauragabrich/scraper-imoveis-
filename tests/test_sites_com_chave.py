@@ -1,0 +1,415 @@
+"""
+Testes, sem rede, dos leitores de sites que usam a chave pública que mandam ao navegador: plataforma Ares (Supabase),
+Batista Leilões (Firebase), Odarli Canezin (Supabase), LeilãoWeb (Fernanda Freire) e leiloeiro.lel.br (aplicativo, sem
+chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online, Web Leilões e Leilo: trechos das páginas que ela salvou no navegador.
+
+    python -m tests.test_sites_com_chave
+"""
+import json
+import sys
+
+sys.path.insert(0, ".")
+from scrapers.leiloeiros import ares, individuais
+from scrapers.leiloeiros.comum import COLUNAS, lote_de_teste
+from scrapers.leiloeiros import sites_individuais_5
+from scrapers.leiloeiros.sites_individuais_5 import batista_ler, firestore, leilaoweb_ler, menegat_ler, odarli_ler
+
+ARES_SITE = {"dominio": "picellileiloes.com.br", "origin": "https://www.picellileiloes.com.br",
+             "leiloeiros": "JOEL AUGUSTO PICELLI FILHO", "estados": "MINAS GERAIS"}
+ARES_LOTE = {
+    "id": "a1", "slug": "apartamento-com-4428m", "lot_number": "12", "status": "aberto",
+    "title": "Apartamento com 44,28m² | Vaga de Garagem | Residencial Arnaldo Mazon",
+    "description": "<p>Apartamento nº 12, com área privativa de 44,28m², matrícula 12.345 do CRI de Uberlândia.</p>",
+    "evaluation_value": 90000, "bid_increment": 500, "commission_percentage": 5, "bid_count": 0,
+    "allows_installment": True, "max_installments": 30, "min_installment_percentage": 25,
+    "judicial_process_number": "5001234-12.2023.8.13.0702", "judicial_court": "2ª Vara Cível de Uberlândia",
+    "categories": {"name": "Imóveis"}, "subcategories": {"name": "Apartamento"},
+    "cities": {"name": "Uberlândia"}, "states": {"code": "MG"},
+    "lot_phases": [{"phase_order": 1, "start_date": "2026-12-01T13:00:00+00:00", "end_date": "2027-01-08T18:40:00+00:00",
+                    "initial_value": 90000},
+                   {"phase_order": 2, "start_date": "2027-01-08T18:40:00+00:00", "end_date": "2027-02-04T18:40:00+00:00",
+                    "initial_value": 50384}],
+    "lot_images": [{"image_url": "https://api.x/2.jpg", "display_order": 2}, {"image_url": "https://api.x/1.jpg", "display_order": 1}],
+    "lot_documents": [{"title": "Edital", "document_type": "edital", "file_url": "https://api.x/edital.pdf"},
+                      {"title": "Matrícula", "document_type": "matricula", "file_url": "https://api.x/mat.pdf"}],
+    "auctions": {"id": "l1", "code": "000043", "slug": "leilao-judicial-tjmg", "title": "Leilão Judicial TJMG",
+                 "status": "aberto", "auction_type": "Judicial", "sellers": {"name": "TJMG"}},
+}
+
+
+def test_ares():
+    x = ares.linha_do_lote(ARES_LOTE, ARES_SITE)
+    assert set(x) == set(COLUNAS)
+    assert ares.e_imovel(ARES_LOTE)
+    assert x["url_lote"] == "https://www.picellileiloes.com.br/lote/apartamento-com-4428m"
+    assert x["url_leilao"] == "https://www.picellileiloes.com.br/leilao/leilao-judicial-tjmg"
+    assert x["judicial"] is True and x["modalidade"] == "Judicial"
+    assert x["data_1_praca"] == "2027-01-08T15:40:00" and x["data_encerramento"] == "2027-02-04T15:40:00"   # UTC -> Brasília
+    assert (x["lance_inicial_1"], x["lance_inicial_2"]) == (90000, 50384)
+    assert x["fotos"] == "https://api.x/1.jpg | https://api.x/2.jpg" and x["qtd_fotos"] == 2
+    assert x["url_edital"].endswith("edital.pdf") and x["url_matricula"].endswith("mat.pdf")
+    assert (x["cidade"], x["uf"], x["vara"], x["comitente"]) == ("Uberlândia", "MG", "2ª Vara Cível de Uberlândia", "TJMG")
+    assert x["parcelas_max"] == 30 and x["entrada_min_pct"] == 25
+    assert ares.lote_aberto(x, "2027-01-20") and not ares.lote_aberto(x, "2027-02-05")
+
+
+def test_ares_categoria_e_simulacao():
+    assert not ares.e_imovel({"title": "Trator", "categories": {"name": "Máquinas"}})
+    assert ares.e_imovel({"title": "Casa com 3 quartos em Lins", "categories": {"name": "Outros"}})
+    # o Big Leilão tem leilões ocultos de simulação, que não entram
+    assert lote_de_teste("(SIMULADO) Sobrado, Limão, São Paulo/SP")
+    assert lote_de_teste("OCULTO - (SIMULADO) 701ª HASTA PUBLICA UNIFICADA TRT 2ª REGIÃO")
+    assert not lote_de_teste("Simulação de financiamento disponível")
+
+
+def _fs(v):
+    """Valor comum -> formato do Firestore (o inverso de `firestore`)."""
+    if isinstance(v, dict):
+        return {"mapValue": {"fields": {k: _fs(x) for k, x in v.items()}}}
+    if isinstance(v, list):
+        return {"arrayValue": {"values": [_fs(x) for x in v]}}
+    if isinstance(v, int):
+        return {"integerValue": str(v)}
+    return {"nullValue": None} if v is None else {"stringValue": v}
+
+
+BATISTA_SITE = {"dominio": "batistaleiloes.com.br", "origin": "https://www.batistaleiloes.com.br"}
+BATISTA_LOTE = {"id": "ccrT4", "auctionId": "wl6Ry", "number": "1", "status": "scheduled", "category": "Imóveis",
+                "title": "Leilão de Imóvel no Residencial Nova Bandeirante em Campinas/SP", "city": "Campinas", "state": "SP",
+                "bidCount": 0, "currentBid": None,
+                "phases": [{"label": "Segundo leilão", "startsAt": "2027-04-09T20:00:00Z", "endsAt": "2027-05-10T20:00:00Z", "value": 288000},
+                           {"label": "Primeiro leilão", "startsAt": "2027-04-05T20:00:00Z", "endsAt": "2027-04-09T20:00:00Z", "value": 480000}]}
+BATISTA_LEILAO = {"fields": {k: _fs(v) for k, v in {
+    "id": "wl6Ry", "type": "judicial", "status": "scheduled", "title": "Leilão de Imóvel em Campinas",
+    "processNumber": "0003092-88.2024.8.26.0084", "sellerOrCourt": "2ª Vara Cível do Foro Regional de Vila Mimosa",
+    "commissionPercent": 5, "updatedByEmail": "alguem@exemplo.com",
+    "description": "<p><strong>BEM</strong> – UM TERRENO designado por Lote 26 da Quadra F, com área de 275,00m², "
+                   "Matrícula 150.557 do 3º CRI de Campinas/SP.</p>",
+    "documents": [{"title": "Edital do leilão", "type": "edital", "fileUrl": "https://fb/edital.pdf"},
+                  {"title": "Condições Gerais", "type": "condicoes_gerais", "fileUrl": "https://fb/cond.pdf"}],
+}.items()}}
+
+
+def test_batista():
+    assert firestore(_fs({"a": [1, "b", None]})) == {"a": [1, "b", None]}
+    item = {"titulo": BATISTA_LOTE["title"], "situacao": "scheduled", "_lote": dict(BATISTA_LOTE)}
+    x = individuais.ler_lote(BATISTA_SITE, "https://www.batistaleiloes.com.br/lotes/ccrT4", json.dumps(BATISTA_LEILAO), item)
+    assert set(x) == set(COLUNAS)
+    assert x["url_leilao"] == "https://www.batistaleiloes.com.br/leiloes/wl6Ry"
+    assert x["judicial"] is True and x["processo"] == "0003092-88.2024.8.26.0084"
+    assert x["vara"] == "2ª Vara Cível do Foro Regional de Vila Mimosa"
+    assert (x["data_1_praca"], x["data_2_praca"], x["data_encerramento"]) == \
+        ("2027-04-05T17:00:00", "2027-04-09T17:00:00", "2027-05-10T17:00:00")
+    assert (x["lance_inicial_1"], x["lance_inicial_2"]) == (480000, 288000)
+    assert x["url_edital"] == "https://fb/edital.pdf" and x["outros_documentos"] == "https://fb/cond.pdf"
+    assert x["matricula_texto"] == "150557"
+    assert "alguem@exemplo.com" not in x["json_original"]          # quem editou a ficha não vai para a base
+    assert batista_ler("{}", "u", {"_lote": dict(BATISTA_LOTE)}, "o") is None
+
+
+ODARLI = {"id": 1, "title": "Apartamento residencial 301", "subtitle": "CONDOMÍNIO EDIFICIO SÃO LUIZ",
+          "edital_number": "0000312-86.2022.8.16.0194", "status": "upcoming",
+          "description": "Apartamento de número 301, com área útil de 79,00m², situado na Rua Desembargador Westphalen, 339, Centro.",
+          "start_date": "2027-01-15T13:00:00+00:00", "end_date": "2027-01-15T17:00:00+00:00",
+          "images": ["https://sb/foto.jpg"], "meet_url": "https://meet.google.com/abc",
+          "attachments": [{"url": "https://sb/edital.pdf", "name": "EDITAL DE LEILÃO PÚBLICO.pdf"}]}
+
+
+def test_odarli():
+    x = individuais.ler_lote({"dominio": "odarlicanezinleiloes.com.br", "origin": "https://www.odarlicanezinleiloes.com.br"},
+                             "https://www.odarlicanezinleiloes.com.br/leilao/1", json.dumps([ODARLI]), {"titulo": ODARLI["title"]})
+    assert set(x) == set(COLUNAS)
+    assert x["titulo"] == "Apartamento residencial 301 - CONDOMÍNIO EDIFICIO SÃO LUIZ"
+    assert x["processo"] == "0000312-86.2022.8.16.0194" and x["judicial"] is True
+    assert x["data_1_praca"] == "2027-01-15T10:00:00" and x["data_encerramento"] == "2027-01-15T14:00:00"
+    assert x["url_edital"] == "https://sb/edital.pdf" and x["qtd_fotos"] == 1
+    assert "meet.google" not in x["json_original"]
+    assert odarli_ler("[]", "u", {}, "o") is None
+
+
+FF_LEILAO = {"id": 125, "nome": "TRIBUNAL DE JUSTIÇA - RJ", "titulo": "Condomínio Residencial Rocha Sobrinho",
+             "status": "Aberto", "tipo": "JUDICIAL", "comissao": 5.0, "lanceParcelado": True,
+             "configuracaoParcela": {"minimoEntrada": 25, "maximoParcelas": 30},
+             "pracas": [{"numeroPraca": 2, "lanceInicial": 87000.0, "dataExecucao": "2026-12-18T18:00:00Z"},
+                        {"numeroPraca": 1, "lanceInicial": 174000.0, "dataExecucao": "2026-12-17T18:00:00Z"}]}
+FF_LOTE = {"succeeded": True, "data": {
+    "loteId": 3, "leilaoId": 125, "numeroLote": 1, "judicial": True,
+    "descricao": "Condomínio Residencial Rocha Sobrinho - Casa nº 20, Cubango, Niterói/RJ",
+    "descricaoDetalhada": "<p>DESCRIÇÃO DO IMÓVEL: Casa nº 20, com área privativa real de 58,26 m², dois quartos, "
+                          "objeto da Matrícula nº 20.666.</p>",
+    "status": {"descricao": "Aberto"}, "categoria": {"descricao": "Casas"},
+    "valorAvaliacao": 174000.0, "valorIncremento": 1000.0,
+    "pracasValorLanceInicial": [{"numeroPraca": 1, "valorLanceInicial": 174000.0}, {"numeroPraca": 2, "valorLanceInicial": 87000.0}],
+    "loteJudicial": {"numProcesso": "0015353-79.2017.8.19.0002", "vara": None},
+    "local": {"endereco": {"logradouro": "Rua Retiro Saudoso", "numero": "37", "bairro": "Cubango", "cidade": "Niterói",
+                           "estado": "RJ", "cep": "24140-170"}},
+    "tipoLote": {"descricao": "Desocupado"},
+    "campos": [{"loteCampo": {"descricao": "UF"}, "valor": "R$ **********"}],
+    "fotos": [{"arquivo": {"url": "https://do/fotos-lotes/a.jpg"}}],
+    "anexos": [{"nome": "Edital", "arquivo": {"url": "https://do/docs-lotes/e.pdf"}},
+               {"nome": "RGI", "arquivo": {"url": "https://do/docs-lotes/r.pdf"}}]}}
+
+
+def test_leilaoweb():
+    site = {"dominio": "fernandafreireleiloes.com.br", "origin": "https://fernandafreireleiloes.com.br"}
+    x = individuais.ler_lote(site, "https://fernandafreireleiloes.com.br/lote/3", json.dumps(FF_LOTE),
+                             {"titulo": "Casa", "situacao": "Aberto", "_leilao": dict(FF_LEILAO)})
+    assert set(x) == set(COLUNAS)
+    assert x["url_leilao"] == "https://fernandafreireleiloes.com.br/lotes/125" and x["judicial"] is True
+    assert (x["data_1_praca"], x["data_2_praca"]) == ("2026-12-17T15:00:00", "2026-12-18T15:00:00")
+    assert (x["lance_inicial_1"], x["lance_inicial_2"]) == (174000.0, 87000.0)
+    assert (x["cidade"], x["uf"], x["bairro"], x["cep"]) == ("Niterói", "RJ", "Cubango", "24140-170")
+    assert x["ocupado"] is False and x["comitente"] == "TRIBUNAL DE JUSTIÇA - RJ"
+    assert (x["parcelas_max"], x["entrada_min_pct"], x["comissao_pct"]) == (30, 25, 5.0)
+    assert x["url_edital"].endswith("e.pdf") and x["url_matricula"].endswith("r.pdf")   # "RGI" é a matrícula
+    assert "**********" not in x["json_original"]                                      # campos mascarados ficam fora
+    assert leilaoweb_ler("{}", "u", {}, "o") is None
+
+
+MENEGAT = {"status": True, "item": {
+    "id": "14163", "edital": "10219", "numeroProcesso": "5006032-61.2020.8.21.0005",
+    "descricao": "BOX nº 42, com área privativa 11,64 m², localizado no EDIFÍCIO RESIDENCIAL STEFÂNIA, sito à "
+                 "RUA STEFÂNIA PASQUALLI EDER nº 331, bairro Cidade Alta, Bento Gonçalves.",
+    "observacao": "", "data": "2027-02-25", "hora": "16:00", "data2": "2027-03-11", "data3": "", "data4": "",
+    "lanceSugerido": "26190.00", "avaliacao": "52380.00", "ultimoLance": None, "tipoEdital": "JUDICIAL ON-LINE",
+    "tipoItem": "IMOVEIS", "exequente": "Município de Bento Gonçalves / RS", "executado": "Stefania Ltda",
+    "vara": "1ª Vara Cível de Bento Gonçalves", "dhEncerramento": "2027-02-25 16:00",
+    "dtExpEdital": "14 de dezembro de 2026.", "linkPdf": "Editais 2026 12 14.pdf", "fotos": ["10219_001.jpg"]}}
+
+
+def test_menegat():
+    site = {"dominio": "leiloeiro.lel.br", "origin": "https://leiloeiro.lel.br"}
+    url = "https://leiloeiro.lel.br/app/v1/TLeilao.php?svc=GetItem&id=14163"
+    x = individuais.ler_lote(site, url, json.dumps(MENEGAT), {"titulo": MENEGAT["item"]["descricao"]})
+    assert set(x) == set(COLUNAS)
+    assert x["judicial"] is True and x["processo"] == "5006032-61.2020.8.21.0005"
+    assert (x["data_1_praca"], x["data_2_praca"], x["data_encerramento"]) == \
+        ("2027-02-25T16:00:00", "2027-03-11T16:00:00", "2027-03-11T16:00:00")
+    assert x["valor_avaliacao"] == 52380.0 and x["lance_inicial_atual"] == 26190.0 and x["lance_inicial_1"] is None
+    assert x["url_edital"] == "https://leiloeiro.s3-sa-east-1.amazonaws.com/editais/Editais%202026%2012%2014.pdf"
+    assert x["fotos"] == "https://leiloeiro.s3-sa-east-1.amazonaws.com/imgEditais/10219_001.jpg"
+    assert x["data_publicacao"] == "2026-12-14T00:00:00"
+    extra = dict(MENEGAT["item"], tipoEdital="EXTRAJUDICIAL ON-LINE", exequente="Comitente vendedora: Fulana")
+    y = menegat_ler(json.dumps({"item": extra}), url, {}, site["origin"])
+    assert y["judicial"] is False and y["comitente"] == "Fulana" and y["exequente"] is None
+    assert menegat_ler('{"status": true}', url, {}, "o") is None
+
+
+CAPITAL_INICIAL = """
+<a href="/public/detalhe-leilao.xhtml?seq=1606" class="boxLeiloes"><h1>5ª VARA CÍVEL DE BRASÍLIA-DF</h1>
+<h2>Online<br />ENCERRADO</h2><span class="descricao">APTO Nº 201</span></a>
+<a href="/public/detalhe-leilao.xhtml?seq=1610" class="boxLeiloes"><h1>12ª VARA CÍVEL DE BRASÍLIA-DF</h1>
+<h2>Online<br />ABERTO PARA LANCES</h2><span class="descricao">UMA GLEBA</span></a>
+<a href="/public/detalhe-leilao.xhtml?seq=1521" class="boxLeiloes"><h1>LEILÃO TESTE PARA INICIANTES</h1>
+<h2>Online<br />ABERTO PARA LANCES</h2><span class="descricao">LEILÃO TESTE PARA INICIANTES</span></a>"""
+CAPITAL_LEILAO = """<li><img src="https://www.capitalleiloes.com.br/images/galeria/1610/F-1.jpg" alt="x" /></li>
+<span class="descricaoDetalhes"><b>1º Data: </b>01/02/2027 <b>Horário: </b>14:00 <b>2º Data: </b>04/02/2027
+<b>Horário: </b>14:00 <b>Local: </b>ELETRÔNICO</span>
+<tbody id="formDetalheDadosLeilao:tableItemLeilao_data" class="x"><tr data-ri="0" class="x" role="row"><td>foto</td><td>1</td>
+<td>UMA GLEBA DE TERRAS COM ÁREA DE 66 HECTARES EM CARMO DO PARANAÍBA-MG</td><td>1ª Hasta - Aberto para lances</td>
+<td><button id="formDetalheDadosLeilao:tableItemLeilao:0:j_idt121" name="b"></button></td></tr></tbody>
+<span class="ui-paginator-current">(1 - 1 de 1, Página: 1/1)</span>
+<input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:0" value="-65:82" />"""
+CAPITAL_LOTE = """<partial-response><changes><update id="formDetalheDadosLeilao:dadosItemLeilao"><![CDATA[
+<td role="gridcell" class="ui-panelgrid-cell colLabel15">Valor 1ª Hasta</td><td role="gridcell" class="x">R$ 2.329.000,00</td>
+<td role="gridcell" class="ui-panelgrid-cell colLabel15">Valor 2ª Hasta</td><td role="gridcell" class="x">R$ 1.863.200,00</td>
+<td role="gridcell" class="ui-panelgrid-cell colLabel15">Valor Incremento</td><td role="gridcell" class="x">R$ 20.000,00</td>
+<td role="gridcell" class="ui-panelgrid-cell colLabel15">Lance atual</td><td role="gridcell" class="x">R$ 0,00</td>
+<td role="gridcell" class="ui-panelgrid-cell colLabel15">Valor Avaliação</td><td role="gridcell" class="x">R$ 2.329.000,00</td>
+]]></update><update id="formBase:divBotoesBase"><![CDATA[
+<button class="botaoSlide" id="edital" onclick="window.open('https://www.capitalleiloes.com.br/docs-leilao/edital/1610/edital.pdf', '_blank');">Edital</button>
+<button class="botaoSlide" id="laudo" onclick="window.open('https://www.capitalleiloes.com.br/docs-leilao/laudo/1610/laudo.pdf', '_blank');">Laudo de Avaliação</button>
+]]></update></changes></partial-response>"""
+
+
+def test_capital():
+    pedidos = []
+
+    class Resposta:
+        status_code = 200
+
+        def __init__(self, texto, cp1252=False):
+            self.content = texto.encode("cp1252" if cp1252 else "utf-8")
+
+    class Rede:
+        def request(self, metodo, url, data=None, headers=None, timeout=None):
+            pedidos.append((metodo, url, data))
+            if metodo == "POST":
+                assert data["javax.faces.ViewState"] == "-65:82" and data["javax.faces.source"].endswith(":0:j_idt121")
+                return Resposta(CAPITAL_LOTE)
+            return Resposta(CAPITAL_LEILAO if "seq=1610" in url else CAPITAL_INICIAL, cp1252=True)   # o site manda Latin-1
+
+    origem = "https://www.capitalleiloes.com.br"
+    sessao = individuais.Sessao(origem)
+    sessao.s = Rede()
+    pausa, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, lambda s: None
+    try:
+        lista = sites_individuais_5.capital_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = pausa
+    url = origem + "/public/detalhe-leilao.xhtml?seq=1610#lote1"
+    assert list(lista) == [url] and [p[0] for p in pedidos] == ["GET", "GET", "POST"]      # encerrado e teste ficam fora
+    item = lista[url]
+    item.pop("_pedir")
+    x = individuais.ler_lote({"dominio": "capitalleiloes.com.br", "origin": origem}, url, CAPITAL_LEILAO, item)
+    assert set(x) == set(COLUNAS)
+    assert x["titulo"].startswith("UMA GLEBA") and (x["cidade"], x["uf"]) == ("Carmo do Paranaíba", "MG")
+    assert x["vara"] == "12ª VARA CÍVEL DE BRASÍLIA-DF" and x["judicial"] is True and x["modalidade"] == "Judicial"
+    assert (x["lance_inicial_1"], x["lance_inicial_2"], x["valor_avaliacao"], x["incremento"]) == (2329000.0, 1863200.0, 2329000.0, 20000.0)
+    assert (x["data_1_praca"], x["data_2_praca"]) == ("2027-02-01T14:00:00", "2027-02-04T14:00:00")
+    assert x["url_edital"] == "https://www.capitalleiloes.com.br/docs-leilao/edital/1610/edital.pdf"
+    assert x["outros_documentos"].endswith("/laudo/1610/laudo.pdf") and x["qtd_fotos"] == 1
+
+
+LEILAOONLINE_LOTE = """<title>Leilão Online - Imóvel Desocupado com área construída de 531,60m²</title>
+<img class="bgbox-img" src="https://d28xqrwjppyqsb.cloudfront.net/img/leiloes/4741/lotes/336438/0.png"
+ alt="Imóvel Desocupado com área construída de 531,60m² em Leme/SP" title="x">
+<p>Lote 1 x Imóvel Desocupado com área construída de 531,60m² em Leme/SP</p><p>Anterior Próximo Aguardando Restando: dia(s)</p>
+<p>Lance inicial R$ 500.000,00 Visitas 322 Último lance R$ - Lances 0 Usuário</p>
+<a href="https://www.leilaoonline.com.br/leilao/detalhe/4741">Visualizar lotes</a>
+<h3>Especificações</h3><p>Leme - SP. Bairro Cidade Jardim. Rua Professor Mario Zini nº 16. Imóvel com área construída de 531,60m².
+Matrícula: 14022 - Registro de Imóveis da Comarca de Leme - SP. Imóvel desocupado. Lance mínimo: R$ 630.000,00
+PROPOSTA CONDICIONADA A APROVAÇÃO DO VENDEDOR CONDIÇÃO DE PAGAMENTO: A vista.</p>
+<h3>Últimos lances</h3><p>Nenhum lance foi dado para este lote.</p><p>Data: 22.12.2026 às 15:00 Local: Online</p>"""
+
+
+def test_leilaoonline():
+    lista = individuais.Sessao("https://www.leilaoonline.com.br")
+    lista.get = lambda caminho, params=None, **k: (
+        '<a href="LeilaoPorCategoria/2">x</a><a href="https://www.leilaoonline.com.br/lote/detalhe/336438/imovel-leme">a</a>'
+        '<a href="https://www.leilaoonline.com.br/lote/detalhe/336438">b</a>')
+    url = "https://www.leilaoonline.com.br/lote/detalhe/336438"
+    assert sites_individuais_5.leilaoonline_listar(lista) == {url: {}}
+    lista.get = lambda caminho, params=None, **k: "LeilaoPorCategoria No momento não existem lotes em andamento nessa categoria."
+    assert sites_individuais_5.leilaoonline_listar(lista) is None
+    x = individuais.ler_lote({"dominio": "leilaoonline.net", "origin": "https://www.leilaoonline.com.br"}, url, LEILAOONLINE_LOTE, {})
+    assert set(x) == set(COLUNAS)
+    assert x["titulo"] == "Imóvel Desocupado com área construída de 531,60m² em Leme/SP" and (x["cidade"], x["uf"]) == ("Leme", "SP")
+    assert (x["lote_id"], x["leilao_id"], x["lance_inicial_1"], x["data_1_praca"]) == ("336438", "4741", 500000.0, "2026-12-22T15:00:00")
+    assert x["lance_condicional"] is True and x["matricula_texto"] == "14022" and x["ocupado"] is False
+
+
+WEB_LISTA = """<b>1-1</b> de <b>181</b> itens. <div class="card-item col-sm-12" data-key="26126"><div class="card card-batch mb-4">
+<a class="card-title stretched-link" href="/imoveis/apartamentos/sp/sao-paulo/apartamento-51m2-jardim-wanda-sao-paulo-sp-26126"
+ title="x" data-pjax="0">Apartamento, 51m², Jardim Wanda, São Paulo/SP</a>
+<a class="card-batch-id" href="/x" data-pjax="0">26126 · Lote 1</a></div></div>"""
+WEB_LOTE = """<h1 class="product-title">Apartamento, 51m², Jardim Wanda, São Paulo/SP</h1>
+<a href="https://webleiloes.com.br/storage/batches/d2/26126/9a40.png"><img src="https://webleiloes.com.br/storage/batches/d2/26126/9a40_thumb.png"></a>
+<img src="https://webleiloes.com.br/storage/batches/aa/99999/outro.png">
+<ul class="attrs"><li><span class="txt"><small>Área útil</small><strong>57,00 m2</strong></span></li>
+<li><span class="txt"><small>Área total</small><strong>60,00 m2</strong></span></li></ul>
+<div class="product-info"> <span class="product-card-type"> <a href="/leiloes/judiciais">Judicial</a></span>
+<span class="card-status open badge">Aberto para lances</span> </div> <div class="mt-4">
+<span><i class="far fa-eye" title="Visualizações"></i> 3147</span> <span class="ml-3"><i class="fas fa-gavel" title="Lances"></i> 0</span>
+<button class="compare-toggle"></button></div>
+<div class="product-detail"> Valor atual <span class="fs-rem-lg"> R$ 278.253,22</span> </div>
+<div class="product-detail"> Incremento <span>R$ 3.000,00</span> </div>
+<div class="product-detail"> Valor de avaliação <span style="x"> R$ 278.253,22</span> </div>
+<b>Início do leilão: 15/12/2026 14:00</b>
+<div class="instance-row active"> <div class="instance-row-icon"> 1 </div> <div class="instance-row-body">
+<div class="instance-row-label">Encerramento 1ª praça</div> <div class="instance-row-date">18/12/2026 14:00 </div>
+<div class="instance-row-value"> R$ 278.253,22 <span>(Valor inicial)</span> </div> </div> </div>
+<div class="instance-row"> <div class="instance-row-icon"> 2 </div> <div class="instance-row-body">
+<div class="instance-row-label">Encerramento 2ª Praça</div> <div class="instance-row-date">21/01/2027 14:00 </div>
+<div class="instance-row-value"> R$ 166.951,93 <span>(Valor inicial)</span> </div> </div> </div>
+Data da publicação: 28/10/2026 09:14
+<h2 class="section-title">Descrição do lote</h2> <div class="text-justify"><p>DIREITOS DECORRENTES DA ALIENAÇÃO FIDUCIÁRIA sobre o
+apartamento nº 723, matrícula nº 217.137.</p></div>
+<div class="mt-4 documents"> <h2>Documentos</h2>
+<a class="d-block" href="//webleiloes.com.br/storage/batches/d2/26126/FlexAuction_edital_26126.pdf?v=6b" target="_blank"> Edital</a>
+<a class="d-block doc-link" href="#" data-url="L2xvdGUvYmFpeGFyLWRvY3VtZW50by8yNjEyNi9maWxlX3JlZ2lzdHJhdGlvbg==" target="_blank"> Matrícula</a> </div>
+</div>
+<div class="product-detail"> Leilão <span>L13551</span> </div>
+<div class="product-detail"> Processo <span><a href="https://esaj"><i></i> 1010181-08.2021.8.26.0002</a></span> </div>
+<div class="product-detail"> Autor <span>Residencial Parque das Flores</span> </div>
+<div class="product-detail"> Réu <span>Fulana de Tal</span> </div>
+<div class="product-detail"> Vara <span>3ª Vara Cível</span> </div>
+<div class="product-detail"> Comarca <span>Foro Regional II - Santo Amaro - SP</span> </div>
+<h2 class="section-title">Localização</h2> <div class="mb-3">Rua Cláudio Milano, 501, Jardim Wanda, São Paulo, SP</div>
+<iframe src="https://www.google.com/maps/embed/v1/place?key=K&q=-23.6748436,-46.7607526"></iframe>"""
+
+
+def test_webleiloes():
+    sessao = individuais.Sessao("https://www.webleiloes.com.br")
+    sessao.get = lambda caminho, params=None, **k: WEB_LISTA if not params else ""
+    pausa, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, lambda s: None
+    try:
+        lista = sites_individuais_5.webleiloes_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = pausa
+    url = "https://www.webleiloes.com.br/imoveis/apartamentos/sp/sao-paulo/apartamento-51m2-jardim-wanda-sao-paulo-sp-26126"
+    assert list(lista) == [url] and lista[url]["lote"] == "1"
+    x = individuais.ler_lote({"dominio": "webleiloes.com.br", "origin": "https://www.webleiloes.com.br"}, url, WEB_LOTE, lista[url])
+    assert set(x) == set(COLUNAS)
+    assert (x["lote_id"], x["leilao_codigo"], x["numero_lote"], x["judicial"]) == ("26126", "L13551", "1", True)
+    assert (x["processo"], x["exequente"], x["executado"]) == ("1010181-08.2021.8.26.0002", "Residencial Parque das Flores", "Fulana de Tal")
+    assert (x["bairro"], x["cidade"], x["uf"], x["latitude"]) == ("Jardim Wanda", "São Paulo", "SP", -23.6748436)
+    assert (x["lance_inicial_1"], x["lance_inicial_2"], x["valor_avaliacao"], x["incremento"]) == (278253.22, 166951.93, 278253.22, 3000.0)
+    assert (x["data_1_praca"], x["data_2_praca"], x["qtd_lances"], x["maior_lance"]) == ("2026-12-18T14:00:00", "2027-01-21T14:00:00", 0, None)
+    assert (x["area_privativa"], x["area_total"], x["visitas"]) == (57.0, 60.0, 3147)
+    assert x["url_edital"].startswith("https://webleiloes.com.br/storage/batches/d2/26126/FlexAuction_edital")
+    assert x["url_matricula"] == "https://www.webleiloes.com.br/lote/baixar-documento/26126/file_registration"
+    assert x["fotos"] == "https://webleiloes.com.br/storage/batches/d2/26126/9a40.png"
+
+
+LEILO_BUSCA = {
+    "id": "b5bd7e0b", "situacao": "LiberadoLeilao", "nome": "Montividiu/GO - Casa com 228,50 m² ", "numero": 1, "tipo": "Imoveis",
+    "fotosUrls": ["https://leilo.cdndp.com.br/v1/arquivo/1.jpg"], "dataFim": "2026-12-21T12:00:00.000Z",
+    "leilao": {"id": "32948710", "nome": "Leilão de Imóveis Credseguro - Montividiu/GO", "data": "2026-12-21T12:00:00.000Z",
+               "dataPrimeiraPraca": None, "dataSegundaPraca": "2026-12-22T12:00:00.000Z", "tipoUrl": "judicial"},
+    "veiculo": {"id": "v1"}, "arquivos": [{"url": "https://leilo.cdndp.com.br/v1/arquivo/mat.pdf", "descricao": "Matrícula"}],
+    "valor": {"minimo": 779000, "incremento": 300, "segundaPraca": 706836.31, "comissaoPorcentagem": 5, "lance": {"valor": None}},
+    "comitente": {"nome": "SICOOB CREDSEGURO COOPERATIVA DE CREDITO S/A"}, "permiteFinanciamento": False}
+LEILO_DETALHE = dict(LEILO_BUSCA, descricao="  Casa com 228,50 m² construídos. Matrícula nº 1.986. Imóvel:Ocupado.",
+                     leilao=dict(LEILO_BUSCA["leilao"], editalUrl="https://leilo.cdndp.com.br/v1/arquivo/edital.pdf"))
+
+
+def test_leilo():
+    enviados = []
+
+    class Conexao:                                      # a conexão ao vivo do site, como ela aparece no HAR
+        def __init__(self, *a, **k):
+            self.fila = ['0{"sid":"a"}', '40{"sid":"b"}']
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def recv(self, timeout=None):
+            return self.fila.pop(0)
+
+        def send(self, m):
+            enviados.append(m)
+            if m.startswith("420["):
+                self.fila += ["2", '42["on-elastic-response",{"lelId":1}]', "430" + json.dumps([LEILO_DETALHE])]
+
+    import websockets.sync.client as cliente
+    sessao = individuais.Sessao("https://leilo.com.br")
+    sessao.post = lambda caminho, dados, cab=None, **k: json.dumps([LEILO_BUSCA, dict(LEILO_BUSCA, id="x", situacao="AgPagamento")]
+                                                                   if dados["from"] == 0 else [])
+    guardados = cliente.connect, sites_individuais_5.time.sleep
+    cliente.connect, sites_individuais_5.time.sleep = Conexao, (lambda s: None)
+    try:
+        lista = sites_individuais_5.leilo_listar(sessao)
+    finally:
+        cliente.connect, sites_individuais_5.time.sleep = guardados
+    url = "https://leilo.com.br/lote/b5bd7e0b/"
+    assert list(lista) == [url] and enviados[:2] == ["40{}", '420["get-elastic-response",{"veiUid": "v1"}]'] and "3" in enviados
+    x = individuais.ler_lote({"dominio": "leilo.com.br", "origin": "https://leilo.com.br"}, url, "<p>x</p>", lista[url])
+    assert set(x) == set(COLUNAS)
+    assert (x["titulo"], x["cidade"], x["uf"]) == ("Montividiu/GO - Casa com 228,50 m²", "Montividiu", "GO")
+    assert (x["data_1_praca"], x["data_2_praca"], x["lance_inicial_1"], x["lance_inicial_2"]) == \
+        ("2026-12-21T09:00:00", "2026-12-22T09:00:00", 779000, 706836.31)
+    assert x["descricao"].startswith("Casa com 228,50") and x["ocupado"] is True and x["matricula_texto"] == "1986"
+    assert x["url_edital"].endswith("/edital.pdf") and x["url_matricula"].endswith("/mat.pdf") and x["qtd_fotos"] == 1
+    sem = individuais.ler_lote({"dominio": "leilo.com.br", "origin": "https://leilo.com.br"}, url, "<p>x</p>", {"lote": LEILO_BUSCA})
+    assert sem["descricao"] == "Montividiu/GO - Casa com 228,50 m²" and sem["url_edital"] is None     # sem a conexão ao vivo
+
+
+if __name__ == "__main__":
+    for nome, f in list(globals().items()):
+        if nome.startswith("test_"):
+            f()
+            print("ok", nome)
