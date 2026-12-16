@@ -138,8 +138,12 @@ def _parte(texto: str | None, rotulo: str) -> str | None:
 
 
 def _streetview(iframe: str | None) -> tuple[float | None, float | None]:
-    m = re.search(r"!1d(-?\d+\.\d+)!2d(-?\d+\.\d+)", iframe or "")
-    return (float(m.group(1)), float(m.group(2))) if m else (None, None)
+    """Latitude e longitude do Google Maps embutido. No Street View vem "!1d<lat>!2d<lon>"; no mapa comum vem
+    "!1d<zoom>!2d<lon>!3d<lat>" (o 1d é a distância da câmera, não a latitude)."""
+    m = re.search(r"!2d(-?\d+\.\d+)!3d(-?\d+\.\d+)", iframe or "")
+    lat, lon = (float(m.group(2)), float(m.group(1))) if m else \
+        next(((float(a), float(b)) for a, b in re.findall(r"!1d(-?\d+\.\d+)!2d(-?\d+\.\d+)", iframe or "")), (None, None))
+    return (lat, lon) if lat is not None and -34 <= lat <= 6 and -75 <= lon <= -28 else (None, None)   # fora do Brasil: não usa
 
 
 def linha_do_lote(lote: dict, site: dict, lei: dict | None = None, hoje: str | None = None) -> dict:

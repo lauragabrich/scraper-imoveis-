@@ -165,6 +165,9 @@ _MODALIDADES = (                                         # a 1ª que aparecer na
 )
 
 
+_PREFEITURA = r"\bprefeitura\b|\bc[âa]mara municipal\b"   # "município de" sozinho costuma ser só o endereço
+
+
 def modalidade_padronizada(linha: dict) -> str:
     """proposta / iniciativa particular / licitação / venda direta / leilão judicial / leilão extrajudicial /
     leilão (tipo não informado). Se a venda é da Justiça ou não, nas quatro primeiras, está na coluna `judicial`."""
@@ -184,6 +187,9 @@ def modalidade_padronizada(linha: dict) -> str:
         texto = f"{titulos} | {str(linha.get('descricao') or '')[:800]}"
         if origem in ("alienação fiduciária", "extrajudicial") or re.search(r"\bextra-?judicial", texto, re.I):
             judicial = False
+        elif not processo and not linha.get("vara") and (re.search(_PREFEITURA, titulos, re.I)
+                                                                 or re.search(rf"{_PREFEITURA}|\bmunic[íi]pio\b", linha.get("comitente") or "", re.I)):
+            judicial = False                             # imóvel da prefeitura vendido por ela mesma, sem processo
         elif processo or origem or re.search(
                 r"\bjudicial\b|\d{7}-?\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}|\bvara (?:c[íi]vel|d[aeo]\b|federal|[úu]nica)|\bbem penhorado\b", texto, re.I):
             judicial = True
@@ -550,17 +556,21 @@ def extrair_condicoes(texto: str | None) -> dict:
     return out
 
 
-_DIVIDA = r"d[ée]bit|d[íi]vida|em aberto|em atraso|atrasad|inadimpl|pend[êe]nc|devid|exequend"
+_DIVIDA = (r"d[ée]bit|d[íi]vida|em aberto|em atraso|atrasad|inadimpl|pend[êe]nc|devid|exequend|atualizad"
+           r"|\b(?:19|20)\d{2}\s*(?:/|a|at[ée])\s*(?:19|20)\d{2}\b")       # "IPTU 2021/2026: R$ ...": soma de vários anos
+_ANUAL = r"\banual|\bao ano\b|\bpor ano\b|/ano\b"
 
 
 def _conta_do_mes(t: str, rotulo: str) -> float | None:
     """Valor de IPTU/condomínio que é a conta, não a dívida ('Débitos de condomínio: R$ 64.692,51')."""
-    for m in re.finditer(rotulo + r"[^.;:R]{0,30}:?\s*R\$\s*(\d[\d.]*,\d{2})", t, re.I):
+    for m in re.finditer(rotulo + r"[^.;:R]{0,30}:?\s*(?:aproximado\s*:?\s*)?R\$\s*(\d[\d.]*,\d{2})", t, re.I):
         # "Débitos informados: IPTU: R$ ... Condomínio: R$ ...": a frase toda fala de dívida
         antes = re.split(r"[.;•](?=\s)", t[max(0, m.start() - 90):m.start()])[-1]
         depois = re.split(r"[.;•](?=\s)", t[m.end():m.end() + 40])[0]
         if not re.search(_DIVIDA, antes + " " + m.group(0) + " " + depois, re.I):
-            return num_br(m.group(1))
+            v = num_br(m.group(1))
+            # "IPTU anual R$ 938,11", "IPTU: R$ 2.700,00 ao ano": a coluna é por mês
+            return round(v / 12, 2) if v and re.search(_ANUAL, m.group(0) + " " + depois[:15], re.I) else v
     return None
 
 
@@ -683,10 +693,10 @@ def separar_endereco(endereco: str | None, cidade: str | None = None) -> dict:
         m = re.search(r"(?i)\b(?:rua|avenida|av\.|travessa|alameda|estrada|rodovia|pra[çc]a|largo)\s+\S", e)
         if m:
             e = e[m.start():]
-    m = re.match(r"(.+?)\s*(?:,\s*(?:n[º°o.]*\s*|n[úu]mero\s*)?|\s+(?:n[º°o.]+|n[úu]mero)\s*)(\d{1,6}(?:-?[A-Za-z]\b)?|s/?n[º°o]?)\b(?!(?<=\b\d{5})-\d{3}\b)(.*)$",
+    m = re.match(r"(.+?)\s*(?:,\s*(?:n[º°o.]*\s*|n[úu]mero\s*)?|\s+(?:n[º°o.]+|n[úu]mero)\s*)(\d{1,3}(?:\.\d{3})+(?!\d|,\d)|\d{1,6}(?:-?[A-Za-z]\b)?|s/?n[º°o]?)\b(?!(?<=\b\d{5})-\d{3}\b)(.*)$",
                  e, re.I)
     if m and not re.fullmatch(r"(?:quadra|qd|lote|lt|km|br|rodovia)\.?", m.group(1).split()[-1], re.I):
-        out["rua"], out["numero"], resto = m.group(1).strip(" ,-"), m.group(2).upper().replace(" ", ""), m.group(3)
+        out["rua"], out["numero"], resto = m.group(1).strip(" ,-"), m.group(2).upper().replace(" ", "").replace(".", ""), m.group(3)
     else:
         out["rua"], resto = e.split(",")[0].strip(), ",".join(e.split(",")[1:])
     if out["rua"] and (len(out["rua"]) > 80 or not re.search(r"[A-Za-zÀ-ú]{3}", out["rua"])):
@@ -696,7 +706,7 @@ def separar_endereco(endereco: str | None, cidade: str | None = None) -> dict:
     if explicito:
         out["bairro"] = explicito[:60]
         return out
-    partes = [p for p in partes if not re.match(r"(?i)(?:apto?|apartamento|bloco|bl|casa|cs|sala|loja|cep|qd|quadra|lote|lt|conj|cj|"
+    partes = [p for p in partes if not re.match(r"(?i)(?:\(|ap(?:to?)?|apartamento|edif[íi]cio|bloco|bl|casa|cs|salas?|lojas?|cep|qd|quadra|lote|lt|conj|conjunto(?=\s+(?:n|\d))|cj|"
                                                  r"andar|unidade|box|torre|em|na|no|nesta|neste|e|esta|pav|pavimento|"
                                                  r"cidade|munic[íi]pio|comarca|matr[íi]cula)\b|^\d", p) and len(p) >= 3]
     cid = sem_acento(cidade or "")

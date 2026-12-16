@@ -244,6 +244,15 @@ def test_datas_e_aberto():
     assert not lote_aberto(LOTE, dict(LEILAO, nm_statusmontagem="Cancelado"))
 
 
+def test_mapa_do_google():
+    from scrapers.leiloeiros.leiloesjudiciais import _streetview
+    mapa = '<iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d4563.310378654428!2d-45.98447638383671!3d-21.64069590469185!2m3"'
+    rua = '<iframe src="https://www.google.com/maps/embed?pb=!4v1795034281689!6m8!1m7!1srnNY!2m2!1d-23.53587400121507!2d-46.67413919325384!3f138"'
+    assert _streetview(mapa) == (-21.64069590469185, -45.98447638383671)      # 1d do mapa comum é o zoom, não a latitude
+    assert _streetview(rua) == (-23.53587400121507, -46.67413919325384)
+    assert _streetview("!1d40.71!2d-74.00") == (None, None)                    # fora do Brasil
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):

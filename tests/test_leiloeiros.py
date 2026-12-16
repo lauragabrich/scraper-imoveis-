@@ -296,6 +296,27 @@ def test_sites_individuais_sem_imovel_e_datas_escritas():
         {1: "2026-05-24T10:00:00", 2: "2026-06-07T15:00:00"}
 
 
+def test_numero_milhar_iptu_anual_e_prefeitura():
+    from scrapers.leiloeiros.comum import _conta_do_mes, modalidade_padronizada
+    assert separar_endereco("Rua das Flores, nº1.145, Centro") == {"rua": "Rua das Flores", "numero": "1145", "bairro": "Centro"}
+    assert separar_endereco("Rua Olegário Maciel, 2.390 Ap: 101")["bairro"] is None                 # complemento não é bairro
+    assert separar_endereco("Rua da Reserva, nº 29 (antigo n.º 320)")["bairro"] is None
+    assert separar_endereco("Rua Apiacás, 570 - Perdizes - Edifício Solar das Perdizes")["bairro"] == "Perdizes"
+    assert separar_endereco("Rua A, 10, Conjunto Vera Cruz")["bairro"] == "Conjunto Vera Cruz"          # conjunto habitacional é bairro
+    iptu = r"(?:valor do )?iptu"
+    assert _conta_do_mes("IPTU anual R$ 938,11.", iptu) == 78.18                                       # a coluna é por mês
+    assert _conta_do_mes("IPTU aproximado: R$ 2.700,00 ao ano", iptu) == 225
+    assert _conta_do_mes("Valor do IPTU: R$ 221,49", iptu) == 221.49
+    assert _conta_do_mes("IPTU 2021/2026: R$ 23.115,25, atualizados até 14/05/2026", iptu) is None     # dívida de vários anos
+    lote = {**linha_vazia(), "titulo": "Lote com 378 m2", "leilao_titulo": "5 Imóveis | Pref Hidrolândia-GO",
+            "comitente": "PREFEITURA MUNICIPAL DE HIDROLÂNDIA"}
+    assert modalidade_padronizada(lote) == "leilão extrajudicial"
+    assert modalidade_padronizada({**lote, "processo": "0001234-56.2020.8.09.0001"}) != "leilão extrajudicial"   # execução fiscal
+    assert modalidade_padronizada({**linha_vazia(), "titulo": "Sítio no município de Caiçara/RS"}) == "leilão (tipo não informado)"
+    assert modalidade_padronizada({**linha_vazia(), "modalidade": "Extrajudicial Online",
+                                   "leilao_titulo": "Comprei - PGFN - Terreno"}) == "iniciativa particular"
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):
