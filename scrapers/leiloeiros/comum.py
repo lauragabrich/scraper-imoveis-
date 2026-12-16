@@ -516,7 +516,7 @@ def extrair_condicoes(texto: str | None) -> dict:
     out["desocupacao_responsabilidade"] = _responsavel(
         [f for f in ocup if re.search(r"desocupa[çc][ãa]o|imiss[ãa]o", f, re.I)
          and re.search(r"responsabilidade|por conta|a cargo|arcar|providenci|promover", f, re.I)])
-    talvez = r"(?:se|caso|quando)\b[^.]{0,40}ocupad|pode(?:r[áa])? estar ocupad|poss[íi]vel(?:mente)? ocupad|eventualmente ocupad"
+    talvez = r"(?<![-\w])(?:se(?! encontra)|caso|quando)\b[^.]{0,40}ocupad|pode(?:r[áa])? estar ocupad|poss[íi]vel(?:mente)? ocupad|eventualmente ocupad"
     if re.search(r"im[óo]vel(?: (?:encontra-se|se encontra|est[áa]|consta(?: como)?))?(?: \w+){0,2} desocupad|"
                  r"situa[çc][ãa]o\s*:?\s*desocupad|(?:^|[.•;:]\s|\(\w{1,4}\)\s|\b[a-d]\.\s)desocupad[oa]\b|"
                  r"im[óo]vel (?:livre|vago)\b|livre de ocupa|totalmente desocupad", t1, re.I):

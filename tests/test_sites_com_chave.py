@@ -1,7 +1,8 @@
 """
 Testes, sem rede, dos leitores de sites que usam a chave pública que mandam ao navegador: plataforma Ares (Supabase),
 Batista Leilões (Firebase), Odarli Canezin (Supabase), LeilãoWeb (Fernanda Freire) e leiloeiro.lel.br (aplicativo, sem
-chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online, Web Leilões e Leilo: trechos das páginas que ela salvou no navegador.
+chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online, Web Leilões e Leilo: trechos das páginas que ela salvou no navegador. Molgado e
+Prosalém: lotes encerrados, os únicos que havia (as datas foram trocadas para o futuro).
 
     python -m tests.test_sites_com_chave
 """
@@ -406,6 +407,102 @@ def test_leilo():
     assert x["url_edital"].endswith("/edital.pdf") and x["url_matricula"].endswith("/mat.pdf") and x["qtd_fotos"] == 1
     sem = individuais.ler_lote({"dominio": "leilo.com.br", "origin": "https://leilo.com.br"}, url, "<p>x</p>", {"lote": LEILO_BUSCA})
     assert sem["descricao"] == "Montividiu/GO - Casa com 228,50 m²" and sem["url_edital"] is None     # sem a conexão ao vivo
+
+
+MOLGADO_INICIAL = '<div class="card leilao-card h-100">Leilões Ativos <a href="leilao.php?id=4" class="btn">Ver Lotes</a></div>'
+MOLGADO_LEILAO = """<h5>Documentos do Leilão</h5><div class="card-body"><h6 class="mb-1 text-truncate">EDITAL_LEILAO</h6>
+<p>Edital de Leilão</p><a href="uploads/leiloes_documentos/doc_4.pdf" target="_blank">Baixar</a></div>
+<h4>Lotes deste Leilão</h4>
+<div class="card leilao-card h-100"><span class="badge-leilao-status bg-success">Aberto</span>
+<p class="categoria-tag">Imóveis</p><h6 class="card-title">Lote de terreno com área de 162,62m²</h6>
+<p class="card-text small text-muted"><i class="bi bi-geo-alt"></i> Pilar do Sul - SP</p><a href="lote.php?id=6">Ver Lote</a></div>
+<div class="card leilao-card h-100"><span class="badge-leilao-status bg-success">Aberto</span>
+<p class="categoria-tag">Janelas</p><h6 class="card-title">JANELA</h6><a href="lote.php?id=7">Ver Lote</a></div>"""
+MOLGADO_LOTE = """<img src="uploads/lotes/lote_6_a.png" alt="x" class="img-fluid">
+<span class="badge bg-secondary position-absolute" style="top:10px;right:10px;font-size:14px;">Aberto</span>
+<p class="categoria-tag mb-1">Imóveis</p><h3 class="mb-1">Lote de terreno com área de 162,62m²</h3>
+<p class="text-muted small mb-0"><i class="bi bi-geo-alt"></i> Pilar do Sul - SP<br><i class="bi bi-signpost"></i> Rua José Carlos e Toledo</p>
+<hr><h6>Descrição</h6><p>Lote de terreno nº 01, da quadra K, com área de 162,62m², onde se encontra edificada uma casa com área construída
+de 49,80m², o imóvel está matriculado sob o nº 6360, no CRI da Comarca de Pilar do Sul.</p></div>
+<div><small class="text-muted d-block">Incremento</small><strong>R$ 500,00</strong></div>
+<div><small class="text-muted d-block">Visitas</small><strong>618</strong></div>
+<strong><i class="bi bi-1-circle"></i> 1ª Praça</strong>
+<div class="col-6"><small class="text-muted d-block"><i class="bi bi-calendar-check"></i> Início</small><strong>28/12/2026 13:00</strong></div>
+<div class="col-6"><small class="text-muted d-block"><i class="bi bi-calendar-x"></i> Término</small><strong>05/01/2027 13:00</strong></div>
+<div><small class="text-muted d-block">Valor de Avaliação</small><strong class="text-primary fs-5">R$ 74.650,50</strong></div>
+<strong><i class="bi bi-2-circle"></i> 2ª Praça</strong>
+<div class="col-6"><small class="text-muted d-block"><i class="bi bi-calendar-check"></i> Início</small><strong>05/01/2027 13:01</strong></div>
+<div class="col-6"><small class="text-muted d-block"><i class="bi bi-calendar-x"></i> Término</small><strong>26/01/2027 13:00</strong></div>
+<div><small class="text-muted d-block">Valor Mínimo da 2ª Praça</small><strong>R$ 44.790,30</strong></div>
+Como funcionam as Praças
+<p class="small text-muted mb-1">Código: <strong>JM-2026-001</strong></p><p class="small text-muted mb-1">Processo: <strong>1500670-87.2023.8.26.0444</strong></p>
+<p class="small text-muted mb-1">Tipo: <strong>Judicial</strong></p><p class="small text-muted mb-1">Comissão: <strong>5,00%</strong></p>"""
+
+
+def test_molgado():
+    origem = "https://molgado.com.br"
+    sessao = individuais.Sessao(origem)
+    paginas = {"/": MOLGADO_INICIAL, "/leilao.php?id=4": MOLGADO_LEILAO}
+    sessao.get = lambda caminho, *a, **k: paginas[caminho]
+    guardado, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, (lambda s: None)
+    try:
+        lista = sites_individuais_5.molgado_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = guardado
+    url = "https://molgado.com.br/lote.php?id=6"
+    assert list(lista) == [url]                                          # a janela fica de fora
+    x = individuais.ler_lote({"dominio": "molgado.com.br", "origin": origem}, url, MOLGADO_LOTE, lista[url])
+    assert set(x) == set(COLUNAS)
+    assert (x["cidade"], x["uf"], x["endereco"], x["tipo_padronizado"]) == ("Pilar do Sul", "SP", "Rua José Carlos e Toledo", "terreno")
+    assert (x["modalidade"], x["judicial"], x["processo"], x["leilao_codigo"]) == ("Judicial", True, "1500670-87.2023.8.26.0444", "JM-2026-001")
+    assert (x["data_1_praca"], x["data_2_praca"], x["data_encerramento"]) == ("2026-12-28T13:00:00", "2027-01-05T13:01:00", "2027-01-26T13:00:00")
+    assert (x["valor_avaliacao"], x["lance_inicial_1"], x["lance_inicial_2"]) == (74650.5, 74650.5, 44790.3)
+    assert (x["incremento"], x["comissao_pct"], x["visitas"], x["matricula_texto"]) == (500, 5, 618, "6360")
+    assert (x["area_terreno_texto"], x["area_construida_texto"]) == (162.62, 49.8)
+    assert x["url_edital"] == "https://molgado.com.br/uploads/leiloes_documentos/doc_4.pdf"
+    assert x["fotos"] == "https://molgado.com.br/uploads/lotes/lote_6_a.png"
+
+
+PROSALEM_LEILAO = {"vazio": 0, "linha_01": "Alienação Fiduciária", "id": 347, "praca_id": 2, "edital_url": "e03.pdf",
+                   "linha_04": "TERRENO RURAL 37.226,88 m² – Santa Luzia – Santa Maria de Jetiba/ES <br>1º Leilão R$ 2.600.000,00",
+                   "fim_p1": "03/02/27-10:00", "fim_p2": "04/02/27-10:00"}
+PROSALEM_LOTES = """<span class="no-gutters my-auto font-weight-bold">O IMÓVEL ENCONTRA-SE “OCUPADO”
+<br>** Valor para o 1º Leilão:<br>R$ 2.600.000,00 <br>** Valor para o 2º Leilão:<br>R$ R$ 3.275.413,30 </span>
+<div> Evento Alienação Fiduciária nº 000347 (On Line)</div>
+<div class="col-md-4 no-gutters font-weight-bold btn2 my-auto"><small class="font-weight-bold text-center">SICOOB COOPERMAIS</small></div>
+<div class="card no-gutters m-2"><small>Lote:</small><small> 000001-0 </small><small>Aberto</small>
+<img src="https://static-agata.nyc3.digitaloceanspaces.com/606.jpg"> TERRENO RURAL COM 37.226,88 m² R$ 3.275.413,30 + 5,00%
+incr. mínimo: R$ 1.000,00 Lance Inicial (0) Lance(s) (275) visitas</div>
+<div class="card no-gutters m-2"><small>Lote:</small><small> 000001-0 </small><small>Aberto</small></div>
+<input type="hidden" id="bem_id0" name="bem_id" value="4954" />
+<input type="hidden" id="descricao0" name="descricao" value="(Imóveis: Terrenos) - TERRENO RURAL COM 37.226,88 m². " />
+<input type="hidden" id="bem_id1" name="bem_id" value="4955" />
+<input type="hidden" id="descricao1" name="descricao" value="(Veículos: Carros) - GOL 2010" />"""
+
+
+def test_prosalem():
+    origem = "https://www.prosalemleiloes.com.br"
+    sessao = individuais.Sessao(origem)
+    sessao.get = lambda caminho, *a, **k: ""
+    sessao.post = lambda caminho, dados, *a, **k: (json.dumps({"abertos": [PROSALEM_LEILAO, {"vazio": 1}]})
+                                                   if "selectsdestaque" in caminho else PROSALEM_LOTES)
+    guardado, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, (lambda s: None)
+    try:
+        lista = sites_individuais_5.prosalem_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = guardado
+    url = "https://www.prosalemleiloes.com.br/?idLeilao=347&praca=2#lote000001-0"
+    assert list(lista) == [url]                                          # o carro fica de fora
+    x = individuais.ler_lote({"dominio": "prosalemleiloes.com.br", "origin": origem}, url, "", lista[url])
+    assert set(x) == set(COLUNAS)
+    assert (x["titulo"], x["cidade"], x["uf"], x["tipo_padronizado"]) == ("TERRENO RURAL COM 37.226,88 m²", "Santa Maria de Jetiba", "ES", "rural")
+    assert (x["modalidade"], x["judicial"], x["comitente"], x["status_lote"]) == \
+        ("Alienação Fiduciária", None, "SICOOB COOPERMAIS", "Aberto")
+    assert "ENCONTRA-SE OCUPADO" in x["descricao"] and x["ocupado"] is True
+    assert (x["data_1_praca"], x["data_2_praca"], x["lance_inicial_1"], x["lance_inicial_2"]) == \
+        ("2027-02-03T10:00:00", "2027-02-04T10:00:00", 2600000, 3275413.3)
+    assert (x["incremento"], x["visitas"], x["area_terreno_texto"]) == (1000, 275, 37226.88)
+    assert x["url_edital"] == "https://static-agata.nyc3.digitaloceanspaces.com/e03.pdf" and x["qtd_fotos"] == 1
 
 
 if __name__ == "__main__":

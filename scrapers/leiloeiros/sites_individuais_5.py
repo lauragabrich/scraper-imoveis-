@@ -1098,6 +1098,143 @@ def capital_ler(h: str, url: str, item: dict, orig: str) -> dict:
         "_pagina": f"<p>{html_lib.escape(quem)}</p><p>{html_lib.escape(item['titulo'])}</p>"}
 
 
+# --- molgado.com.br ----------------------------------------------------------------------
+# Site próprio em PHP: a página inicial lista os leilões (leilao.php?id=N), cada leilão lista os lotes (lote.php?id=N) e
+# o lote traz descrição, endereço e as duas praças. O edital fica na página do leilão.
+def molgado_listar(s: Sessao) -> dict | None:
+    inicial = s.get("/")
+    conferir(inicial, r"leilao-card|Leil\S+es Ativos")
+    out = {}
+    for n in dict.fromkeys(re.findall(r'href="leilao\.php\?id=(\d+)"', inicial)):
+        time.sleep(PAUSA)
+        h = s.get(f"/leilao.php?id={n}")
+        secao = h.split("Documentos do Leil", 1)[-1].split("Lotes deste Leil", 1)[0] if "Documentos do Leil" in h else ""
+        docs = [(txt(nome), s.url(u)) for nome, u in
+                re.findall(r'(?s)<h6 class="mb-1[^"]*">(.*?)</h6>(?:(?!<h6).)*?<a href="(uploads/[^"]+\.pdf)"', secao)]
+        for b in re.split(r'<div class="card leilao-card', h)[1:]:
+            lote = acha(r'href="lote\.php\?id=(\d+)"', b)
+            categoria = txt(acha(r'(?s)class="categoria-tag[^"]*">(.*?)</p>', b))
+            if not lote or not re.search(_CAT_IMOVEL, categoria):
+                continue
+            out[s.url(f"lote.php?id={lote}")] = {
+                "titulo": txt(acha(r'(?s)<h6 class="card-title">(.*?)</h6>', b)), "categoria": categoria, "leilao": n,
+                "situacao": txt(acha(r'(?s)badge-leilao-status[^"]*">(.*?)</span>', b)) or None,
+                "local": txt(acha(r'(?s)bi-geo-alt"></i>(.*?)</p>', b)) or None, "docs": docs}
+    return out or None
+
+
+def molgado_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    t = txt(h)
+    rotulo = lambda r: txt(acha(rf"(?s)>\s*{r}:?\s*(?:</small>)?\s*<strong[^>]*>(.*?)</strong>", h)) or None
+    descricao = linhas(acha(r"(?s)<h6>Descri\S+o</h6>(.*?)</div>", h))
+    datas, fins, valores = {}, {}, {}
+    for n, b in re.findall(r'(?s)bi-(\d)-circle"></i>\s*\d\S* Pra\S+a</strong>(.*?)(?=bi-\d-circle"></i>\s*\d\S* Pra|Como funcionam)', h):
+        datas[int(n)] = data_br(rotulo_em(b, r"In\S+cio"))
+        fins[int(n)] = data_br(rotulo_em(b, r"T\S+rmino"))
+        valores[int(n)] = num_br(acha(r"R\$\s*([\d.]+,\d{2})", b))
+    tipo = rotulo(r"Tipo")
+    cidade, uf = cidade_uf((item.get("local") or "").replace(" - ", "/"))
+    return {
+        "lote_id": url.rsplit("=", 1)[-1], "leilao_id": item.get("leilao"), "leilao_codigo": rotulo(r"C\S+digo"),
+        "titulo": txt(acha(r"(?s)<h3 class=\"mb-1\">(.*?)</h3>", h)) or item.get("titulo"),
+        "status_lote": txt(acha(r'(?s)top:10px;right:10px[^>]*>(.*?)</span>', h)) or item.get("situacao"),
+        "modalidade": tipo, "judicial": tipo == "Judicial" if tipo else None,
+        "descricao": descricao, "endereco": txt(acha(r'(?s)bi-signpost"></i>(.*?)</p>', h)) or None,
+        "cidade": cidade, "uf": uf, "processo": rotulo("Processo") or acha(f"({PROCESSO})", t),
+        "comissao_pct": num_br(acha(r"([\d,]+)%", rotulo(r"Comiss\S+o"))),
+        "incremento": num_br(acha(r"([\d.]+,\d{2})", rotulo("Incremento"))),
+        "valor_avaliacao": num_br(acha(r"(?s)Valor de Avalia\S+o</small><strong[^>]*>R\$\s*([\d.]+,\d{2})", h)),
+        "visitas": inteiro(rotulo("Visitas")),
+        **pracas(datas, valores, fins),
+        **colunas_documentos(item.get("docs") or []),
+        **colunas_fotos(re.findall(r'<img src="(uploads/lotes/[^"]+)"', h), orig)}
+
+
+def rotulo_em(b: str, r: str) -> str | None:
+    """'<small ...><i ...></i> Início</small><strong>28/09/2026 13:00</strong>' -> '28/09/2026 13:00'."""
+    return txt(acha(rf"(?s){r}</small>\s*<strong[^>]*>(.*?)</strong>", b)) or None
+
+
+# --- prosalemleiloes.com.br --------------------------------------------------------------
+# Sistema Àgata (PAE). A lista dos leilões abertos vem em JSON (/destaque/get_selectsdestaque.php); o site não tem página
+# por lote: os lotes de cada leilão vêm num pedaço de página (listalotescards.php). Em 16/12/2026 não havia nenhum leilão
+# aberto, e o leitor foi escrito com um leilão encerrado (terreno em Santa Maria de Jetibá).
+AGATA_ARQUIVOS = "https://static-agata.nyc3.digitaloceanspaces.com/"
+
+
+def prosalem_leiloes(s: Sessao) -> list[dict]:
+    s.get("/")                                           # a sessão (cookie) vem da página inicial
+    out = []
+    for pagina in range(1, 30):
+        time.sleep(PAUSA)
+        r = json.loads(s.post("/destaque/get_selectsdestaque.php", {"qdestaque": "abertos", "pagina": pagina}, formulario=True) or "{}")
+        if "abertos" not in r:
+            raise RuntimeError("a lista de leilões mudou: o leitor precisa ser revisto")
+        novos = [x for x in r["abertos"] if not x.get("vazio")]
+        out += novos
+        if len(novos) < len(r["abertos"]) or not novos:
+            break
+    return out
+
+
+def prosalem_listar(s: Sessao) -> dict | None:
+    out = {}
+    for lei in prosalem_leiloes(s):
+        n, praca = lei.get("leilao_id") or lei.get("id"), lei.get("praca_id")
+        if lei.get("url_pai") or lei.get("link_patrocinado") or lei.get("is_leilao") == 0:
+            continue                                     # anúncio de leilão de outro site
+        time.sleep(PAUSA)
+        h = s.post("/leiloes/encerrados/listalotescards.php", {
+            "pagina": 0, "idLeilao": n, "idCompany": 0, "idPessoa": 0, "nickcompany": "", "praca": praca, "trekTipo": 0},
+            formulario=True)
+        if not re.search(r'id="descricao\d+"', h or ""):
+            raise RuntimeError(f"leilão {n} sem a lista de lotes no formato conhecido: o leitor precisa ser revisto")
+        partes = h.split('class="card no-gutters m-2"')
+        comitente = txt(acha(r'(?s)col-md-4 no-gutters font-weight-bold btn2 my-auto">\s*<small[^>]*>(.*?)</small>', partes[0])) or None
+        cabeca = txt(re.sub(r"(?s)<head>.*?</head>|<script.*?</script>|<style.*?</style>", "", partes[0]))
+        cartoes = {}                                     # cada lote aparece duas vezes (computador e celular): fica o 1º
+        for b in partes[1:]:
+            cartoes.setdefault(acha(r"Lote:\s*(\d[\w-]*)", txt(b)), b.split('id="bem_id')[0])
+        cartoes = list(cartoes.items())
+        for k, desc in re.findall(r'id="descricao(\d+)"[^>]*value="([^"]*)"', h):
+            if not re.search(r"(?i)^\(im[óo]ve", html_lib.unescape(desc)):
+                continue
+            numero, bloco = cartoes[int(k)] if int(k) < len(cartoes) else (None, "")
+            numero = numero or str(int(k) + 1)
+            out[s.url(f"/?idLeilao={n}&praca={praca}#lote{numero}")] = {
+                "titulo": re.sub(r"^\([^)]*\)\s*-\s*", "", html_lib.unescape(desc)).strip(" ."), "leilao": n, "praca": praca,
+                "situacao": acha(r"Lote:\s*\S+\s+(\S+)", txt(bloco)), "numero": numero, "lei": lei, "comitente": comitente,
+                "_cabeca": cabeca, "_bloco": bloco, "_pedir": f"/?idLeilao={n}&praca={praca}"}
+    return out or None
+
+
+def prosalem_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    lei, cabeca, bloco = item["lei"], item.pop("_cabeca"), item.pop("_bloco")
+    t = txt(bloco)
+    titulo_leilao = txt(re.sub(r"<br\s*/?>.*", "", lei.get("linha_04") or "", flags=re.S)) or None
+    tipo = (lei.get("linha_01") or "").strip() or None
+    judicial = bool(re.search(r"(?i)judicial", tipo or "")) and not re.search(r"(?i)extrajudicial|fiduci", tipo or "")
+    comitente = item.get("comitente")
+    cidade, uf = cidade_uf(re.split(r"\s+[–-]\s+", titulo_leilao or "")[-1])
+    datas = {n: data_br(lei.get(f"fim_p{n}")) for n in (1, 2, 3)}
+    valores = valores_das_pracas(re.sub(r"R\$\s*R\$", "R$", cabeca))
+    if not any(datas.values()):
+        datas = {1: data_br(acha(r"Encerramento:?\s*(\d{2}/\d{2}/\d{4}-\d{2}:\d{2})", t))}
+    if not valores:
+        valores = {1: num_br(acha(r"Bras\S+lia\)\s+R\$\s*([\d.]+,\d{2})", t))}
+    return {
+        "lote_id": f"{item['leilao']}-{item['numero']}", "leilao_id": item["leilao"], "numero_lote": item["numero"],
+        "leilao_titulo": titulo_leilao, "status_lote": item.get("situacao"), "modalidade": tipo, "judicial": judicial or None,
+        "comitente": None if judicial else (comitente or None), "descricao": "\n".join(x for x in (item["titulo"], re.sub(r"[“”]", "", cabeca.split("Evento")[0]).strip()) if x),
+        "cidade": cidade, "uf": uf,
+        "incremento": num_br(acha(r"incr\. m\S+nimo:\s*R\$\s*([\d.]+,\d{2})", t)),
+        "visitas": inteiro(acha(r"\((\d+)\)\s*visitas", t)),
+        **pracas(datas, valores),
+        "url_edital": AGATA_ARQUIVOS + lei["edital_url"] if lei.get("edital_url") else None,
+        **colunas_fotos([u for u in re.findall(r'src="(https://static-agata[^"]+\.(?:jpe?g|png|webp))"', bloco)], orig),
+        "_pagina": f"<p>{html_lib.escape(cabeca)}</p><p>{html_lib.escape(t)}</p>"}
+
+
 # Sites que repetem o catálogo de outro já lido: entram com o mesmo leitor e saem marcados em catalogo_repetido_de.
 REPETIDOS = {
     "pedrooliveiraleiloeiro.com.br": (sumare_listar, sumare_ler),
@@ -1126,6 +1263,8 @@ SITES = {
     "leilaoonline.net": (leilaoonline_listar, leilaoonline_ler),
     "webleiloes.com.br": (webleiloes_listar, webleiloes_ler),
     "leilo.com.br": (leilo_listar, leilo_ler),
+    "molgado.com.br": (molgado_listar, molgado_ler),
+    "prosalemleiloes.com.br": (prosalem_listar, prosalem_ler),
 }
 SITES.update(dict.fromkeys(("evaleiloes.com.br", "finattoleiloes.com.br", "mendesleiloes.com.br"), (evento_listar, evento_ler)))
 SITES.update(dict.fromkeys(("loteleiloes.com.br", "maleiloesro.com.br", "saleiloes.com.br", "superdiasleiloes.com.br"), (ivan_listar, ivan_ler)))
