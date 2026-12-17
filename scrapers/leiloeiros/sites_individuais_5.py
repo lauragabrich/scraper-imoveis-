@@ -795,6 +795,7 @@ def menegat_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
     return {
         "lote_id": str(x["id"]), "leilao_id": x.get("edital"), "titulo": x.get("descricao"), "url_leilao": f"{orig}/mob/",
         "descricao": "\n".join(t for t in (x.get("descricao"), x.get("observacao")) if t),
+        **dict(zip(("cidade", "uf"), menegat_cidade(x.get("descricao")))),    # o site não tem campo de cidade nem de UF
         "modalidade": tipo or None, "judicial": False if "EXTRAJUDICIAL" in tipo else True if "JUDICIAL" in tipo else None,
         "processo": x.get("numeroProcesso") or None, "vara": x.get("vara") or None,
         "exequente": x.get("exequente") if "JUDICIAL" in tipo and "EXTRA" not in tipo else None,
@@ -808,6 +809,14 @@ def menegat_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
         **colunas_documentos(docs), **colunas_fotos([f"{MENEGAT_S3}/imgEditais/{quote(f)}" for f in x.get("fotos") or []], orig),
         "_texto": extra or None, "_json": x,
     }
+
+
+def menegat_cidade(t: str | None) -> tuple[str | None, str | None]:
+    """'..., bairro Cidade Alta, Bento Gonçalves. Lances...' -> ('Bento Gonçalves', None): a cidade fecha a frase do
+    endereço; a UF só vem quando o texto diz ('em Barra Velha/SC.')."""
+    m = re.search(r"(?:,|\bem|munic[íi]pio de)\s*([A-ZÀ-Ú][a-zà-ú]+(?:\s+(?:d[aeo]s?|[A-ZÀ-Ú][a-zà-ú]+))*)"
+                  r"(?:\s*[-/]\s*([A-Z]{2}))?\s*\.(?:\s|$)", t or "")
+    return (m.group(1), m.group(2)) if m else (None, None)
 
 
 def _num_ponto(v) -> float | None:
@@ -1167,7 +1176,8 @@ def prosalem_leiloes(s: Sessao) -> list[dict]:
     out = []
     for pagina in range(1, 30):
         time.sleep(PAUSA)
-        r = json.loads(s.post("/destaque/get_selectsdestaque.php", {"qdestaque": "abertos", "pagina": pagina}, formulario=True) or "{}")
+        r = json.loads(s.post("/destaque/get_selectsdestaque.php", {"qdestaque": "abertos", "pagina": pagina},
+                              {"Referer": s.url("/")}, formulario=True) or "{}")     # sem o Referer, volta vazio
         if "abertos" not in r:
             raise RuntimeError("a lista de leilões mudou: o leitor precisa ser revisto")
         novos = [x for x in r["abertos"] if not x.get("vazio")]
@@ -1186,7 +1196,7 @@ def prosalem_listar(s: Sessao) -> dict | None:
         time.sleep(PAUSA)
         h = s.post("/leiloes/encerrados/listalotescards.php", {
             "pagina": 0, "idLeilao": n, "idCompany": 0, "idPessoa": 0, "nickcompany": "", "praca": praca, "trekTipo": 0},
-            formulario=True)
+            {"Referer": s.url("/")}, formulario=True)
         if not re.search(r'id="descricao\d+"', h or ""):
             raise RuntimeError(f"leilão {n} sem a lista de lotes no formato conhecido: o leitor precisa ser revisto")
         partes = h.split('class="card no-gutters m-2"')

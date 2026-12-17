@@ -189,6 +189,9 @@ def _pos(v) -> float | None:
     return x if x > 0 else None
 
 
+NAO_IMOVEL = re.compile(r"(?i)\s*(?:materia|ve[íi]cul|m[áa]quin|equipament|sucata)")
+
+
 def linha_do_lote(h: str, codigo: str, ponto: dict, site: dict) -> dict:
     h = unicodedata.normalize("NFC", h)          # o site mistura "ê" inteiro e "e" + acento solto
     origin = site["origin"].rstrip("/")
@@ -368,6 +371,8 @@ class PortalZukColetor:
                 continue                            # encerrado e sem receber proposta
             if lote_de_teste(linha.get("titulo")):
                 continue
+            if NAO_IMOVEL.match(linha.get("tipo_imovel") or ""):
+                continue                            # o site põe tudo em "Imóveis", até leilão de materiais
             linhas.append(dict(linha, escopo_coleta=self.escopo))
             if i % 100 == 0:
                 print(f"    {i}/{len(itens)} lotes lidos", flush=True)

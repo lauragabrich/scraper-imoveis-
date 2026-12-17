@@ -171,6 +171,9 @@ def linha_do_lote(html: str, site: dict, url: str, item: dict | None = None) -> 
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
     d, _ = sem_falso_onus(descricao, None)
     completar_pelo_texto(linha, titulo, d)
+    m = re.search(r"\b(?:em|de)\s+([A-ZÀ-Ú][\wÀ-ú' ]+?)\s*[-/]\s*([A-Z]{2})\b", endereco or "")
+    if m and not linha.get("cidade"):            # "Bairro Ferroviário em Garibaldi-RS"
+        linha["cidade"], linha["uf"] = m.group(1).strip(), m.group(2)
     linha["matricula_texto"] = matricula or linha["matricula_texto"]
     return linha
 
