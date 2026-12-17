@@ -263,6 +263,60 @@ def cidade_do_titulo(titulo: str | None) -> tuple[str | None, str | None]:
     return cidade, m.group(2).upper()
 
 
+_MUNICIPIOS: dict | None = None
+
+
+def _chave_cidade(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", sem_acento(t).lower().replace("d'", "d").replace("d´", "d")).strip()
+
+
+def municipios() -> dict:
+    """{(nome sem acento, UF): nome oficial} da lista do IBGE (dados/municipios_ibge.csv)."""
+    global _MUNICIPIOS
+    if _MUNICIPIOS is None:
+        m = pd.read_csv(SITES_CSV.parent / "municipios_ibge.csv", dtype=str)
+        _MUNICIPIOS = {(_chave_cidade(n), uf): n for n, uf in zip(m.municipio, m.uf)}
+    return _MUNICIPIOS
+
+
+def _municipio(trecho: str, uf: str | None) -> tuple[str | None, str | None]:
+    """O município do fim do trecho ('Mercado Municipal de Ourinhos' -> 'Ourinhos'), conferido na lista do IBGE."""
+    palavras, mun = _chave_cidade(trecho).split(), municipios()
+    for k in range(max(0, len(palavras) - 6), len(palavras)):
+        nome = " ".join(palavras[k:])
+        if uf:
+            if (nome, uf) in mun:
+                return mun[(nome, uf)], uf
+        else:
+            achados = [(n, u) for (c, u), n in mun.items() if c == nome]
+            if len(achados) == 1:
+                return achados[0]
+            if achados:
+                return achados[0][0], None
+    return None, None
+
+
+_PALAVRA = r"[A-ZÀ-Ú][\wÀ-ú'´`]*"
+_NOME = rf"{_PALAVRA}(?:\s+(?:d[aeo]s?\s+|e\s+)?{_PALAVRA}){{0,6}}"
+
+
+def cidade_do_texto(*textos: str | None) -> tuple[str | None, str | None]:
+    """Cidade e UF quando o site não tem campo de cidade, na ordem dos textos (título, endereço, descrição):
+    'Município de Monte do Carmo/TO', 'Município, Abelardo Luz/SC', 'Curitiba-PR', 'Bofete - SP', 'FRANCA (SP)'.
+    Só vale nome que está na lista de municípios do IBGE (naquela UF, quando ela vem junto)."""
+    for t in textos:
+        if not t:
+            continue
+        t = re.sub(r"\s+", " ", t)[:3000]
+        m = re.search(rf"(?i)\bmunic[íi]pio(?:\s+e\s+comarca)?\s*(?:d[eoa]\s+|,\s*)({_NOME})(?:\s*[/-]\s*([A-Z]{{2}})\b)?", t)
+        if m and (r := _municipio(m.group(1), m.group(2) if m.group(2) in UFS else None))[0]:
+            return r
+        for m in re.finditer(rf"({_NOME})\s*(?:/|\s[-–]\s|-|\()\s*([A-Z]{{2}})\b(?![\w-])", t):
+            if m.group(2) in UFS and (r := _municipio(m.group(1), m.group(2)))[0]:
+                return r
+    return None, None
+
+
 # --- lista de sites ----------------------------------------------------------------------
 
 def ler_sites() -> pd.DataFrame:
@@ -772,6 +826,12 @@ def completar_pelo_texto(linha: dict, *textos: str | None) -> dict:
     if not linha.get("tipo_padronizado"):
         linha["tipo_padronizado"] = tipo_padronizado(linha.get("tipo_imovel"), linha.get("categoria"),
                                                      linha.get("titulo"), (linha.get("descricao") or "")[:300])
+    if not linha.get("cidade"):                  # site sem campo de cidade: título, endereço, descrição
+        c, uf = cidade_do_texto(linha.get("titulo"), linha.get("endereco"), linha.get("descricao"))
+        if c:
+            linha["cidade"] = c
+            if uf and not linha.get("uf"):
+                linha["uf"] = uf
     end = separar_endereco(linha.get("endereco"), linha.get("cidade"))
     for k in ("rua", "numero", "bairro"):
         if not linha.get(k) and end[k]:

@@ -846,7 +846,9 @@ def leilaoonline_listar(s: Sessao) -> dict | None:
     return {s.url(u): {} for u in lotes} or None
 
 
-def leilaoonline_ler(h: str, url: str, item: dict, orig: str) -> dict:
+def leilaoonline_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
+    if "/lote/detalhe/" not in url or re.search(r"(?i)leil.es em destaque", txt(h)):
+        return None                     # lote que já saiu do ar: o site devolve a página inicial
     x = rossi_ler(h, url, item, orig)
     titulo = html_lib.unescape(acha(r'class="bgbox-img"[^>]*\balt="([^"]+)"', h) or re.sub(r"^Leil.o Online - ", "", txt(acha(r"(?s)<title>(.*?)</title>", h))))
     local = re.search(r"\bem ([^/]+?)\s*/\s*([A-Z]{2})$", titulo) or re.search(r"- ([^-]+?) - ([A-Z]{2})$", titulo) \
@@ -911,6 +913,8 @@ def webleiloes_ler(h: str, url: str, item: dict, orig: str) -> dict:
     fotos = [u for u in dict.fromkeys(re.findall(rf'(?:src|href)="((?:https:)?//[^"]+/storage/batches/\w+/{lote}/[^"]+\.(?:png|jpe?g|webp))"', h))
              if "_thumb" not in u]
     lances = int(n) if (n := acha(r'title="Lances"></i>\s*(\d+)', info)) else None
+    if not tipo and acha(f"({PROCESSO})", campo("Processo") or "") and campo("Vara"):
+        tipo = "Judicial"                                 # sem o tipo na página, mas com processo e vara
     judicial = tipo == "Judicial" if tipo else None
     return {
         "lote_id": lote, "leilao_codigo": campo("Leil.o"), "numero_lote": item.get("lote"),
@@ -1054,7 +1058,7 @@ def capital_listar(s: Sessao) -> dict | None:
     inicial = capital_pedir(s, "/")
     conferir(inicial, 'class="boxLeiloes"')
     out = {}
-    for seq, b in re.findall(r'(?s)<a href="/public/detalhe-leilao\.xhtml\?seq=(\d+)" class="boxLeiloes">(.*?)</a>', inicial):
+    for seq, b in re.findall(r'(?s)<a href="/public/detalhe-leilao\.xhtml(?:;jsessionid=[^?"]*)?\?seq=(\d+)" class="boxLeiloes">(.*?)</a>', inicial):
         quem, situacao = txt(acha(r"(?s)<h1[^>]*>(.*?)</h1>", b)), txt(acha(r"(?s)<h2[^>]*>(.*?)</h2>", b))
         if re.search(CAPITAL_FORA, situacao) or re.search(r"(?i)leil.o teste", txt(b)):
             continue

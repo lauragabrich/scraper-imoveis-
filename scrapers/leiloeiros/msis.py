@@ -219,14 +219,20 @@ def linha_do_lote(bloco: str, pagina: str, site: dict, zz: str, cab: dict | None
     avaliacao = re.search(r"(?:AVALIA[ÇC][ÃA]O|AVALIAD[OA]S?\s+(?:EM|POR))\b[^R\d]{0,40}R\$\s*([\d.]+,\d{2})", descricao or "", re.I)
     processo = re.search(r"\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}", titulo_leilao)
 
+    modalidade = cab.get("modalidade")
+    if re.fullmatch(r"(?i)\s*(?:online|presencial|on-?line\s*(?:/|e)\s*presencial|presencial\s*(?:/|e)\s*on-?line)\s*", modalidade or ""):
+        modalidade = None                               # é a forma do leilão, não a modalidade
+    tipo = re.search(r"(?i)\bleil[ãa]o\s+(extrajudicial|judicial)\b", f"{titulo_leilao} {cab.get('resumo') or ''} {(descricao or '')[:300]}")
+    if not modalidade and tipo:
+        modalidade = tipo.group(1).capitalize()
     linha = linha_vazia()
     linha.update({
         "plataforma": PLATAFORMA, "site": site["dominio"], "leiloeiros_site": site.get("leiloeiros"),
         "estados_site": site.get("estados"),
         "lote_id": cod_lote, "numero_lote": numero, "url_lote": f"{origin}/Leilao.asp?zz={zz}",
         "leilao_id": (cab.get("codigo") or "").split("/")[0] or None, "url_leilao": f"{origin}/Leilao.asp?zz={zz}",
-        "leilao_titulo": titulo_leilao or None, "modalidade": cab.get("modalidade"),
-        "judicial": True if re.search(r"\bvara\b|\bVF\b|ju[íi]zo|tribunal|trabalho|\d{7}-\d{2}\.", titulo_leilao, re.I) else None,
+        "leilao_titulo": titulo_leilao or None, "modalidade": modalidade,
+        "judicial": False if modalidade == "Extrajudicial" else True if modalidade == "Judicial" or re.search(r"\bvara\b|\bVF\b|ju[íi]zo|tribunal|trabalho|\d{7}-\d{2}\.", titulo_leilao, re.I) else None,
         "venda_direta": venda_direta, "valor_avaliacao": num_br(avaliacao.group(1)) if avaliacao else None,
         "status_lote": status, "praca_atual": praca_atual,
         "data_abertura_lances": (pr.get(praca_atual) or {}).get("abertura") or (pr.get(1) or {}).get("abertura"),

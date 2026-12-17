@@ -464,6 +464,8 @@ def leilotech_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
     if "/lote/" not in url or not resumo:
         return None
     c, quando = leilotech_campos(resumo), None
+    if re.match(r"(?i)\s*(?:sucata|ve[íi]cul|carro|moto|caminh|m[áa]quin|equipament|materia|m[óo]ve(?:l|is)\b|diversos|semoventes?|animais)", c.get("Categoria") or ""):
+        return None                                       # lote de outro bem no meio dos leilões de imóveis
     if m := re.match(r"(\d{2})/(\d{2})/(\d{4}) (\d{2}:\d{2})", item.get("data") or ""):      # o site escreve em horário universal
         quando = data_utc(f"{m.group(3)}-{m.group(2)}-{m.group(1)}T{m.group(4)}")
     datas = pracas({1: quando})
