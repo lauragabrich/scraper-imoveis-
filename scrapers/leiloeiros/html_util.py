@@ -26,6 +26,15 @@ def com_intermediario(arquivo: str) -> str:
     return str(saida)
 
 
+def decodificar(r) -> str:
+    """UTF-8; se a página não for UTF-8 (alguns sites antigos mandam Latin-1), usa a codificação que o site declara."""
+    try:
+        return r.content.decode("utf-8")
+    except UnicodeDecodeError:
+        cod = (r.encoding or "").lower()
+        return r.content.decode(cod if cod and "utf" not in cod else "cp1252", errors="replace")
+
+
 class Sessao:
     def __init__(self, origin: str):
         self.origin = origin.rstrip("/")
@@ -54,7 +63,7 @@ class Sessao:
             try:
                 r = self.s.request(metodo, url, timeout=90, **kw)
                 if r.status_code == 200:
-                    return r.content.decode("utf-8", errors="replace")
+                    return decodificar(r)
                 if r.status_code == 404:
                     return ""
                 erro = f"HTTP {r.status_code}"

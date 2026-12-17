@@ -253,6 +253,11 @@ def cidade_do_titulo(titulo: str | None) -> tuple[str | None, str | None]:
     m = achados[-1]
     cidade = re.split(r"\s+[-–]\s+", m.group(1).strip())[-1]
     cidade = re.split(r"\s(?:em|no|na|nos|nas)\s", cidade, flags=re.I)[-1].strip(" -–:.")
+    # "MUNICÍPIO DE X", "município e comarca de X", "na cidade de X", "do Registro de Imóveis de X", "em X" -> "X"
+    cidade = re.sub(r"(?is)^.*?\b(?:registro de im[óo]veis|RI|(?:regi[ãa]o|zona) (?:urbana|rural))\s+d[eoa]\s+", "", cidade.strip())
+    cidade = re.sub(r"(?i)^(?:(?:em|no|na|do|da|o|a)\s+)?(?:munic[íi]pio(?:\s+e\s+comarca)?|comarca|cidade)\s+d[eoa]\s+",
+                    "", cidade)
+    cidade = re.sub(r"(?i)^(?:em|no|na|de|do|da)\s+", "", cidade.strip()).strip(" -–:.")
     if not cidade or len(cidade) > 40 or re.search(r"\d", cidade):
         return None, m.group(2).upper()
     return cidade, m.group(2).upper()

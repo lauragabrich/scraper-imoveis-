@@ -138,6 +138,12 @@ def test_cidade_do_titulo_e_lote_de_teste():
     assert cidade_do_titulo("APARTAMENTO EM BRUSQUE/SC") == ("BRUSQUE", "SC")
     assert cidade_do_titulo("Apartamento em Jacarepaguá no Rio de Janeiro/RJ") == ("Rio de Janeiro", "RJ")
     assert cidade_do_titulo("Casa | CENTRO - IGUABA GRANDE/RJ") == ("IGUABA GRANDE", "RJ")
+    assert cidade_do_titulo("Casa no \n MUNICÍPIO DE DOIS VIZINHOS/PR") == ("DOIS VIZINHOS", "PR")
+    assert cidade_do_titulo("Lote do Registro de Imóveis de Panambi/RS") == ("Panambi", "RS")
+    assert cidade_do_titulo("área no município e comarca de JAGUARIÚNA/SP") == ("JAGUARIÚNA", "SP")
+    assert cidade_do_titulo("casa na cidade de Mafra/SC") == ("Mafra", "SC")
+    assert cidade_do_titulo("Casa em Nova Cidade de Deus/RJ") == ("Nova Cidade de Deus", "RJ")
+    assert cidade_do_titulo("Apto - CIDADE OCIDENTAL/GO") == ("CIDADE OCIDENTAL", "GO")
     assert cidade_do_titulo("VEÍCULO FIAT/UNO 1990") == (None, None)            # UNO não é UF
     assert cidade_do_titulo(None) == (None, None)
     assert lote_de_teste("Simulador de Leilão - Pratique!")

@@ -276,6 +276,8 @@ def ivan_lotes(s: Sessao, n: str) -> dict:
         h = s.get(BUSCA_IVAN.format(pagina, n))
         total = acha(r"Há\s*<strong>(\d+)</strong>", h)
         if total is None:
+            if "Status do leil" in h and "divLoteNew_" not in h:
+                break                                    # leilão sem lote nenhum (ex.: suspenso)
             raise RuntimeError(f"leilão {n} sem a lista de lotes: o site pode ter mudado")
         blocos = dict(re.findall(rf'(?s)id="divLoteNew_{n}_(\w+)"(.*?)(?=id="divLoteNew_|name="lista_lotes"|$)', h))
         if not set(blocos) - vistos:
@@ -361,7 +363,10 @@ WOO_LOTE = ("id", "name", "short_description", "description", "prices", "price_h
 def woo_listar(s: Sessao) -> dict | None:
     out = {}
     for pagina in range(1, 60):
-        lista = json.loads(s.get("/wp-json/wc/store/v1/products", {"per_page": 100, "page": pagina, "orderby": "date", "order": "desc"}) or "null")
+        params = {"per_page": 100, "page": pagina, "orderby": "date", "order": "desc"}
+        lista = json.loads(s.get("/wp-json/wc/store/v1/products", params) or "null")
+        if lista is None:                                # versões do WooCommerce sem o "/v1" no caminho
+            lista = json.loads(s.get("/wp-json/wc/store/products", params) or "null")
         if not isinstance(lista, list):
             raise RuntimeError("a lista da loja não respondeu como antes: o site pode ter mudado")
         for x in lista:

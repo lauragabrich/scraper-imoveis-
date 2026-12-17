@@ -322,14 +322,18 @@ def centralsul_listar(s: Sessao) -> dict:
         u = paginas.pop(0)
         vistas.add(u)
         h = s.get(u)
-        for x in re.findall(r'href="(/leilao/(?:venda-direta|by-owners)\?page=\d+[^"]*)"', h):
-            x = html_lib.unescape(x)
-            if x not in vistas and x not in paginas:
-                paginas.append(x)
+        antes = len(out) + len(leiloes)
         for x in re.findall(r'href="(/leilao/\d+/lote/[^"]+)"', h):
             out.setdefault(s.url(x), {"lista": u})
         for x, n in re.findall(r'href="(/leilao/(\d+)/(?!lote/)[^"]+)"', h):
             leiloes.setdefault(n, (x, u))
+        if "?page=" in u and len(out) + len(leiloes) == antes:
+            time.sleep(PAUSA)
+            continue                                     # página sem nada novo: o site sempre mostra "próxima"
+        for x in re.findall(r'href="(/leilao/(?:venda-direta|by-owners)\?page=\d+[^"]*)"', h):
+            x = html_lib.unescape(x)
+            if x not in vistas and x not in paginas:
+                paginas.append(x)
         time.sleep(PAUSA)
     com_lote = {acha(r"/leilao/(\d+)/", u) for u in out}
     for n, (x, u) in leiloes.items():                    # leilões que só aparecem pelo nome, sem os lotes
