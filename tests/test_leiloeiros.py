@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, ".")
-from scrapers.leiloeiros.comum import (COLUNAS, Gravador, cidade_do_texto, cidade_do_titulo, completar_pelo_texto, data_habilitacao,
+from scrapers.leiloeiros.comum import (COLUNAS, Gravador, cidade_do_texto, lote_de_veiculo, cidade_do_titulo, completar_pelo_texto, data_habilitacao,
                                        extrair_condicoes, linha_vazia, separar_endereco, tipo_padronizado,
                                        extrair_do_texto, lote_de_teste, num_br, texto_da_pagina)
 from scrapers.leiloeiros.suporteleiloes import eh_imovel, linha_do_lote, lote_aberto
@@ -132,6 +132,15 @@ def test_coletar_abertos_e_todos():
     assert [l["lote_id"] for l in abertos] == [24810] and abertos[0]["escopo_coleta"] == "abertos"
     assert [l["lote_id"] for l in todos] == [24810, 2] and todos[1]["escopo_coleta"] == "todos"
     assert falsa.params == [True, False]                  # filtro leilaoStatus só na coleta de abertos
+
+
+def test_lote_de_veiculo():
+    assert lote_de_veiculo("VEÍCULO RENAULT, MODELO CLIO EXP, PLACA HRY6630, 2003/2003")
+    assert lote_de_veiculo("RENAULT, MODELO SANDERO, PLACA JID4485, VEÍCULO")
+    assert lote_de_veiculo("Veículo VW/Gol CL, 1988/88")
+    assert not lote_de_veiculo("Box de garagem para veículos nº 12")
+    assert not lote_de_veiculo("Veículos e imóveis da massa falida")
+    assert not lote_de_veiculo(None)
 
 
 def test_cidade_do_texto():

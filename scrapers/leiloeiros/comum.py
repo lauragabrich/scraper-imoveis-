@@ -205,6 +205,13 @@ def lote_de_teste(titulo: str | None) -> bool:
                           titulo or "", re.I))
 
 
+def lote_de_veiculo(titulo: str | None) -> bool:
+    """Veículo cadastrado pelo site numa categoria de imóvel: título que começa com "VEÍCULO ..."
+    ou traz a placa ("PLACA HRY6630", "placa JGP5J81")."""
+    return bool(re.search(r"^\W*ve[íi]culos?\b(?!\s+(?:e|de)\s+im[óo]ve)|\bplaca:?\s*[A-Z]{3}-?\d[A-Z0-9]\d{2}\b",
+                          titulo or "", re.I))
+
+
 # Imóvel pelo texto, para as plataformas sem categoria no lote.
 _TEXTO_IMOVEL = re.compile(
     r"\b(apartamento|apto|casa|sobrado|resid[êe]ncia|terreno|im[óo]ve(l|is)|sala comercial|salas? n?[º°.]*\s*\d+|loja|"
@@ -939,7 +946,8 @@ class Gravador:
             print(f"[{p}] {i}/{len(pendentes)} {site['dominio']}{extra}", flush=True)
             try:
                 linhas = [x for x in coletar_site(site)
-                          if not any(lote_de_teste(x.get(k)) for k in ("titulo", "leilao_titulo", "descricao"))]
+                          if not any(lote_de_teste(x.get(k)) for k in ("titulo", "leilao_titulo", "descricao"))
+                          and not lote_de_veiculo(x.get("titulo"))]
             except Exception as e:
                 prog["falhas"][site["dominio"]] = f"{type(e).__name__}: {e}"[:300]
                 self.salvar_progresso(prog)
