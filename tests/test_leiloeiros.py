@@ -374,6 +374,15 @@ def test_leilaovip_quadro_do_texto():
     assert "Categoria" in quadro_do_texto(pagina.format("Data"))
 
 
+def test_baston_bem_movel():
+    from scrapers.leiloeiros.baston import bem_movel
+    maquina = "Um guincho. O valor total do bem móvel a ser leiloado é de R$ 24.800,00. Localização: Fazenda Pântano"
+    assert bem_movel("Guincho Hidráulico BAS 2.0 Sollus ano 2022", maquina)
+    assert not bem_movel("Fazenda Pântano, 10 hectares", maquina)              # o título é de imóvel
+    assert not bem_movel("Bens imóveis em São Paulo/SP", "Os bens imóveis penhorados")
+    assert not bem_movel("Lote 1", "O bem imóvel a ser leiloado")
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):

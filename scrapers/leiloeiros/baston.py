@@ -206,6 +206,11 @@ def lote_aberto(linha: dict, hoje: str | None = None) -> bool:
     return not d or sem_pregao(linha) or d >= (hoje or date.today().isoformat())
 
 
+def bem_movel(titulo: str | None, descricao: str | None) -> bool:
+    """Máquina cujo texto cita a fazenda onde ela está: o título não fala de imóvel e a descrição diz "bem móvel"."""
+    return not texto_de_imovel(titulo) and bool(re.search(r"\bbe(?:m|ns) m[óo]ve(?:l|is)\b", descricao or "", re.I))
+
+
 class BastonColetor:
     def __init__(self, storage=None, pasta_local: str = "saida_leiloeiros", incluir_encerrados: bool = False):
         self.gravador = Gravador(PLATAFORMA, storage=storage, pasta_local=pasta_local)
@@ -238,7 +243,8 @@ class BastonColetor:
                 if not h:
                     continue
                 linha = linha_do_lote(h, site, url if url.startswith("http") else sessao.origin + url, c)
-                if not texto_de_imovel(linha["titulo"], linha["descricao"]) or lote_de_teste(linha["titulo"]):
+                if not texto_de_imovel(linha["titulo"], linha["descricao"]) or lote_de_teste(linha["titulo"]) \
+                        or bem_movel(linha["titulo"], linha["descricao"]):
                     continue
                 if lote_aberto(linha):
                     linhas.append(dict(linha, escopo_coleta=self.escopo))
