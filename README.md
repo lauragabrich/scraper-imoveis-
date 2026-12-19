@@ -258,6 +258,11 @@ python main.py --portal leiloeiros --plataforma suporteleiloes
 
 Grava `s3://scraper-imoveis-data/leiloeiros/coleta=<data>/plataforma=<p>/<dominio>.parquet`;
 progresso em `progress/leiloeiros/<plataforma>.json` (se parar, continua do próximo site).
+**No GitHub:** Actions → "Coleta dos leiloeiros" → Run workflow (só roda com o clique). Campo `plataformas`: `pequenas`,
+`grandes`, `todas` ou nomes separados por vírgula. A Soleon fica fora de `todas` (acesso bloqueado, erro 403).
+Rodar de novo sem `reset` só tenta os sites que faltaram; para uma coleta nova, marque `reset`.
+**No Athena:** tabela `imoveis.leiloeiros`, comandos em `athena/leiloeiros.sql`.
+
 Testes sem rede: `python -m tests.test_<nome>` para leiloeiros, suaplataforma, soleon, leilaopro,
 leiloesjudiciais, asta, superbid, bomvalor e megaleiloes.
 

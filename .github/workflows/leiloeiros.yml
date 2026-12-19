@@ -1,0 +1,91 @@
+name: Coleta dos leiloeiros
+
+# Só roda quando alguém clica em "Run workflow". Grava no S3 (leiloeiros/coleta=<data>/plataforma=<p>/).
+# Cada plataforma é um job. Se parar ou algum site falhar, rodar de novo SEM reset tenta só o que faltou.
+on:
+  workflow_dispatch:
+    inputs:
+      plataformas:
+        description: 'pequenas, grandes, todas, ou nomes separados por vírgula (ex.: ares,superbid)'
+        default: 'pequenas'
+        required: true
+      reset:
+        description: 'Começar uma coleta nova (--reset)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  escolher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lista: ${{ steps.lista.outputs.lista }}
+    steps:
+      - id: lista
+        env:
+          PEDIDO: ${{ inputs.plataformas }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          PEQUENAS = """ares baston blueintra bomvalor boss d1lance eleiloes globoleiloes grupolance hastapublica
+                        leilaovip leiloariasmart leiloesrn leilovia leje msis roisoft sishp softgt""".split()
+          GRANDES = """asta individuais leilaopro leiloar leiloesjudiciais megaleiloes portalzuk suaplataforma
+                       superbid suporteleiloes""".split()
+          # soleon fica fora dos grupos: os sites recusam o acesso (403). Só roda se for pedida pelo nome.
+          grupos = {"pequenas": PEQUENAS, "grandes": GRANDES, "todas": PEQUENAS + GRANDES}
+          lista = []
+          for nome in os.environ["PEDIDO"].lower().replace(",", " ").split():
+              if nome not in grupos and nome not in PEQUENAS + GRANDES + ["soleon"]:
+                  sys.exit(f"Plataforma desconhecida: {nome}")
+              lista += [p for p in grupos.get(nome, [nome]) if p not in lista]
+          if not lista:
+              sys.exit("Diga pelo menos uma plataforma")
+          print("lista=" + json.dumps(lista))
+          PY
+
+  coletar:
+    needs: escolher
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        plataforma: ${{ fromJSON(needs.escolher.outputs.lista) }}
+    concurrency:
+      group: leiloeiros-${{ matrix.plataforma }}
+      cancel-in-progress: false
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      PLATAFORMA: ${{ matrix.plataforma }}
+      RESET_FLAG: ${{ inputs.reset && '--reset' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Coletar
+        run: |
+          set +e
+          python -u main.py --portal leiloeiros --plataforma "$PLATAFORMA" $RESET_FLAG 2>&1 | tee coleta.log
+          codigo=${PIPESTATUS[0]}
+          {
+            echo "### $PLATAFORMA"
+            echo '```'
+            grep -E "FALHOU" -B12 coleta.log | grep -E "^\[|FALHOU" | tail -n 60
+            tail -n 1 coleta.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # 2 = a coleta foi até o fim, mas algum site falhou: fica o aviso, sem marcar erro
+          if [ "$codigo" = 2 ] && tail -n 1 coleta.log | grep -q "faltam"; then
+            echo "::warning title=$PLATAFORMA::$(tail -n 1 coleta.log)"
+            exit 0
+          fi
+          exit "$codigo"

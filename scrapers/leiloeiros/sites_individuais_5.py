@@ -329,7 +329,7 @@ def ivan_ler(h: str, url: str, item: dict, orig: str) -> dict:
 def alan_listar(s: Sessao) -> dict | None:
     inicial = s.get("/browse.php?id=0")
     conferir(inicial, r"browse\.php\?id=\d+")
-    conferir(txt(inicial), r"Total dos items|Todos os itens|Página \d+ d")
+    conferir(txt(inicial), r"Total dos items|Todos os itens|Página \d+ d|Nenhum item encontrado")
     return {s.url(u): {} for u in re.findall(r'href="(item\.php\?id=\d+)"', inicial)} or None
 
 

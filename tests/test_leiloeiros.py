@@ -351,6 +351,16 @@ def test_numero_milhar_iptu_anual_e_prefeitura():
                                    "leilao_titulo": "Comprei - PGFN - Terreno"}) == "iniciativa particular"
 
 
+def test_tabela_do_athena():
+    """athena/leiloeiros.sql acompanha COLUNAS (nome e tipo)."""
+    import re
+    from scrapers.leiloeiros.comum import COLUNAS, RAIZ
+    sql = (RAIZ / "athena" / "leiloeiros.sql").read_text(encoding="utf-8")
+    tabela = sql.split("imoveis.leiloeiros (")[1].split("PARTITIONED BY")[0]
+    tipos = {"float64": "double", "Int64": "bigint", "boolean": "boolean", "string": "string"}
+    assert dict(re.findall(r"`(\w+)` (\w+)", tabela)) == {c: tipos[t] for c, t in COLUNAS.items() if c != "plataforma"}
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):
