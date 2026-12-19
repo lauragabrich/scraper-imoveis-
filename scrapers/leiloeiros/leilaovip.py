@@ -132,7 +132,14 @@ def quadro(h: str) -> list[str]:
     return [_txt(x) for x in re.findall(r'<span class="an-descitm(?:-fll)?">(.*?)</span>', m.group(1) if m else "", re.S)]
 
 
+def quadro_do_texto(texto: str | None) -> list[str]:
+    """O mesmo quadro, tirado do texto visível da página: o HTML dele muda de um lote para outro."""
+    m = re.search(r"\nArquivos Importantes\n(?:.*\n)*?Descrição\n((?:.*\n)*?)Descrição\n", (texto or "") + "\n")
+    return [x.strip() for x in m.group(1).split("\n") if x.strip()] if m else []
+
+
 def pracas(itens: list[str]) -> list[dict]:
+    """Os leilões do quadro: '1º Leilão' e '2º Leilão', ou um só ('Data' + valor), ou 'Venda Direta' + preço."""
     out = []
     for n, x in enumerate(itens):
         m = re.match(r"(\d)º Leil[ãa]o$", x)
@@ -144,8 +151,12 @@ def pracas(itens: list[str]) -> list[dict]:
             out.append({"n": int(m.group(1)), "data": _data(" ".join(resto)), "valor": _valor(" ".join(resto))})
     if not out:
         d = dict(zip(itens, itens[1:]))
-        if d.get("Data") or d.get("Lance Inicial"):
-            out.append({"n": 1, "data": _data(d.get("Data")), "valor": _valor(d.get("Lance Inicial"))})
+        depois_da_data = next((y for x, y in zip(itens, itens[2:]) if x == "Data"), None)
+        data = _data(d.get("Data"))
+        valor = next((v for v in (_valor(d.get("Lance Inicial")), _valor(depois_da_data) if data else None,
+                                  _valor(d.get("Data")), _valor(d.get("Venda Direta"))) if v), None)
+        if data or valor:
+            out.append({"n": 1, "data": data, "valor": valor})
     return out
 
 
@@ -161,7 +172,8 @@ def linha_do_lote(h: str, caminho: str, codigo: str, evento: dict, site: dict) -
     b = h.find("Quem tentar fraudar", a)
     obs = h[h.find(">", a) + 1:b if b > 0 else h.find("</main>", a)] if a >= 0 else ""
     descricao = limpar_html(re.sub(r"</h\d>|</li>|<br[^>]*>", "\n", obs)) or None
-    itens = quadro(h)
+    texto = texto_da_pagina(h)
+    itens = quadro_do_texto(texto) or quadro(h)
     pares, pr = dict(zip(itens, itens[1:])), pracas(itens)
     por_n = {p["n"]: p for p in pr}
     agora = datetime.now().isoformat(timespec="seconds")
@@ -211,7 +223,7 @@ def linha_do_lote(h: str, caminho: str, codigo: str, evento: dict, site: dict) -
         "modalidade": tipo_leilao or None,
         "judicial": False if re.search(r"extrajudicial", tipo_leilao, re.I) else
         (True if re.search(r"judicial", tipo_leilao, re.I) or processo else None),
-        "venda_direta": bool(re.search(r"venda direta|compre j[áa]", tipo_leilao, re.I)),
+        "venda_direta": bool(re.search(r"venda direta|compre j[áa]", tipo_leilao, re.I)) or "Venda Direta" in itens,
         "lance_condicional": True if re.search(r"condicional", tipo_leilao, re.I) or "Venda Condicional" in ficha else None,
         "status_lote": info.get("Status"), "status_leilao": evento.get("status"), "praca_atual": atual.get("n"),
         "data_encerramento": next((p["data"] for p in reversed(pr) if p["data"]), None),
@@ -233,7 +245,7 @@ def linha_do_lote(h: str, caminho: str, codigo: str, evento: dict, site: dict) -
         "fotos": " | ".join(fotos) or None, "qtd_fotos": len(fotos),
         "url_edital": " | ".join(edital) or None, "url_matricula": " | ".join(matriculas) or None,
         "outros_documentos": " | ".join(outros) or None,
-        "texto_pagina": texto_da_pagina(h), "data_coleta": agora,
+        "texto_pagina": texto, "data_coleta": agora,
     })
     for n, p in por_n.items():
         if n <= 3:

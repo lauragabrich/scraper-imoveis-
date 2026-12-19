@@ -361,6 +361,19 @@ def test_tabela_do_athena():
     assert dict(re.findall(r"`(\w+)` (\w+)", tabela)) == {c: tipos[t] for c, t in COLUNAS.items() if c != "plataforma"}
 
 
+def test_leilaovip_quadro_do_texto():
+    from scrapers.leiloeiros.leilaovip import pracas, quadro_do_texto
+    pagina = "LOTE 1:\nArquivos Importantes\nEdital\nDescrição\n{}\nLote\n1\nCategoria\nCasa\nDescrição\nEndereço: RUA A"
+    def ler(t):
+        return pracas(quadro_do_texto(pagina.format(t)))
+    assert ler("Data\n22/12/2026 11:00\nR$ 1.213.856,95") == [{"n": 1, "data": "2026-12-22T11:00:00", "valor": 1213856.95}]
+    assert ler("1º Leilão\n07/12/2026 15:00\nR$ 305.590,97\n2º Leilão\n21/12/2026 15:00\nR$ 291.548,68") == [
+        {"n": 1, "data": "2026-12-07T15:00:00", "valor": 305590.97}, {"n": 2, "data": "2026-12-21T15:00:00", "valor": 291548.68}]
+    assert ler("Venda Direta\nR$ 2.700.000,00") == [{"n": 1, "data": None, "valor": 2700000.0}]
+    assert ler("Venda Direta\nFaça sua proposta\nAvaliação\nR$ 1.455.000,00") == []
+    assert "Categoria" in quadro_do_texto(pagina.format("Data"))
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):
