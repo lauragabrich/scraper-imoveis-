@@ -114,7 +114,11 @@ def linha_vazia() -> dict:
 
 # Lote que já saiu (vendido, retirado...), mesmo com o leilão ainda aberto.
 LOTE_SAIU_PALAVRAS = ("vendido", "arrematado", "retirado", "cancelado", "sem licitante", "suspenso",
-                      "prejudicado", "encerrad", "finalizado")
+                      "prejudicado", "encerrad", "finalizado", "sustad")
+
+
+VALORES_EM_REAIS = ("valor_avaliacao", "valor_mercado", "lance_inicial_1", "lance_inicial_2", "lance_inicial_3",
+                    "lance_inicial_atual", "maior_lance")
 
 
 def rotulo_saiu(*rotulos: str | None) -> bool:
@@ -203,6 +207,16 @@ def lote_de_teste(titulo: str | None) -> bool:
                           r"\bcomitente para teste\b|\bim[óo]vel teste\b|^\W*lorem ipsum\b|\bsimulador\b|\bpratique\b|\blote (de )?teste\b|\bteste\b.*\bleil[aã]o\b|"
                           r"\bleil[aã]o (de )?teste\b|\bpara demonstra[çc][ãa]o\b|\(simulad[oa]\)|^\W*(?:oculto\W+)?\(?simulad[oa]\b",
                           titulo or "", re.I))
+
+
+def lote_de_bem_movel(titulo: str | None) -> bool:
+    """Objeto ou máquina que o site pôs junto dos imóveis ("LOTE COM UTENSILIOS DE CASA", "RARO PRATO PORCELANA...",
+    "Equipamento - Máquina Colheitadeira") e aviso sem lote ("EM ATUALIZAÇÃO IMÓVEIS E VEÍCULOS")."""
+    t = titulo or ""
+    if re.search(r"\b(?:pratos?|porcelanas?|utens[íi]lios|processador(?:es)?)\b|^\W*em atualiza[çc][ãa]o\b", t, re.I):
+        return True
+    return bool(re.search(r"\b(?:colheitadeiras?|retroescavadeiras?|escavadeiras?|empilhadeiras?|pulverizador(?:es)?)\b",
+                          t, re.I)) and not _TEXTO_IMOVEL.search(re.sub(r"(?i)\bm[áa]quina\b", "", t))
 
 
 def lote_de_veiculo(titulo: str | None) -> bool:
@@ -947,7 +961,7 @@ class Gravador:
             try:
                 linhas = [x for x in coletar_site(site)
                           if not any(lote_de_teste(x.get(k)) for k in ("titulo", "leilao_titulo", "descricao"))
-                          and not lote_de_veiculo(x.get("titulo"))]
+                          and not lote_de_veiculo(x.get("titulo")) and not lote_de_bem_movel(x.get("titulo"))]
             except Exception as e:
                 prog["falhas"][site["dominio"]] = f"{type(e).__name__}: {e}"[:300]
                 self.salvar_progresso(prog)
@@ -973,6 +987,8 @@ class Gravador:
         repetido = catalogos_repetidos().get(dominio)
         linhas = [{**x, "modalidade_padronizada": modalidade_padronizada(x), "catalogo_repetido_de": repetido} for x in linhas]
         df = pd.DataFrame(linhas, columns=list(COLUNAS))
+        for col in VALORES_EM_REAIS:            # R$ 0,01 é marcador do site ("a definir"), não preço
+            df[col] = pd.to_numeric(df[col], errors="coerce").mask(lambda v: v < 1)
         for col, tipo in COLUNAS.items():
             if tipo == "float64":
                 df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
