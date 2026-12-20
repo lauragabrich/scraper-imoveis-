@@ -1,7 +1,8 @@
 """
 Testes, sem rede, dos leitores de sites que usam a chave pública que mandam ao navegador: plataforma Ares (Supabase),
 Batista Leilões (Firebase), Odarli Canezin (Supabase), LeilãoWeb (Fernanda Freire) e leiloeiro.lel.br (aplicativo, sem
-chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online, Web Leilões e Leilo: trechos das páginas que ela salvou no navegador. Molgado e
+chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online e Leilo: trechos das páginas que ela salvou no navegador; Web Leilões: JSON do HAR
+gravado por ela em 20/12/2026 (nomes das partes trocados). Molgado e
 Prosalém: lotes encerrados, os únicos que havia (as datas foram trocadas para o futuro).
 
     python -m tests.test_sites_com_chave
@@ -290,67 +291,59 @@ def test_leilaoonline():
     assert x["lance_condicional"] is True and x["matricula_texto"] == "14022" and x["ocupado"] is False
 
 
-WEB_LISTA = """<b>1-1</b> de <b>181</b> itens. <div class="card-item col-sm-12" data-key="26126"><div class="card card-batch mb-4">
-<a class="card-title stretched-link" href="/imoveis/apartamentos/sp/sao-paulo/apartamento-51m2-jardim-wanda-sao-paulo-sp-26126"
- title="x" data-pjax="0">Apartamento, 51m², Jardim Wanda, São Paulo/SP</a>
-<a class="card-batch-id" href="/x" data-pjax="0">26126 · Lote 1</a></div></div>"""
-WEB_LOTE = """<h1 class="product-title">Apartamento, 51m², Jardim Wanda, São Paulo/SP</h1>
-<a href="https://webleiloes.com.br/storage/batches/d2/26126/9a40.png"><img src="https://webleiloes.com.br/storage/batches/d2/26126/9a40_thumb.png"></a>
-<img src="https://webleiloes.com.br/storage/batches/aa/99999/outro.png">
-<ul class="attrs"><li><span class="txt"><small>Área útil</small><strong>57,00 m2</strong></span></li>
-<li><span class="txt"><small>Área total</small><strong>60,00 m2</strong></span></li></ul>
-<div class="product-info"> <span class="product-card-type"> <a href="/leiloes/judiciais">Judicial</a></span>
-<span class="card-status open badge">Aberto para lances</span> </div> <div class="mt-4">
-<span><i class="far fa-eye" title="Visualizações"></i> 3147</span> <span class="ml-3"><i class="fas fa-gavel" title="Lances"></i> 0</span>
-<button class="compare-toggle"></button></div>
-<div class="product-detail"> Valor atual <span class="fs-rem-lg"> R$ 278.253,22</span> </div>
-<div class="product-detail"> Incremento <span>R$ 3.000,00</span> </div>
-<div class="product-detail"> Valor de avaliação <span style="x"> R$ 278.253,22</span> </div>
-<b>Início do leilão: 15/12/2026 14:00</b>
-<div class="instance-row active"> <div class="instance-row-icon"> 1 </div> <div class="instance-row-body">
-<div class="instance-row-label">Encerramento 1ª praça</div> <div class="instance-row-date">18/12/2026 14:00 </div>
-<div class="instance-row-value"> R$ 278.253,22 <span>(Valor inicial)</span> </div> </div> </div>
-<div class="instance-row"> <div class="instance-row-icon"> 2 </div> <div class="instance-row-body">
-<div class="instance-row-label">Encerramento 2ª Praça</div> <div class="instance-row-date">21/01/2027 14:00 </div>
-<div class="instance-row-value"> R$ 166.951,93 <span>(Valor inicial)</span> </div> </div> </div>
-Data da publicação: 28/10/2026 09:14
-<h2 class="section-title">Descrição do lote</h2> <div class="text-justify"><p>DIREITOS DECORRENTES DA ALIENAÇÃO FIDUCIÁRIA sobre o
-apartamento nº 723, matrícula nº 217.137.</p></div>
-<div class="mt-4 documents"> <h2>Documentos</h2>
-<a class="d-block" href="//webleiloes.com.br/storage/batches/d2/26126/FlexAuction_edital_26126.pdf?v=6b" target="_blank"> Edital</a>
-<a class="d-block doc-link" href="#" data-url="L2xvdGUvYmFpeGFyLWRvY3VtZW50by8yNjEyNi9maWxlX3JlZ2lzdHJhdGlvbg==" target="_blank"> Matrícula</a> </div>
-</div>
-<div class="product-detail"> Leilão <span>L13551</span> </div>
-<div class="product-detail"> Processo <span><a href="https://esaj"><i></i> 1010181-08.2021.8.26.0002</a></span> </div>
-<div class="product-detail"> Autor <span>Residencial Parque das Flores</span> </div>
-<div class="product-detail"> Réu <span>Fulana de Tal</span> </div>
-<div class="product-detail"> Vara <span>3ª Vara Cível</span> </div>
-<div class="product-detail"> Comarca <span>Foro Regional II - Santo Amaro - SP</span> </div>
-<h2 class="section-title">Localização</h2> <div class="mb-3">Rua Cláudio Milano, 501, Jardim Wanda, São Paulo, SP</div>
-<iframe src="https://www.google.com/maps/embed/v1/place?key=K&q=-23.6748436,-46.7607526"></iframe>"""
+WEB_BUSCA = {"total": 2, "pagina": 1, "paginas": 1, "situacao": "ativos", "lotes": [
+    {"id": 637, "numero": 1, "status": 1, "titulo": "Imóvel residencial, 1.534m², Bairro do Lima Rico, Bragança Paulista/SP",
+     "slug": "imovel-residencial-1-534m2-bairro-do-lima-rico-braganca-paulista-sp", "categoria": "imoveis", "leilaoId": 549},
+    {"id": 617, "numero": 1, "status": 1, "titulo": "Moldes para extrusão de alumínio",
+     "slug": "moldes-para-extrusao-de-aluminio", "categoria": "bens_industriais", "leilaoId": 500}]}
+WEB_LOTE = {
+    "id": 637, "numero": 1, "titulo": "Imóvel residencial, 1.534m², Bairro do Lima Rico, Bragança Paulista/SP", "tipo": "Terreno",
+    "cidade": "Bragança Paulista", "uf": "SP", "valorInicial": 182659.14, "valorIncremento": 3000, "valorAvaliacao": 365318.28,
+    "totalLances": 0, "maiorLance": None, "praca": 2, "ocupado": True, "codigo": "26136", "leilaoId": 549,
+    "pracas": [{"numero": 1, "inicio": "2026-12-15T17:00:00.000Z", "termino": "2026-12-18T17:00:00.000Z", "valor": 365318.28},
+               {"numero": 2, "inicio": "2026-12-18T17:00:00.000Z", "termino": "2027-01-21T17:00:00.000Z", "valor": 182659.14}],
+    "bairro": "Bairro do Lima Rico - Tuiuti", "descricao": "UMA ÁREA DE TERRENO situada no Bairro do Lima Rico, Município de Tuiuti, com 1.534,00 m2.",
+    "fotos": [{"full": "/api/core/publico/fotos/906"}, {"full": "/api/core/publico/fotos/907"}], "lances": [], "aceitaParcelado": False,
+    "propostas": {"aberta": False, "vendido": False},
+    "leilao": {"id": 549, "codigo": "L13559", "titulo": "Imóvel residencial, 1.534m², Bragança Paulista/SP", "judicial": True},
+    "documentos": [{"url": "/api/core/publico/documentos/1026", "tipo": "Edital", "nome": "Edital - lote 26136.pdf"},
+                   {"url": "/api/core/publico/documentos/1027", "tipo": "Matrícula", "nome": "Matrícula - lote 26136.pdf"}],
+    "endereco": "Bairro do Lima Rico - Tuiuti · Bragança Paulista/SP", "latitude": -22.9520235, "longitude": -46.5418586,
+    "processo": {"numero": "1005344-05.2018.8.26.0554", "vara": "9ª Vara Cível", "comarca": "Santo André", "comitente": "TJ/SP",
+                 "partes": [{"papel": "autor", "nome": "Fundo Imobiliário X"}, {"papel": "reu", "nome": "Fulano de Tal"},
+                            {"papel": "reu", "nome": "Fulana de Tal"}]},
+    "parecidos": [{"id": 9}], "areaUtil": None, "areaTotal": 1534, "visitas": 12, "publicadoEm": "2026-11-19T14:56:03.883Z",
+    "comissao": "5%", "habilitados": 0}
 
 
 def test_webleiloes():
     sessao = individuais.Sessao("https://www.webleiloes.com.br")
-    sessao.get = lambda caminho, params=None, **k: WEB_LISTA if not params else ""
+    pedidos = []
+    sessao.get = lambda caminho, params=None, **k: pedidos.append((caminho, params)) or json.dumps(WEB_BUSCA)
     pausa, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, lambda s: None
     try:
         lista = sites_individuais_5.webleiloes_listar(sessao)
     finally:
         sites_individuais_5.time.sleep = pausa
-    url = "https://www.webleiloes.com.br/imoveis/apartamentos/sp/sao-paulo/apartamento-51m2-jardim-wanda-sao-paulo-sp-26126"
-    assert list(lista) == [url] and lista[url]["lote"] == "1"
-    x = individuais.ler_lote({"dominio": "webleiloes.com.br", "origin": "https://www.webleiloes.com.br"}, url, WEB_LOTE, lista[url])
+    url = "https://www.webleiloes.com.br/lote/imovel-residencial-1-534m2-bairro-do-lima-rico-braganca-paulista-sp-637/"
+    assert pedidos == [("/api/core/publico/busca", {"categoria": "imoveis"})]
+    assert list(lista) == [url] and lista[url]["_pedir"] == "/api/core/publico/lotes/637"     # os moldes ficam de fora
+    item = dict(lista[url])
+    item.pop("_pedir")
+    x = individuais.ler_lote({"dominio": "webleiloes.com.br", "origin": "https://www.webleiloes.com.br"}, url, json.dumps(WEB_LOTE), item)
     assert set(x) == set(COLUNAS)
-    assert (x["lote_id"], x["leilao_codigo"], x["numero_lote"], x["judicial"]) == ("26126", "L13551", "1", True)
-    assert (x["processo"], x["exequente"], x["executado"]) == ("1010181-08.2021.8.26.0002", "Residencial Parque das Flores", "Fulana de Tal")
-    assert (x["bairro"], x["cidade"], x["uf"], x["latitude"]) == ("Jardim Wanda", "São Paulo", "SP", -23.6748436)
-    assert (x["lance_inicial_1"], x["lance_inicial_2"], x["valor_avaliacao"], x["incremento"]) == (278253.22, 166951.93, 278253.22, 3000.0)
-    assert (x["data_1_praca"], x["data_2_praca"], x["qtd_lances"], x["maior_lance"]) == ("2026-12-18T14:00:00", "2027-01-21T14:00:00", 0, None)
-    assert (x["area_privativa"], x["area_total"], x["visitas"]) == (57.0, 60.0, 3147)
-    assert x["url_edital"].startswith("https://webleiloes.com.br/storage/batches/d2/26126/FlexAuction_edital")
-    assert x["url_matricula"] == "https://www.webleiloes.com.br/lote/baixar-documento/26126/file_registration"
-    assert x["fotos"] == "https://webleiloes.com.br/storage/batches/d2/26126/9a40.png"
+    assert (x["lote_id"], x["leilao_codigo"], x["numero_lote"], x["judicial"], x["modalidade"]) == ("637", "L13559", "1", True, "Judicial")
+    assert (x["processo"], x["exequente"], x["executado"]) == ("1005344-05.2018.8.26.0554", "Fundo Imobiliário X", "Fulano de Tal; Fulana de Tal")
+    assert (x["cidade"], x["uf"], x["latitude"], x["comarca"]) == ("Bragança Paulista", "SP", -22.9520235, "Santo André")
+    assert (x["lance_inicial_1"], x["lance_inicial_2"], x["valor_avaliacao"], x["incremento"]) == (365318.28, 182659.14, 365318.28, 3000)
+    assert (x["data_1_praca"], x["data_2_praca"], x["data_encerramento"]) == ("2026-12-15T14:00:00", "2026-12-18T14:00:00", "2027-01-21T14:00:00")
+    assert (x["area_total"], x["visitas"], x["comissao_pct"], x["qtd_fotos"]) == (1534, 12, 5.0, 2)
+    assert x["url_edital"] == "https://www.webleiloes.com.br/api/core/publico/documentos/1026"
+    assert x["url_matricula"] == "https://www.webleiloes.com.br/api/core/publico/documentos/1027"
+    assert "parecidos" not in json.loads(x["json_original"])["lote"]
+    extra = dict(WEB_LOTE, judicial=False, processo={"numero": "0000000-00.0000.0.00.0002", "comitente": "TJ/SP", "partes": []})
+    y = individuais.ler_lote({"dominio": "webleiloes.com.br", "origin": "https://www.webleiloes.com.br"}, url, json.dumps(extra), item)
+    assert (y["processo"], y["comitente"], y["judicial"], y["modalidade"]) == (None, None, False, None)
 
 
 LEILO_BUSCA = {
