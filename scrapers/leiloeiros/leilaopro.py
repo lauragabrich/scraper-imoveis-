@@ -28,6 +28,7 @@ from __future__ import annotations
 import html as html_lib
 import json
 import re
+import unicodedata
 import time
 from datetime import date, datetime
 
@@ -36,7 +37,7 @@ import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, descobrir_por_marca, completar_pelo_texto, texto_da_pagina, limpar_html,
                     linha_vazia, lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_de_imovel,
-                    titulo_de_nao_imovel)
+                    titulo_de_nao_imovel, UFS)
 
 PLATAFORMA = "leilaopro"
 SITES_PLATAFORMA = RAIZ / "dados" / "leilaopro_sites.csv"
@@ -388,7 +389,37 @@ def linha_do_lote(html: str, site: dict, url: str, lei: dict | None = None) -> d
     linha.update(documentos(h, origin))
     linha["cidade_titulo"], linha["uf_titulo"] = cidade_do_titulo(titulo)
     completar_pelo_texto(linha, titulo, descricao, observacao)
+    if not linha.get("cidade"):
+        linha["cidade"], linha["uf"] = cidade_pela_descricao(descricao, linha.get("leilao_titulo"), linha.get("texto_pagina"),
+                                                             titulo)
     return linha
+
+
+def _sem_acento(t: str) -> str:
+    return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
+
+
+_NOME = r"([A-ZÀ-Ú][\wÀ-ú']+(?: (?:d[aeo]s?|[A-ZÀ-Ú][\wÀ-ú']+)){0,4})"
+
+
+def cidade_pela_descricao(descricao: str | None, leilao: str | None, texto: str | None = None,
+                          titulo: str | None = None) -> tuple[str | None, str | None]:
+    """Cidade escrita só na descrição: 'desta cidade de Horizontina', 'no município de Doutor Maurício Cardoso',
+    ou 'situado nesta cidade' com o leilão 'COMARCA DE CACHOEIRINHA'. O nome tem de terminar em pontuação ou UF,
+    para não cortar nome escrito errado ('município de Doutor Mauricio cardos RS'), e aparecer também no título
+    ou no nome do leilão ('desta cidade' pode ser a do cartório, não a do imóvel)."""
+    d = descricao or ""
+    fim = r"(?=\s*(?:[,.;:)]|[/-]\s*[A-Z]{2}\b|\s[A-Z]{2}\b|$))"
+    m = re.search(rf"\b(?:dest|nest)a cidade de {_NOME}{fim}", d) or re.search(rf"\bmunic[íi]pio de {_NOME}{fim}", d)
+    cidade = m.group(1) if m else None
+    if not cidade and re.search(r"\b(?:dest|nest)a cidade\b", d, re.I):
+        m = re.search(r"\bCOMARCA DE ([A-ZÀ-Ú][A-ZÀ-Ú' ]{2,40}?)\s*(?:[-|/,]|$)", leilao or "", re.I)
+        cidade = m.group(1).strip().title().replace(" De ", " de ").replace(" Da ", " da ").replace(" Do ", " do ") if m else None
+    if not cidade or _sem_acento(cidade) not in _sem_acento(f"{titulo or ''} {leilao or ''}"):
+        return None, None
+    m = re.search(rf"{re.escape(cidade)}\s*[/-]?\s*([A-Z]{{2}})\b", f"{d} {texto or ''}", re.I)
+    uf = m.group(1).upper() if m and m.group(1).upper() in UFS else None
+    return cidade, uf
 
 
 def eh_imovel(html: str, titulo: str | None) -> bool:

@@ -291,6 +291,8 @@ def mv_ler(h: str, url: str, item: dict, orig: str) -> dict:
     for n, d, v in re.findall(rf"(?:(\d)ª DATA|PRAÇA ÚNICA) ({dia})(?: (?:Lance|Valor) (?:inicial|mínimo))?(?: R\$\s*([\d.,]+))?", t, re.I):
         datas.setdefault(int(n or 1), data_br(d))
         valores.setdefault(int(n or 1), num_br(v) if v else None)
+    if not any(valores.values()):           # sem data na página: só "Lance inicial R$700.000,00" por praça, em ordem
+        valores = {i: num_br(v) for i, v in enumerate(re.findall(r"Lance inicial R\$\s*([\d.,]+)", t)[:3], 1)}
     titulo = re.split(r"\s+[–-]\s+Maicon", txt(acha(r"(?s)<title>(.*?)</title>", h)))[0] or None
     edital = acha(r"Condições de pagamento .+? Edital (.+)$", t)
     extra = bool(re.search("extrajudicial", titulo or "", re.I))

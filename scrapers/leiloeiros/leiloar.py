@@ -264,6 +264,10 @@ def linha_do_lote(html: str, site: dict, lote_id: str, url: str, docs: list[tupl
             lances_praca[i] = v
         if datas and re.search(r"avalia", datas[0][0] or "", re.I) and not avaliacao:
             avaliacao = sem_rotulo[0]
+    for k, v in rot_val.items():            # felipefrazao: '<strong>1ª Praça:</strong> R$ 1.895.375,03'
+        m = re.fullmatch(r"(\d)\s*[ªº°]?\s*(?:pra[çc]a|leil[ãa]o|hasta)", k)
+        if m and 1 <= int(m.group(1)) <= 3 and lances_praca[int(m.group(1)) - 1] is None:
+            lances_praca[int(m.group(1)) - 1] = _reais(v)
     incremento = _reais(rot_val.get("incremento"))
     m = re.search(r"Visitas:\s*(?:</strong>)?\s*([\d.]+)", h)
     visitas = int(m.group(1).replace(".", "")) if m else None
