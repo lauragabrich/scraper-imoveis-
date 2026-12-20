@@ -66,6 +66,17 @@ _TITULO_NAO = re.compile(r"^\s*(ve[ií]culo|carro|moto|caminh|[oô]nibus|trator|
                          re.I)
 
 
+def cidade_do_lote(lote: dict) -> dict:
+    """Sem cidade cadastrada, o sistema devolve a 1ª da lista do IBGE (Acrelândia/AC, 1200013), às vezes até com
+    o endereço preenchido (Canoas/RS, Divinópolis/MG): só vale se o CEP for do Acre (699xx-xxx)."""
+    if lote.get("Lote_ID_Cidade") == ACRELANDIA and not re.sub(r"\D", "", lote.get("Lote_CEP") or "").startswith("699"):
+        return {"uf": None, "cidade": None}
+    return {"uf": lote.get("UF"), "cidade": lote.get("Cidade")}
+
+
+ACRELANDIA = 1200013
+
+
 def eh_imovel(lote: dict) -> bool:
     sub, grupo, titulo = lote.get("IconeCategoria") or "", lote.get("Categoria") or "", lote.get("Lote") or ""
     if _IMOVEL.search(sub) and not _NAO.search(sub):
@@ -251,7 +262,7 @@ def linha_do_lote(lote: dict, site: dict, descricao: str | None = None, docs: di
         "comissao_pct": _pos(lote.get("Comissao") or rt.get("Comissao")),
         "categoria": lote.get("Categoria"), "tipo_imovel": lote.get("IconeCategoria"),
         "titulo": titulo, "descricao": descricao,
-        "uf": lote.get("UF"), "cidade": lote.get("Cidade"), "bairro": lote.get("Lote_Bairro"),
+        **cidade_do_lote(lote), "bairro": lote.get("Lote_Bairro"),
         "cep": lote.get("Lote_CEP"), "endereco": lote.get("Lote_Endereco"), "numero": lote.get("Lote_Numero"),
         "complemento": lote.get("Lote_Complemento"), "latitude": lat, "longitude": lon,
         "processo": processo, "exequente": lote.get("Autor"), "executado": lote.get("Reu"),
