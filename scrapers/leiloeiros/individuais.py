@@ -10,6 +10,7 @@ A parte comum (baixar, montar a linha, gravar) fica aqui; cada site tem duas fun
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from datetime import date, datetime
@@ -19,6 +20,7 @@ from .comum import (RAIZ, UFS, Gravador, cidade_do_titulo, completar_pelo_texto,
                     lote_de_teste, num_br, rotulo_saiu, sem_pregao, texto_da_pagina, texto_de_imovel,
                     titulo_de_nao_imovel)
 from .html_util import PAUSA, Sessao, acha, reais, sem_codigo, txt
+from .navegador import Navegador
 from .rotulos import completar_pelos_rotulos, sem_falso_onus
 
 PLATAFORMA = "individuais"
@@ -26,6 +28,8 @@ SITES_PLATAFORMA = RAIZ / "dados" / "individuais_sites.csv"
 _PARTES = (sites_individuais, sites_individuais_2, sites_individuais_3, sites_individuais_4, sites_individuais_5)
 SITES = {dominio: funcoes for parte in _PARTES for dominio, funcoes in parte.SITES.items()}
 SITES_COM_JSON = set().union(*(parte.SITES_COM_JSON for parte in _PARTES))
+# Sites com proteção contra robôs (403 a requests/curl_cffi): lidos por um Chrome de verdade (navegador.py)
+SITES_COM_NAVEGADOR = set().union(*(getattr(parte, "SITES_COM_NAVEGADOR", set()) for parte in _PARTES))
 
 REGRAS_DA_VENDA = ("aceita_financiamento", "aceita_fgts", "aceita_parcelamento", "parcelas_max", "entrada_min_pct",
                    "lance_condicional", "condicoes_pagamento", "debitos_responsabilidade", "debitos_texto",
@@ -114,9 +118,16 @@ class IndividuaisColetor:
         if incluir_encerrados:
             print("[individuais] --incluir-encerrados não implementado: coleta só os leilões atuais", flush=True)
         self.escopo = "abertos"
+        self.nav = Navegador()                  # o Chrome só abre se algum site de SITES_COM_NAVEGADOR for coletado
 
     def coletar_site(self, site: dict) -> list[dict]:
-        sessao = Sessao(site["origin"])
+        com_nav = site["dominio"] in SITES_COM_NAVEGADOR
+        if com_nav and os.environ.get("GITHUB_ACTIONS"):
+            raise RuntimeError("site com proteção contra robôs: precisa do Chrome com tela; rode "
+                               "tools/rodar_sites_protegidos.ps1 no seu computador")
+        if com_nav:
+            print("    site com proteção contra robôs: lido pelo Chrome (janela fora da tela)", flush=True)
+        sessao = Sessao(site["origin"], navegador=self.nav.iniciar() if com_nav else None)
         lista = SITES[site["dominio"]][0](sessao)
         if lista is None:
             print("    nenhum imóvel à venda agora", flush=True)
@@ -141,4 +152,7 @@ class IndividuaisColetor:
         return saida
 
     def run(self, dominios: list[str] | None = None, limite: int | None = None, refazer: bool = False) -> int:
-        return self.gravador.rodar(SITES_PLATAFORMA, self.escopo, self.coletar_site, dominios, limite, refazer)
+        try:
+            return self.gravador.rodar(SITES_PLATAFORMA, self.escopo, self.coletar_site, dominios, limite, refazer)
+        finally:
+            self.nav.fechar()

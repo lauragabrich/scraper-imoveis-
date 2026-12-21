@@ -22,6 +22,12 @@ A lista de imóveis só traz leilões atuais; lá aparecem também alguns lotes 
    de redirecionamentos; dois domínios que caem no mesmo site contam uma vez).
 2. Coleta: por site, a lista de imóveis (e os subtipos), depois a página de cada imóvel aberto.
    Pausa de 0,5 s entre pedidos. Um Parquet por site (comum.Gravador).
+
+Cloudflare (dez/2026): a maioria dos sites passou a responder 403 "Just a moment..." a requests e a
+curl_cffi. Cada site é tentado primeiro com requests; se vier o desafio, o resto do site é lido por um
+Chrome de verdade (navegador.py): ele resolve o desafio na 1ª página (~7 s) e as seguintes são fetch()
+de dentro da página (~1 s). Um só navegador para a coleta inteira, aberto só se algum site pedir.
+Precisa do Google Chrome (ou Edge) instalado e de tela: a janela aparece durante a coleta.
 """
 from __future__ import annotations
 
@@ -29,13 +35,14 @@ import json
 import re
 import time
 from datetime import datetime
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, texto_da_pagina, ler_sites, limpar_html, linha_vazia,
                     lote_de_teste, num_br, rotulo_saiu)
+from .navegador import Navegador, eh_desafio
 
 PLATAFORMA = "soleon"
 SITES_PLATAFORMA = RAIZ / "dados" / "soleon_sites.csv"
@@ -52,10 +59,27 @@ SAIU_CLASSES = {"cancelado", "sustado", "vendido", "sem_licitante", "fechado_lan
 # --- pedidos ---------------------------------------------------------------------------------
 
 class Sessao:
-    def __init__(self, origin: str):
+    """GET de um site: requests; se o site responder com o desafio do Cloudflare, passa a usar o
+    navegador (navegador() devolve o Navegador compartilhado, aberto na primeira vez)."""
+
+    def __init__(self, origin: str, navegador=None):
         self.origin = origin.rstrip("/")
         self.s = requests.Session()
         self.s.headers["User-Agent"] = UA
+        self._navegador = navegador
+        self.nav: Navegador | None = None
+
+    def _pedir(self, url: str, params: dict | None) -> tuple[int, str]:
+        if self.nav:
+            if params:
+                url += ("&" if "?" in url else "?") + urlencode(params)
+            return self.nav.get(url)
+        r = self.s.get(url, params=params, timeout=60)
+        if eh_desafio(r.status_code, r.text) and self._navegador:
+            print(f"    {self.origin}: desafio do Cloudflare; o site passa a ser lido pelo navegador", flush=True)
+            self.nav = self._navegador()
+            return self._pedir(url, params)
+        return r.status_code, r.text
 
     def get(self, caminho: str, params: dict | None = None, tentativas: int = 4) -> str:
         """GET com novas tentativas (espera 5, 20, 60 s). 404 devolve ''."""
@@ -63,14 +87,14 @@ class Sessao:
         erro = ""
         for t in range(tentativas):
             try:
-                r = self.s.get(url, params=params, timeout=60)
-                if r.status_code == 200:
-                    return r.text
-                if r.status_code == 404:
+                codigo, texto = self._pedir(url, params)
+                if codigo == 200:
+                    return texto
+                if codigo == 404:
                     return ""
-                erro = f"HTTP {r.status_code}"
-            except requests.RequestException as e:
-                erro = type(e).__name__
+                erro = f"HTTP {codigo}"
+            except Exception as e:              # requests, navegador (CDP, desafio que não passou)
+                erro = f"{type(e).__name__}: {e}"[:200]
             if t < tentativas - 1:
                 espera = (5, 20, 60)[t]
                 print(f"    {url}: {erro}; nova tentativa em {espera} s", flush=True)
@@ -85,6 +109,23 @@ def descobrir(dominios: list[str] | None = None) -> pd.DataFrame:
     if dominios:
         sites = sites[sites["dominio"].isin(dominios)]
     achados, origens = [], set()
+    nav = Navegador()                           # só abre se algum domínio vier com o desafio do Cloudflare
+    try:
+        _descobrir(sites, achados, origens, nav)
+    finally:
+        nav.fechar()
+    df = pd.DataFrame(achados)
+    df.to_csv(SITES_PLATAFORMA, index=False, encoding="utf-8")
+    print(f"[{PLATAFORMA}] {len(df)} sites da plataforma -> {SITES_PLATAFORMA}", flush=True)
+    return df
+
+
+class _Resposta:
+    def __init__(self, url: str, text: str):
+        self.url, self.text = url, text
+
+
+def _descobrir(sites: pd.DataFrame, achados: list, origens: set, nav: Navegador):
     for i, s in enumerate(sites.itertuples(), 1):
         d = s.dominio.strip().lower()
         if not d or "/" in d:
@@ -93,7 +134,10 @@ def descobrir(dominios: list[str] | None = None) -> pd.DataFrame:
         for url in (f"https://www.{base}/", f"https://{base}/"):
             try:
                 r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
-            except requests.RequestException:
+                if eh_desafio(r.status_code, r.text):
+                    _, html, final = nav.abrir(url)
+                    r = _Resposta(final, html)
+            except Exception:
                 continue
             if MARCA.search(r.text) and "/lotes/" in r.text:
                 partes = urlsplit(r.url)
@@ -110,10 +154,6 @@ def descobrir(dominios: list[str] | None = None) -> pd.DataFrame:
                 break                       # respondeu e não é da plataforma: não testa a outra forma
         if i % 100 == 0:
             print(f"  ... {i}/{len(sites)} domínios testados, {len(achados)} da plataforma", flush=True)
-    df = pd.DataFrame(achados)
-    df.to_csv(SITES_PLATAFORMA, index=False, encoding="utf-8")
-    print(f"[{PLATAFORMA}] {len(df)} sites da plataforma -> {SITES_PLATAFORMA}", flush=True)
-    return df
 
 
 # --- 2. listas ---------------------------------------------------------------------------------
@@ -392,6 +432,10 @@ class SoleonColetor:
         self.gravador = Gravador(PLATAFORMA, storage=storage, pasta_local=pasta_local)
         self.incluir_encerrados = incluir_encerrados
         self.escopo = "todos" if incluir_encerrados else "abertos"
+        self.nav = Navegador()                  # só abre o Chrome quando um site pedir (Cloudflare)
+
+    def _navegador(self) -> Navegador:
+        return self.nav.iniciar()
 
     def _tipos(self, sessao: Sessao, primeira: str) -> dict:
         """id do lote -> subtipo (Apartamento, Casa...), listando a busca por subtipo."""
@@ -425,7 +469,7 @@ class SoleonColetor:
         return lotes
 
     def coletar_site(self, site: dict) -> list[dict]:
-        sessao = Sessao(site["origin"])
+        sessao = Sessao(site["origin"], navegador=self._navegador)
         lista, primeira = _listar(sessao, "lotes/imovel")
         tipos = self._tipos(sessao, primeira) if lista else {}
         imoveis = lista if self.incluir_encerrados else [c for c in lista
@@ -452,4 +496,7 @@ class SoleonColetor:
 
     def run(self, dominios: list[str] | None = None, limite: int | None = None, refazer: bool = False) -> int:
         """Devolve 0 se todos os sites foram, 2 se algum falhou (rodar de novo tenta outra vez)."""
-        return self.gravador.rodar(SITES_PLATAFORMA, self.escopo, self.coletar_site, dominios, limite, refazer)
+        try:
+            return self.gravador.rodar(SITES_PLATAFORMA, self.escopo, self.coletar_site, dominios, limite, refazer)
+        finally:
+            self.nav.fechar()

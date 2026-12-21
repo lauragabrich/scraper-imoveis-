@@ -34,7 +34,9 @@ jobs:
                         leilaovip leiloariasmart leiloesrn leilovia leje msis roisoft sishp softgt""".split()
           GRANDES = """asta individuais leilaopro leiloar leiloesjudiciais megaleiloes portalzuk suaplataforma
                        superbid suporteleiloes""".split()
-          # soleon fica fora dos grupos: os sites recusam o acesso (403). Só roda se for pedida pelo nome.
+          # soleon fica fora dos grupos: os sites estão atrás do Cloudflare e precisam de um Chrome com janela
+          # (scrapers/leiloeiros/navegador.py): rode tools/rodar_sites_protegidos.ps1 no seu computador (também
+          # Sodré Santoro, MGL e Pestana, que aqui falham de propósito). Aqui só roda se for pedida pelo nome.
           grupos = {"pequenas": PEQUENAS, "grandes": GRANDES, "todas": PEQUENAS + GRANDES}
           lista = []
           for nome in os.environ["PEDIDO"].lower().replace(",", " ").split():

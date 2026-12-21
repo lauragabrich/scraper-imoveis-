@@ -36,10 +36,13 @@ def decodificar(r) -> str:
 
 
 class Sessao:
-    def __init__(self, origin: str):
+    def __init__(self, origin: str, navegador=None):
+        """navegador: um navegador.Navegador (sites com proteção contra robôs): os pedidos passam a ser
+        feitos de dentro do Chrome de verdade, com a mesma interface (get/post devolvem o texto)."""
         self.origin = origin.rstrip("/")
         self.s = requests.Session()
         self.s.headers["User-Agent"] = UA
+        self.nav = navegador
 
     def url(self, caminho: str) -> str:
         return urljoin(self.origin + "/", html_lib.unescape(caminho))
@@ -57,18 +60,36 @@ class Sessao:
         cab = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json", **(cabecalhos or {})}
         return self._pedir("POST", caminho, tentativas, headers=cab, **{"data" if formulario else "json": dados})
 
+    def _pelo_navegador(self, metodo: str, url: str, params=None, headers=None, json=None, data=None) -> tuple[int, str]:
+        """Mesmo pedido que requests faria, mas por fetch() de dentro do Chrome."""
+        pronto = requests.Request(metodo, url, params=params, headers=headers, json=json, data=data).prepare()
+        corpo = pronto.body.decode("utf-8") if isinstance(pronto.body, bytes) else pronto.body
+        return self.nav.pedir(metodo, pronto.url, dict(pronto.headers), corpo)
+
     def _pedir(self, metodo: str, caminho: str, tentativas: int, **kw) -> str:
         url, erro = self.url(caminho), ""
         for t in range(tentativas):
             try:
-                r = self.s.request(metodo, url, timeout=90, **kw)
-                if r.status_code == 200:
-                    return decodificar(r)
-                if r.status_code == 404:
-                    return ""
-                erro = f"HTTP {r.status_code}"
+                if self.nav:
+                    codigo, texto = self._pelo_navegador(metodo, url, **kw)
+                    if codigo == 200:
+                        return texto
+                    if codigo == 404:
+                        return ""
+                    erro = f"HTTP {codigo}"
+                else:
+                    r = self.s.request(metodo, url, timeout=90, **kw)
+                    if r.status_code == 200:
+                        return decodificar(r)
+                    if r.status_code == 404:
+                        return ""
+                    erro = f"HTTP {r.status_code}"
             except requests.RequestException as e:
                 erro = type(e).__name__
+            except Exception as e:              # navegador: CDP, proteção que não passou
+                if not self.nav:
+                    raise
+                erro = f"{type(e).__name__}: {e}"[:200]
             if t < tentativas - 1:
                 espera = (5, 20, 60)[min(t, 2)]
                 print(f"    {url}: {erro}; nova tentativa em {espera} s", flush=True)

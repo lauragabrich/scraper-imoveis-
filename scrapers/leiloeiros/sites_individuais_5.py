@@ -1145,6 +1145,11 @@ def pestana_ler(h: str, url: str, item: dict, orig: str) -> dict:
     nome = lei.get("nome") or ""
     judicial = True if re.search(r"(?i)judicial", nome) else (False if info.get("pertenceLei") or re.search(r"9\.?514", nome) else None)
     comissao = next((b.get("percentualComissao") for b in (x.get("valoresAdicionais") or {}).get("bens") or []), None)
+    # Avaliação: a API só a publica em valoresAdicionais.bens[].avaliacaoLeiloeiro (1 de 386 imóveis em 20/12/2026); o texto
+    # dos lotes não a cita. Vários bens no lote: soma das avaliações.
+    avals = [num_br(str(b["avaliacaoLeiloeiro"])) if isinstance(b.get("avaliacaoLeiloeiro"), str) else b.get("avaliacaoLeiloeiro")
+             for b in (x.get("valoresAdicionais") or {}).get("bens") or []]
+    avaliacao = sum(a for a in avals if a) or None
     end = ", ".join(v for v in (car.get("Logradouro"), car.get("Nº"), car.get("Complemento")) if v) or None
     desc = car.get("Descrição completa") or bem.get("descricao")
     return {
@@ -1158,6 +1163,7 @@ def pestana_ler(h: str, url: str, item: dict, orig: str) -> dict:
         "area_construida": area("Área Construída"),
         "ocupado": {"ocupado": True, "desocupado": False}.get((car.get("Situação") or "").lower()),
         "permite_visita": {"sim": True, "não": False}.get((car.get("Permite visitação") or "").lower()),
+        "valor_avaliacao": avaliacao,
         "incremento": x.get("incrementoMinimo"), "maior_lance": x.get("valor") if x.get("idValor") else None, "comissao_pct": comissao,
         **pracas(datas, valores),
         **colunas_documentos(docs), **colunas_fotos([PESTANA_FOTOS + f["original"] for f in bem.get("imagens") or [] if f.get("original")], orig),
@@ -1519,6 +1525,11 @@ SITES = {
     "molgado.com.br": (molgado_listar, molgado_ler),
     "prosalemleiloes.com.br": (prosalem_listar, prosalem_ler),
 }
+
+# Protegidos contra robôs (Sodré: Azion, 403; MGL: Cloudflare, 403; Pestana: Radware/perfdrive): o Chrome de verdade
+# passou nos três em 20/12/2026 (individuais.py os lê por navegador.py)
+SITES_COM_NAVEGADOR = {"sodresantoro.com.br", "mgl.com.br", "pestanaleiloes.com.br"}
+
 SITES.update(dict.fromkeys(("evaleiloes.com.br", "finattoleiloes.com.br", "mendesleiloes.com.br"), (evento_listar, evento_ler)))
 SITES.update(dict.fromkeys(("loteleiloes.com.br", "maleiloesro.com.br", "saleiloes.com.br", "superdiasleiloes.com.br"), (ivan_listar, ivan_ler)))
 SITES.update(dict.fromkeys(("fauthleiloes.com.br", "luizcampolina.com.br", "ghisimachadoleiloes.com.br"), (woo_listar, woo_ler)))
