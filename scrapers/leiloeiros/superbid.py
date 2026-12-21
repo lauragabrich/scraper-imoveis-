@@ -20,9 +20,16 @@ offerDetail.reservedPrice é gravado como valor_avaliacao: o nome não diz, mas 
 1. --descobrir: página com "Superbid Exchange" e loja achada no siteconfig.
    Resultado: dados/superbid_sites.csv (com storeId).
 2. Coleta: por site, todas as páginas da busca de imóveis abertos. Pausa de 0,5 s entre pedidos.
+
+O marketplace (superbid.net) e a loja SOLD (sold.superbid.net) têm a página protegida contra robôs, mas os imóveis vêm da
+mesma busca pública acima (offer-query.superbid.net, sem robots.txt), que nunca barrou o coletor. Eles não têm siteconfig:
+a loja está em LOJAS_FIXAS. Para não repetir imóveis, cada oferta é de um site só: as das lojas dos outros sites ficam com
+eles, as da SOLD com sold.superbid.net, e superbid.net fica com o resto (lojas sem site próprio na lista). Escrito a
+partir do HAR que ela gravou no navegador em 20/12/2026.
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 import time
@@ -44,6 +51,8 @@ MAX_PAGINAS = 100
 MARCA = re.compile(r"Superbid Exchange", re.I)
 CONFIG = "https://siteconfig.superbid.net/{host}/style.config.json"
 OFERTAS = "https://offer-query.superbid.net/offers/"
+LOJA_SOLD = 1161
+LOJAS_FIXAS = {"sold.superbid.net": LOJA_SOLD, "superbid.net": None}     # None: o marketplace inteiro
 
 
 # --- pedidos ---------------------------------------------------------------------------------
@@ -219,26 +228,49 @@ class SuperbidColetor:
         self.gravador = Gravador(PLATAFORMA, storage=storage, pasta_local=pasta_local)
         self.incluir_encerrados = incluir_encerrados
         self.escopo = "todos" if incluir_encerrados else "abertos"
+        self._lojas = None
+
+    def lojas_dos_sites(self, sessao: Sessao) -> set:
+        """Lojas que já têm site próprio na lista (uma vez por execução)."""
+        if self._lojas is None:
+            self._lojas = set()
+            for site in csv.DictReader(open(SITES_PLATAFORMA, encoding="utf-8")):
+                if site["dominio"] not in LOJAS_FIXAS:
+                    loja = config_do_site(site["origin"], sessao).get("storeId")
+                    if loja:
+                        self._lojas.add(int(loja))
+                    else:
+                        print(f"    {site['dominio']}: loja não achada; os imóveis dela podem se repetir no marketplace", flush=True)
+                    time.sleep(PAUSA)
+        return self._lojas
 
     def coletar_site(self, site: dict) -> list[dict]:
         sessao = Sessao()
-        cfg = config_do_site(site["origin"], sessao)
-        loja = cfg.get("storeId")
-        if not loja:
-            raise RuntimeError("site sem loja no siteconfig da Superbid")
-        portal = json.dumps(cfg.get("portalId") or [2, 15]).replace(" ", "")
+        fora = set()                                       # ofertas destas lojas ficam com outro site
+        if site["dominio"] in LOJAS_FIXAS:
+            loja, portal = LOJAS_FIXAS[site["dominio"]], "[2,15]"
+            fora = self.lojas_dos_sites(sessao) | ({LOJA_SOLD} if loja is None else set())
+        else:
+            cfg = config_do_site(site["origin"], sessao)
+            loja = cfg.get("storeId")
+            if not loja:
+                raise RuntimeError("site sem loja no siteconfig da Superbid")
+            portal = json.dumps(cfg.get("portalId") or [2, 15]).replace(" ", "")
+        filtro = (f"stores.id:[{loja}];" if loja else "") + "product.productType.description:imoveis;"
         tipos = ["opened"] + (["closed"] if self.incluir_encerrados else [])
         linhas, vistos = [], set()
         for tipo in tipos:
             for p in range(1, MAX_PAGINAS + 1):
                 j = sessao.json(OFERTAS, {"portalId": portal, "searchType": tipo, "pageNumber": p,
                                           "pageSize": POR_PAGINA, "locale": "pt_BR", "timeZoneId": "America/Sao_Paulo",
-                                          "filter": f"stores.id:[{loja}];product.productType.description:imoveis;"})
+                                          "filter": filtro})
                 ofertas = j.get("offers") or []
                 for o in ofertas:
                     if o["id"] in vistos:
                         continue
                     vistos.add(o["id"])
+                    if fora & {int(x["id"]) for x in o.get("stores") or [o.get("store") or {}] if x.get("id")}:
+                        continue
                     if not self.incluir_encerrados and not oferta_aberta(o):
                         continue
                     linha = linha_da_oferta(o, site)
@@ -247,7 +279,7 @@ class SuperbidColetor:
                 time.sleep(PAUSA)
                 if len(ofertas) < POR_PAGINA or p * POR_PAGINA >= (j.get("total") or 0):
                     break
-        print(f"    loja {loja}: {len(vistos)} ofertas de imóvel, {len(linhas)} gravadas", flush=True)
+        print(f"    loja {loja or 'marketplace'}: {len(vistos)} ofertas de imóvel, {len(linhas)} gravadas", flush=True)
         return linhas
 
     def run(self, dominios: list[str] | None = None, limite: int | None = None, refazer: bool = False) -> int:

@@ -4,6 +4,7 @@ encurtada: um item de offer-query.superbid.net/offers).
 
     python -m tests.test_superbid
 """
+import re
 import sys
 
 sys.path.insert(0, ".")
@@ -120,6 +121,43 @@ def test_quadro_do_imovel():
     assert r["area_total"] == 208.78 and r["area_terreno"] == 548.04 and r["quartos"] == 3
     assert r["ocupado"] is True and r["inscricao_iptu"] == "1-0010-001-070" and r["valor_debitos"] == 267240.93
     assert r["condicoes_pagamento"].endswith("30 parcelas") and r["aceita_parcelamento"] is True
+
+
+def test_marketplace_e_sold():
+    """superbid.net e sold.superbid.net: cada oferta fica com um site só (lojas como no HAR de 20/12/2026)."""
+    import copy
+    from scrapers.leiloeiros import superbid
+    def oferta(i, *lojas):
+        o = copy.deepcopy(OFERTA)
+        o.update(id=i, endDate="2099-01-01 10:00:00", stores=[{"id": x} for x in lojas], store={"id": lojas[0]})
+        return o
+    ofertas = [oferta(1, 1161), oferta(2, 1161, 2141), oferta(3, 777), oferta(4, 2141), oferta(5, 888)]
+    pedidos = []
+
+    class Sessao:
+        def json(self, url, params=None, tentativas=4):
+            pedidos.append(params["filter"])
+            loja = re.search(r"stores\.id:\[(\d+)\]", params["filter"])
+            return {"total": 5, "offers": [o for o in ofertas if not loja or int(loja.group(1)) in [x["id"] for x in o["stores"]]]}
+    velhos = superbid.Sessao, superbid.config_do_site, superbid.time.sleep, superbid.SITES_PLATAFORMA
+    superbid.Sessao, superbid.time.sleep = Sessao, lambda s: None
+    superbid.config_do_site = lambda origin, sessao=None: {"storeId": {"https://www.rmoyses.com.br": 2141}.get(origin, 999)}
+    superbid.SITES_PLATAFORMA = type("P", (), {"__fspath__": lambda self: "x"})()
+    import io
+    lista = "dominio,origin,leiloeiros,estados,plataforma_pista\nrmoyses.com.br,https://www.rmoyses.com.br,,,\nsold.superbid.net,https://sold.superbid.net,,,\n"
+    abrir, superbid.open = open, lambda *a, **k: io.StringIO(lista)
+    try:
+        c = superbid.SuperbidColetor.__new__(superbid.SuperbidColetor)
+        c.incluir_encerrados, c.escopo, c._lojas = False, "abertos", None
+        sold = [r["lote_id"] for r in c.coletar_site({"dominio": "sold.superbid.net", "origin": "https://sold.superbid.net"})]
+        geral = [r["lote_id"] for r in c.coletar_site({"dominio": "superbid.net", "origin": "https://www.superbid.net"})]
+    finally:
+        superbid.Sessao, superbid.config_do_site, superbid.time.sleep, superbid.SITES_PLATAFORMA = velhos
+        del superbid.open
+    assert sold == ["1"]                      # a 2 é também do RMoysés: fica com ele
+    assert geral == ["3", "5"]                # sem SOLD e sem lojas com site próprio
+    assert pedidos[0] == "stores.id:[1161];product.productType.description:imoveis;"
+    assert pedidos[1] == "product.productType.description:imoveis;"
 
 
 if __name__ == "__main__":
