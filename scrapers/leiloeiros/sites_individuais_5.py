@@ -1099,18 +1099,27 @@ PESTANA_IMOVEIS = 462
 PESTANA_FOTOS = "https://ged.pestanaleiloes.com.br/ged/"
 
 
+def _pestana_json(s: Sessao, caminho: str, params: dict | None = None):
+    t = s.get(caminho, params, ajax="json")
+    try:
+        return json.loads(t or "null")
+    except ValueError:                                     # veio uma página no lugar dos dados
+        titulo = txt(acha(r"(?is)<title[^>]*>(.*?)</title>", t)) or re.sub(r"\s+", " ", t)[:120]
+        raise RuntimeError(f"o site respondeu com uma página em vez dos dados (provável proteção contra robôs): {titulo}")
+
+
 def pestana_listar(s: Sessao) -> dict | None:
-    leiloes = json.loads(s.get("/api/v2/leilao") or "null")
+    leiloes = _pestana_json(s, "/api/v2/leilao")
     if not isinstance(leiloes, list):
         raise RuntimeError("a página da lista mudou: o leitor precisa ser revisto")
     time.sleep(PAUSA)
-    nomes = {t["id"]: t["nome"] for t in json.loads(s.get("/api/v2/lote/caracteristica/tipo") or "[]")}
+    nomes = {t["id"]: t["nome"] for t in _pestana_json(s, "/api/v2/lote/caracteristica/tipo") or []}
     out = {}
     for lei in leiloes:
         if not any(t.get("tipoBem") == PESTANA_IMOVEIS for t in lei.get("subTipoBens") or []):
             continue
         time.sleep(PAUSA)
-        for x in json.loads(s.get("/api/v2/lote/por-leilao", {"idLeilao": lei["id"]}) or "[]"):
+        for x in _pestana_json(s, "/api/v2/lote/por-leilao", {"idLeilao": lei["id"]}) or []:
             bem = (x.get("bens") or [{}])[0]
             if (bem.get("tipoBem") or {}).get("id") != PESTANA_IMOVEIS:
                 continue
