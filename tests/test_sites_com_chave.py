@@ -3,7 +3,7 @@ Testes, sem rede, dos leitores de sites que usam a chave pública que mandam ao 
 Batista Leilões (Firebase), Odarli Canezin (Supabase), LeilãoWeb (Fernanda Freire) e leiloeiro.lel.br (aplicativo, sem
 chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online e Leilo: trechos das páginas que ela salvou no navegador; Web Leilões: JSON do HAR
 gravado por ela em 20/12/2026 (nomes das partes trocados); Sodré Santoro: busca e página do lote do HAR de
-20/12/2026, encurtadas (nomes das partes trocados); MGL: idem. Molgado e
+20/12/2026, encurtadas (nomes das partes trocados); MGL e Pestana: idem. Molgado e
 Prosalém: lotes encerrados, os únicos que havia (as datas foram trocadas para o futuro).
 
     python -m tests.test_sites_com_chave
@@ -446,6 +446,39 @@ def test_mgl():
     assert x["condicoes_pagamento"].endswith("15 parcelas mensais.") and "Aviso" not in x["condicoes_pagamento"]
     assert x["url_edital"] == "https://www.mgl.com.br/preview/c78b16e2.pdf" and x["url_matricula"] is None
     assert x["fotos"] == "https://www.mgl.com.br/imagens/1300x1300/11aaa609.jpg" and x["descricao"].startswith("Lote urbano")
+
+
+PESTANA_LEILAO = {"id": 6448, "nome": "Leilão de Imóveis Bradesco - Lei 9.514", "data": "2026-12-22T09:00:00", "status": "Loteamento", "informacoesLei9514": {"dataLeilao2": "2026-12-29T09:00:00", "dataLeilao1": "2026-12-22T09:00:00", "pertenceLei": True, "classificacao": 1}, "documentos": [{"nome": "Edital", "link": "https://api.pestanaleiloes.com.br/sgl/v1/leiloes/6448/edital/21224209"}, {"nome": "Regulamento", "link": "https://api.pestanaleiloes.com.br/sgl/v1/leiloes/6448/regulamento/21224207"}], "subTipoBens": [{"nome": "Residencial", "id": 564, "tipoBem": 462}]}
+PESTANA_LOTES = [{"id": 447750, "leilao": 6448, "numero": "1", "descricao": "Casa - Suzano - SP", "status": "Disponível", "lanceMinimo": 1027251.73, "valorInicial": 1027251.73, "valor": 0, "idValor": 0, "incrementoMinimo": 50000, "informacoesLei9514": {"pertenceLei": True, "valorLeilao2": 668998.48, "classificacao": 1, "valorLeilao1": 1027251.73}, "documentos": [{"nome": "Edital Lote", "link": "https://api.pestanaleiloes.com.br/sgl/v1/leiloes/6448/lotes/447750/EditalLote/21225935"}], "bens": [{"id": 338656, "descricao": "Casa Suzano SP 49.592", "observacao": "Regularizações e encargos perante os órgãos competentes, correrão por conta do(a) comprador(a). Ocupado. (AF).", "tipoBem": {"id": 462, "nome": "Imóveis"}, "subTipoBem": {"id": 564, "nome": "Residencial", "tipoBem": 462}, "caracteristicas": [{"tipo": 1794519800334, "valor": "Ocupado"}, {"tipo": 1794519805408, "valor": "Não informado"}, {"tipo": 1794519811581, "valor": "217,00m²"}, {"tipo": 1794519814624, "valor": "288,91m²"}, {"tipo": 1794519816660, "valor": "Não"}, {"tipo": 1794519820731, "valor": "Casa"}, {"tipo": 1794519821770, "valor": "49.592"}, {"tipo": 11111, "valor": "SP"}, {"tipo": 22222, "valor": "Suzano"}, {"tipo": 1794519828905, "valor": "Lot. Jardim dos Ipês"}, {"tipo": 1794519831942, "valor": "Alameda Tenente José Bernardino"}, {"tipo": 1794519834977, "valor": "1297"}, {"tipo": 1794519844201, "valor": "Suzano/SP. Loteamento Jardim dos Ipês. Alameda Tenente José Bernardino, 1297 (Lote 26 da Quadra 02). Casa. Áreas: construída 288,91m² e terreno 217,00m². Matrícula 49.592 do RI local."}], "documentos": [{"nome": "Matrícula do Imóvel", "link": "https://api.pestanaleiloes.com.br/sgl/v1/leiloes/6448/lotes/447750/Matricula/21224165"}], "imagens": [{"original": "21224097.jpg"}, {"original": "21224100.jpg"}]}], "valoresAdicionais": {"bens": [{"percentualComissao": 5}]}}, {"id": 1, "leilao": 6448, "descricao": "Automóvel", "status": "Disponível", "bens": [{"tipoBem": {"id": 421, "nome": "Veículos"}}]}]
+PESTANA_TIPOS = [{"id": 1794519805408, "nome": "Valor 1º Leilão"}, {"id": 1794519800334, "nome": "Situação"}, {"id": 1794519811581, "nome": "Área de Terreno"}, {"id": 1794519816660, "nome": "Permite visitação"}, {"id": 1794519814624, "nome": "Área Construída"}, {"id": 1794519821770, "nome": "Matrícula"}, {"id": 1794519820731, "nome": "Tipo"}, {"id": 22222, "nome": "Cidade"}, {"id": 11111, "nome": "UF"}, {"id": 1794519844201, "nome": "Descrição completa"}, {"id": 1794519831942, "nome": "Logradouro"}, {"id": 1794519828905, "nome": "Bairro"}, {"id": 1794519834977, "nome": "Nº"}]
+
+
+def test_pestana():
+    sessao = individuais.Sessao("https://www.pestanaleiloes.com.br")
+    pedidos = []
+    def get(caminho, params=None, **k):
+        pedidos.append(caminho)
+        if caminho == "/api/v2/leilao":
+            return json.dumps([PESTANA_LEILAO, {"id": 1816, "subTipoBens": [{"tipoBem": 421}], "lotes": [1]}])
+        return json.dumps(PESTANA_TIPOS if caminho.endswith("caracteristica/tipo") else PESTANA_LOTES)
+    sessao.get = get
+    pausa, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, lambda s: None
+    try:
+        lista = sites_individuais_5.pestana_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = pausa
+    url = "https://www.pestanaleiloes.com.br/agenda-de-leiloes/6448/447750/casa-suzano-sp"
+    assert pedidos == ["/api/v2/leilao", "/api/v2/lote/caracteristica/tipo", "/api/v2/lote/por-leilao"]   # só o leilão com imóveis
+    assert list(lista) == [url]                                                                            # o automóvel fica de fora
+    x = individuais.ler_lote({"dominio": "pestanaleiloes.com.br", "origin": "https://www.pestanaleiloes.com.br"}, url, "<html></html>", dict(lista[url]))
+    assert set(x) == set(COLUNAS)
+    assert (x["lote_id"], x["leilao_id"], x["judicial"], x["tipo_padronizado"], x["ocupado"]) == ("447750", "6448", False, "casa", True)
+    assert (x["cidade"], x["uf"], x["bairro"], x["area_terreno"], x["area_construida"]) == ("Suzano", "SP", "Lot. Jardim dos Ipês", 217.0, 288.91)
+    assert (x["data_1_praca"], x["data_2_praca"], x["lance_inicial_1"], x["lance_inicial_2"]) == \
+        ("2026-12-22T09:00:00", "2026-12-29T09:00:00", 1027251.73, 668998.48)
+    assert x["descricao"].startswith("Suzano/SP. Loteamento") and x["comissao_pct"] == 5 and x["qtd_fotos"] == 2
+    assert x["url_matricula"].endswith("/Matricula/21224165") and x["url_edital"].endswith("/EditalLote/21225935")
+    assert x["fotos"].startswith("https://ged.pestanaleiloes.com.br/ged/")
 
 
 LEILO_BUSCA = {

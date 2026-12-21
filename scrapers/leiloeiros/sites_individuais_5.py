@@ -1088,6 +1088,74 @@ def s_url(orig: str, caminho: str | None) -> str | None:
     return f"{orig}/{caminho.lstrip('/')}" if caminho else None
 
 
+# --- pestanaleiloes.com.br ----------------------------------------------------------------
+# A página é montada pelo navegador a partir de uma API pública em JSON: /api/v2/leilao (leilões em loteamento, com os
+# ids dos lotes e os tipos de bem), /api/v2/lote/por-leilao?idLeilao=<id> (lotes do leilão, com valores, características,
+# documentos e fotos) e /api/v2/lote/caracteristica/tipo (nome de cada característica). Tipo de bem 462 = imóveis.
+# Leilões da Lei 9.514 têm duas datas e dois valores. Escrito a partir do HAR que ela gravou no navegador (20/12/2026),
+# sem acesso do assistente ao site; o robots.txt libera robôs, mas o site já recusou o coletor (16/12).
+
+PESTANA_IMOVEIS = 462
+PESTANA_FOTOS = "https://ged.pestanaleiloes.com.br/ged/"
+
+
+def pestana_listar(s: Sessao) -> dict | None:
+    leiloes = json.loads(s.get("/api/v2/leilao") or "null")
+    if not isinstance(leiloes, list):
+        raise RuntimeError("a página da lista mudou: o leitor precisa ser revisto")
+    time.sleep(PAUSA)
+    nomes = {t["id"]: t["nome"] for t in json.loads(s.get("/api/v2/lote/caracteristica/tipo") or "[]")}
+    out = {}
+    for lei in leiloes:
+        if not any(t.get("tipoBem") == PESTANA_IMOVEIS for t in lei.get("subTipoBens") or []):
+            continue
+        time.sleep(PAUSA)
+        for x in json.loads(s.get("/api/v2/lote/por-leilao", {"idLeilao": lei["id"]}) or "[]"):
+            bem = (x.get("bens") or [{}])[0]
+            if (bem.get("tipoBem") or {}).get("id") != PESTANA_IMOVEIS:
+                continue
+            url = s.url(f"/agenda-de-leiloes/{lei['id']}/{x['id']}/{re.sub(r'[^a-z0-9]+', '-', sem_acento(x.get('descricao') or '').lower()).strip('-')}")
+            out[url] = {"titulo": x.get("descricao"), "situacao": x.get("status"), "_lote": x, "_leilao": lei, "_nomes": nomes}
+    return out or None
+
+
+def pestana_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    x, lei, nomes = item.pop("_lote"), item.pop("_leilao"), item.pop("_nomes")
+    bem = (x.get("bens") or [{}])[0]
+    car = {nomes.get(c.get("tipo"), str(c.get("tipo"))): c.get("valor") for c in bem.get("caracteristicas") or []
+           if c.get("valor") not in (None, "", "Não informado", "Vide Edital")}
+    area = lambda k: num_br(acha(r"([\d.,]+)", car.get(k)))
+    lei95, info = lei.get("informacoesLei9514") or {}, x.get("informacoesLei9514") or {}
+    if info.get("pertenceLei"):
+        datas = {1: (lei95.get("dataLeilao1") or "")[:19] or None, 2: (lei95.get("dataLeilao2") or "")[:19] or None}
+        valores = {1: info.get("valorLeilao1"), 2: info.get("valorLeilao2")}
+    else:
+        datas, valores = {1: (lei.get("data") or "")[:19] or None}, {1: x.get("valorInicial") or x.get("lanceMinimo")}
+    docs = [(d.get("nome") or "", d["link"]) for d in (bem.get("documentos") or []) + (x.get("documentos") or []) + (lei.get("documentos") or [])
+            if d.get("link")]
+    nome = lei.get("nome") or ""
+    judicial = True if re.search(r"(?i)judicial", nome) else (False if info.get("pertenceLei") or re.search(r"9\.?514", nome) else None)
+    comissao = next((b.get("percentualComissao") for b in (x.get("valoresAdicionais") or {}).get("bens") or []), None)
+    end = ", ".join(v for v in (car.get("Logradouro"), car.get("Nº"), car.get("Complemento")) if v) or None
+    desc = car.get("Descrição completa") or bem.get("descricao")
+    return {
+        "lote_id": str(x["id"]), "leilao_id": str(lei.get("id")), "leilao_titulo": nome or None, "url_leilao": f"{orig}/agenda-de-leiloes/{lei.get('id')}",
+        "numero_lote": x.get("numero"), "titulo": x.get("descricao"), "tipo_imovel": car.get("Tipo") or (bem.get("subTipoBem") or {}).get("nome"),
+        "status_lote": x.get("status"), "status_leilao": lei.get("status"), "modalidade": nome or None, "judicial": judicial,
+        "descricao": desc, "observacao": bem.get("observacao"), "debitos_texto": car.get("Débitos"),
+        "cidade": car.get("Cidade") or (bem.get("cidade") or {}).get("name") or None, "uf": car.get("UF") or (bem.get("estado") or {}).get("name") or None,
+        "bairro": car.get("Bairro"), "endereco": end, "matricula_texto": car.get("Matrícula"),
+        "area_privativa": area("Área Privativa"), "area_terreno": area("Área de Terreno"), "area_total": area("Área Total"),
+        "area_construida": area("Área Construída"),
+        "ocupado": {"ocupado": True, "desocupado": False}.get((car.get("Situação") or "").lower()),
+        "permite_visita": {"sim": True, "não": False}.get((car.get("Permite visitação") or "").lower()),
+        "incremento": x.get("incrementoMinimo"), "maior_lance": x.get("valor") if x.get("idValor") else None, "comissao_pct": comissao,
+        **pracas(datas, valores),
+        **colunas_documentos(docs), **colunas_fotos([PESTANA_FOTOS + f["original"] for f in bem.get("imagens") or [] if f.get("original")], orig),
+        "_json": {"lote": x, "leilao": {k: v for k, v in lei.items() if k != "lotes"}},
+        "_pagina": "".join(f"<p>{html_lib.escape(t)}</p>" for t in (x.get("descricao"), desc, bem.get("observacao")) if t)}
+
+
 # --- leilo.com.br ------------------------------------------------------------------------
 # Leilo é sobretudo de veículos. A busca pública (api.leilo.com.br/v1/lote/busca-elastic, tipo "Imoveis") devolve os
 # imóveis com valores das praças, datas, comissão, fotos e arquivos. A descrição e o edital só vêm pela conexão ao vivo
@@ -1437,6 +1505,7 @@ SITES = {
     "webleiloes.com.br": (webleiloes_listar, webleiloes_ler),
     "sodresantoro.com.br": (sodre_listar, sodre_ler),
     "mgl.com.br": (mgl_listar, mgl_ler),
+    "pestanaleiloes.com.br": (pestana_listar, pestana_ler),
     "leilo.com.br": (leilo_listar, leilo_ler),
     "molgado.com.br": (molgado_listar, molgado_ler),
     "prosalemleiloes.com.br": (prosalem_listar, prosalem_ler),
