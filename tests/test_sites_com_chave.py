@@ -2,7 +2,8 @@
 Testes, sem rede, dos leitores de sites que usam a chave pública que mandam ao navegador: plataforma Ares (Supabase),
 Batista Leilões (Firebase), Odarli Canezin (Supabase), LeilãoWeb (Fernanda Freire) e leiloeiro.lel.br (aplicativo, sem
 chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online e Leilo: trechos das páginas que ela salvou no navegador; Web Leilões: JSON do HAR
-gravado por ela em 20/12/2026 (nomes das partes trocados). Molgado e
+gravado por ela em 20/12/2026 (nomes das partes trocados); Sodré Santoro: busca e página do lote do HAR de
+20/12/2026, encurtadas (nomes das partes trocados). Molgado e
 Prosalém: lotes encerrados, os únicos que havia (as datas foram trocadas para o futuro).
 
     python -m tests.test_sites_com_chave
@@ -344,6 +345,54 @@ def test_webleiloes():
     extra = dict(WEB_LOTE, judicial=False, processo={"numero": "0000000-00.0000.0.00.0002", "comitente": "TJ/SP", "partes": []})
     y = individuais.ler_lote({"dominio": "webleiloes.com.br", "origin": "https://www.webleiloes.com.br"}, url, json.dumps(extra), item)
     assert (y["processo"], y["comitente"], y["judicial"], y["modalidade"]) == (None, None, False, None)
+
+
+SODRE_BUSCA = {"total": 1, "page": 1, "perPage": 48, "results": [{
+    "lot_id": 2833955, "auction_id": 29390, "lot_number": "001", "lot_title": "parte ideal de 50% sobre lote de terreno - jardim adélia - santa barbara d´oeste - sp",
+    "lot_status": "andamento", "lot_praca_label": "2ª Praça", "bid_initial": "295619.00", "bid_actual": "295619.00", "bid_has_bid": False,
+    "tj_praca_value": "308482.00", "auction_date_init": "2027-01-21 11:30:00", "auction_date_2": "2026-12-02 11:30:00",
+    "lot_date_end": "2027-01-21 11:30:00", "lot_is_judicial": True, "lot_is_property": True, "lot_test": False,
+    "client_name": "4ª vara cível da comarca de americana/sp", "lot_category": "parte ideal de 50% sobre lote de terreno",
+    "lot_location": "santa barbara d´oeste / sp", "lot_coordinates": "-22.7371, -47.3574", "lot_visits": 1188,
+    "lot_rate_information": "Comissão: 5.00%", "lot_useful_area": "0.00", "lot_total_area": "0.00", "lot_dormitories": "0",
+    "lot_occupied": "ocupado", "lot_pictures": ["https://photos.sodresantoro.com.br/1.jpg", "https://photos.sodresantoro.com.br/2.jpg"]}]}
+SODRE_LOTE = """<div data-params-categoria="Parte ideal de 50% sobre lote de terreno" data-params-cidade="SANTA BARBARA D´OESTE"
+ data-params-estado="SP" data-params-bairro="JARDIM ADÉLIA" data-params-ocupacao="Ocupado" data-params-mt-total="0.00"></div>
+<div id="aditionalInfoLot_auction" class="ml-3"><strong>Leilão:</strong> 29390 - (TJ) - 4ª Vara Cível da Comarca de Americana/SP</div>
+<div id="aditionalInfoLot_lot_address" class="ml-3"><strong>Local do lote:</strong> RUA JAGUARIÚNA,, 38</div>
+<div id="aditionalInfoLot_internal_code" class="ml-3"><strong>Código Interno:</strong> 31623</div>
+<div id="aditionalInfoLot_tj_number_process" class="ml-3"><strong>Processo:</strong> 0000195-74.2013.8.26.0019</div>
+<div id="aditionalInfoLot_tj_vara" class="ml-3"><strong>Vara:</strong> 4ª Vara Cível da Comarca de Americana/SP</div>
+<div id="aditionalInfoLot_tj_n_exequente" class="ml-3"><strong>Exequente:</strong> Fulano de Tal</div>
+<div id="aditionalInfoLot_tj_n_executed" class="ml-3"><strong>Executada:</strong> Fulana de Tal</div>
+<a href="https://arquivos.sodresantoro.com.br/anexos/29226_NULL_30175.pdf"><span>Matrícula</span></a>
+<a href="https://arquivos.sodresantoro.com.br/anexos/29226_NULL_30182.pdf"><span>Edital</span></a>
+<div id="detail_info_lot_description" class="has-text-justified">Parte ideal de 50% sobre lote de terreno, área de 251,00 m².
+Avaliação: R$ 280.000,00 (setembro/2024). Avaliação atualizada: R$ 308.482,00 (outubro/2026).</div>"""
+
+
+def test_sodresantoro():
+    sessao = individuais.Sessao("https://www.sodresantoro.com.br")
+    pedidos = []
+    sessao.post = lambda caminho, dados, cab=None, **k: pedidos.append((caminho, dados)) or json.dumps(SODRE_BUSCA)
+    pausa, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, lambda s: None
+    try:
+        lista = sites_individuais_5.sodre_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = pausa
+    url = "https://leilao.sodresantoro.com.br/leilao/29390/lote/2833955/"
+    assert [c for c, _ in pedidos] == ["/api/search-lots"] and pedidos[0][1]["indices"] == ["imoveis", "judiciais-imoveis"]
+    assert list(lista) == [url]
+    x = individuais.ler_lote({"dominio": "sodresantoro.com.br", "origin": "https://www.sodresantoro.com.br"}, url, SODRE_LOTE, dict(lista[url]))
+    assert set(x) == set(COLUNAS)
+    assert (x["lote_id"], x["leilao_id"], x["numero_lote"], x["judicial"], x["codigo_imovel_vendedor"]) == ("2833955", "29390", "001", True, "31623")
+    assert (x["processo"], x["exequente"], x["executado"]) == ("0000195-74.2013.8.26.0019", "Fulano de Tal", "Fulana de Tal")
+    assert (x["cidade"], x["uf"], x["bairro"], x["latitude"], x["tipo_padronizado"]) == ("SANTA BARBARA D´OESTE", "SP", "JARDIM ADÉLIA", -22.7371, "terreno")
+    assert (x["praca_atual"], x["lance_inicial_1"], x["lance_inicial_2"], x["lance_inicial_atual"], x["valor_avaliacao"]) == \
+        (2, 308482, 295619, 295619, 308482)
+    assert (x["data_1_praca"], x["data_2_praca"], x["maior_lance"], x["comissao_pct"], x["qtd_fotos"]) == \
+        ("2026-12-02T11:30:00", "2027-01-21T11:30:00", None, 5.0, 2)
+    assert x["url_edital"].endswith("30182.pdf") and x["url_matricula"].endswith("30175.pdf") and x["ocupado"] is True
 
 
 LEILO_BUSCA = {

@@ -923,6 +923,89 @@ def webleiloes_ler(h: str, url: str, item: dict, orig: str) -> dict:
         "_pagina": f"<p>{html_lib.escape(j.get('titulo') or '')}</p><p>{html_lib.escape(j.get('descricao') or '')}</p>"}
 
 
+# --- sodresantoro.com.br -------------------------------------------------------------------
+# A lista de imóveis vem de uma busca em JSON (POST /api/search-lots, índices "imoveis" e "judiciais-imoveis", 48 por
+# vez, com o total), com praça, lances, datas (hora de Brasília), endereço, comitente, processo e fotos. A página de cada
+# lote (leilao.sodresantoro.com.br/leilao/<leilão>/lote/<lote>/) traz a descrição completa, a avaliação, as partes e
+# os documentos. O site é protegido contra robôs: escrito a partir do HAR que ela gravou no navegador (20/12/2026), sem
+# acesso do assistente ao site; só coleta se o site permitir.
+
+SODRE_FILTRO = {"bool": {"filter": [
+    {"bool": {"should": [{"bool": {"must": [{"term": {"auction_status": "online"}}]}},
+                         {"bool": {"must": [{"term": {"auction_status": "aberto"}}], "must_not": [{"terms": {"lot_status_id": [5, 7]}}]}},
+                         {"bool": {"must": [{"term": {"auction_status": "encerrado"}}, {"terms": {"lot_status_id": [6]}}]}}],
+              "minimum_should_match": 1}},
+    {"bool": {"should": [{"bool": {"must_not": {"term": {"lot_status_id": 6}}}},
+                         {"bool": {"must": [{"term": {"lot_status_id": 6}}, {"term": {"segment_id": 1}}]}}], "minimum_should_match": 1}},
+    {"bool": {"should": [{"bool": {"must_not": [{"term": {"lot_test": True}}]}}], "minimum_should_match": 1}}]}}
+
+
+def _sodre_data(d: str | None) -> str | None:
+    return d.replace(" ", "T") if d else None
+
+
+def sodre_listar(s: Sessao) -> dict | None:
+    out, inicio, total = {}, 0, None
+    while total is None or inicio < total:
+        time.sleep(PAUSA)
+        j = json.loads(s.post("/api/search-lots", {"indices": ["imoveis", "judiciais-imoveis"], "query": SODRE_FILTRO, "from": inicio,
+                                                   "size": 48, "sort": [{"lot_status_id_order": {"order": "asc"}}, {"auction_date_init": {"order": "asc"}}]},
+                              {"Origin": s.origin, "Referer": s.url("/imoveis/lotes")}) or "null")
+        if not isinstance(j, dict) or "results" not in j:
+            raise RuntimeError("a página da lista mudou: o leitor precisa ser revisto")
+        total = j.get("total") or 0
+        for x in j["results"]:
+            if x.get("lot_test") or x.get("lot_is_property") is False:
+                continue
+            out[f"https://leilao.sodresantoro.com.br/leilao/{x['auction_id']}/lote/{x['lot_id']}/"] = {
+                "titulo": x.get("lot_title"), "situacao": x.get("lot_status"), "_busca": x}
+        if not j["results"]:
+            break
+        inicio += len(j["results"])
+    return out or None
+
+
+def sodre_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    x = item.pop("_busca", None) or {}
+    info = {m.group(1): txt(m.group(2)) for m in re.finditer(r'id="aditionalInfoLot_(\w+)"[^>]*>(.*?)</div>', h, re.S)}
+    campo = lambda k: (re.sub(r"^[^:]{0,40}:\s*", "", info.get(k) or "").strip() or None)
+    param = lambda k: html_lib.unescape(acha(rf'data-params-{k}="([^"]*)"', h) or "").strip() or None
+    desc = txt(acha(r'(?s)id="detail_info_lot_description"[^>]*>(.*?)</div>', h)) or x.get("lot_description")
+    aval = (acha(r"(?i)avalia[çc][ãa]o atualizada:?\s*R\$\s*([\d.,]+)", desc) or acha(r"(?i)avalia[çc][ãa]o:?\s*R\$\s*([\d.,]+)", desc)
+            or acha(r"(?i)avalia[çc][ãa]o:\s*(?:<[^>]+>\s*)*R\$\s*([\d.,]+)", html_lib.unescape(h)))   # lotes sem praça: num trecho comentado da página
+    num = lambda v: float(v) if v not in (None, "", "0.00") else None
+    praca = acha(r"(\d)ª", x.get("lot_praca_label") or info.get("type_auction") or "")
+    atual = int(praca) if praca else 1
+    outra = 1 if atual == 2 else 2
+    datas, valores = {atual: _sodre_data(x.get("auction_date_init"))}, {atual: num(x.get("bid_initial"))}
+    if praca:                                              # a outra praça: a 1ª já passou ou a 2ª ainda vem
+        datas[outra], valores[outra] = _sodre_data(x.get("auction_date_2")), num(x.get("tj_praca_value"))
+    docs = [(txt(n) or "", u) for u, n in re.findall(r'href="(https://arquivos\.sodresantoro\.com\.br/[^"]+)"[^>]*>(.*?)</a>', h, re.S)]
+    judicial = x.get("lot_is_judicial")
+    return {
+        "lote_id": str(x.get("lot_id") or acha(r"/lote/(\d+)", url)), "leilao_id": str(x.get("auction_id") or acha(r"/leilao/(\d+)", url)),
+        "leilao_titulo": re.sub(r"^\d+\s*-\s*", "", campo("auction") or "") or None,
+        "url_leilao": f"{orig}/leilao/{x['auction_id']}/" if x.get("auction_id") else None,
+        "numero_lote": str(x.get("lot_number") or campo("lot_number") or "") or None, "codigo_imovel_vendedor": campo("internal_code"),
+        "titulo": x.get("lot_title") or item.get("titulo"), "tipo_imovel": param("categoria") or x.get("lot_category"),
+        "modalidade": "Judicial" if judicial else None, "judicial": judicial, "descricao": desc,
+        "comitente": param("comitente") or x.get("client_name"),
+        "processo": re.sub(r"^n[º°]\s*", "", campo("tj_number_process") or x.get("lot_judicial_process") or "") or None, "vara": campo("tj_vara") or x.get("lot_judicial_court"),
+        "tipo_execucao": campo("tj_action") or x.get("lot_judicial_action"), "exequente": campo("tj_n_exequente") or x.get("lot_judicial_executor"),
+        "executado": campo("tj_n_executed") or x.get("lot_judicial_executed"),
+        "endereco": campo("lot_address") or x.get("lot_street"), "bairro": param("bairro") or x.get("lot_neighborhood"),
+        "cidade": param("cidade") or x.get("lot_city"), "uf": (param("estado") or acha(r"/\s*([a-z]{2})$", x.get("lot_location")) or "").upper() or None,
+        **dict(zip(("latitude", "longitude"), (float(v) for v in re.findall(r"-?\d+\.\d+", x.get("lot_coordinates") or "")[:2]))),
+        "area_privativa": num(param("mt-area-contruida") or x.get("lot_useful_area")), "area_total": num(param("mt-total") or x.get("lot_total_area")),
+        "quartos": int(x["lot_dormitories"]) or None if str(x.get("lot_dormitories") or "").isdigit() else None,
+        "ocupado": {"ocupado": True, "desocupado": False}.get((param("ocupacao") or x.get("lot_occupied") or "").lower()),
+        "valor_avaliacao": num_br(aval), "maior_lance": num(x.get("bid_actual")) if x.get("bid_has_bid") else None,
+        "visitas": x.get("lot_visits"), "comissao_pct": num_br(acha(r"([\d.,]+)\s*%", x.get("lot_rate_information") or "")),
+        **pracas(datas, valores, {atual: _sodre_data(x.get("lot_date_end"))}),
+        **colunas_documentos(docs), **colunas_fotos([f for f in x.get("lot_pictures") or [] if isinstance(f, str)], orig),
+        "_json": x, "_pagina": f"<p>{html_lib.escape(x.get('lot_title') or '')}</p><p>{html_lib.escape(desc or '')}</p>"}
+
+
 # --- leilo.com.br ------------------------------------------------------------------------
 # Leilo é sobretudo de veículos. A busca pública (api.leilo.com.br/v1/lote/busca-elastic, tipo "Imoveis") devolve os
 # imóveis com valores das praças, datas, comissão, fotos e arquivos. A descrição e o edital só vêm pela conexão ao vivo
@@ -1270,6 +1353,7 @@ SITES = {
     "capitalleiloes.com.br": (capital_listar, capital_ler),
     "leilaoonline.net": (leilaoonline_listar, leilaoonline_ler),
     "webleiloes.com.br": (webleiloes_listar, webleiloes_ler),
+    "sodresantoro.com.br": (sodre_listar, sodre_ler),
     "leilo.com.br": (leilo_listar, leilo_ler),
     "molgado.com.br": (molgado_listar, molgado_ler),
     "prosalemleiloes.com.br": (prosalem_listar, prosalem_ler),
