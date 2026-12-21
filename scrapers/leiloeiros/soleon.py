@@ -34,14 +34,14 @@ from __future__ import annotations
 import json
 import re
 import time
-from datetime import datetime
+from datetime import date, datetime
 from urllib.parse import urlencode, urlsplit
 
 import pandas as pd
 import requests
 
 from .comum import (RAIZ, Gravador, cidade_do_titulo, completar_pelo_texto, texto_da_pagina, ler_sites, limpar_html, linha_vazia,
-                    lote_de_teste, num_br, rotulo_saiu)
+                    lote_de_teste, num_br, rotulo_saiu, sem_pregao)
 from .navegador import Navegador, eh_desafio
 
 PLATAFORMA = "soleon"
@@ -425,6 +425,13 @@ def lote_aberto(status_classe: str | None, status: str | None) -> bool:
     return (status_classe or "") not in SAIU_CLASSES and not rotulo_saiu(status)
 
 
+def data_passou(linha: dict, hoje: str | None = None) -> bool:
+    """Leilão com data já passada e situação ainda "aberta" no site (ex.: "Divulgação" com praças de 2024).
+    Venda direta e proposta continuam valendo mesmo com a data no passado (como nos sites individuais)."""
+    d = linha.get("data_encerramento")
+    return bool(d) and not sem_pregao(linha) and d[:10] < (hoje or date.today().isoformat())
+
+
 # --- 4. coleta -----------------------------------------------------------------------------------
 
 class SoleonColetor:
@@ -489,6 +496,8 @@ class SoleonColetor:
                 continue
             if not self.incluir_encerrados and not lote_aberto(*situacao(html)):
                 continue                    # mudou de situação entre a lista e a página
+            if not self.incluir_encerrados and data_passou(linha):
+                continue                    # situação "aberta", mas a data do leilão já passou
             linhas.append(dict(linha, escopo_coleta=self.escopo))
             if n % 100 == 0:
                 print(f"    {n}/{len(imoveis) + len(extras)} lotes lidos, {len(linhas)} imóveis", flush=True)

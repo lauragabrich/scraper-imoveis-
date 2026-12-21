@@ -1053,9 +1053,10 @@ def mgl_ler(h: str, url: str, item: dict, orig: str) -> dict:
     desc, onus = bloco(""), re.sub(r"^Ônus\s*", "", bloco("dg-lote-onus-txt ") or "") or None
     cond = re.sub(r"^Condições\s*|\s*Importante:.*$", "", bloco("dg-lote-Condicoes-txt ") or "") or None   # sem o aviso padrão do site
     docs = [(txt(n), u) for u, n in re.findall(r'(?s)<a href="(https://www\.mgl\.com\.br/preview/[^"]+\.pdf)"[^>]*>(.*?)</a>', h)]
-    datas = {n: _mgl_data(rt.get(f"DataHoraAbertura{p}Praca")) for n, p in enumerate(_MGL_PRACAS, 1)}
-    valores = {n: x.get(f"ValorInicial{p}Praca") or rt.get(f"ValorMinimoLance{p}Praca") for n, p in enumerate(_MGL_PRACAS, 1)}
     fins = {n: _mgl_data(rt.get(f"DataHoraEncerramento{p}Praca")) for n, p in enumerate(_MGL_PRACAS, 1)}
+    # Sem data de abertura (vem como 1900 nos leilões que só têm encerramento): a praça vale pelo encerramento.
+    datas = {n: _mgl_data(rt.get(f"DataHoraAbertura{p}Praca")) or fins[n] for n, p in enumerate(_MGL_PRACAS, 1)}
+    valores = {n: x.get(f"ValorInicial{p}Praca") or rt.get(f"ValorMinimoLance{p}Praca") for n, p in enumerate(_MGL_PRACAS, 1)}
     if x.get("ValorVendaDireta") and not valores[1]:
         valores[1] = x["ValorVendaDireta"]
     cfg = {f.get("Label"): f.get("Value") for f in x.get("CFGForms") or [] if f.get("Value")}
@@ -1143,6 +1144,8 @@ def pestana_ler(h: str, url: str, item: dict, orig: str) -> dict:
     docs = [(d.get("nome") or "", d["link"]) for d in (bem.get("documentos") or []) + (x.get("documentos") or []) + (lei.get("documentos") or [])
             if d.get("link")]
     nome = lei.get("nome") or ""
+    # status do leilão: "Loteamento" é a etapa interna do site (leilão montando os lotes), não venda de loteamento; fica
+    # de fora para o filtro não tomar o lote como venda sem pregão (14 lotes de um leilão de 14/12 passaram em 21/12).
     judicial = True if re.search(r"(?i)judicial", nome) else (False if info.get("pertenceLei") or re.search(r"9\.?514", nome) else None)
     comissao = next((b.get("percentualComissao") for b in (x.get("valoresAdicionais") or {}).get("bens") or []), None)
     # Avaliação: a API só a publica em valoresAdicionais.bens[].avaliacaoLeiloeiro (1 de 386 imóveis em 20/12/2026); o texto
@@ -1155,7 +1158,8 @@ def pestana_ler(h: str, url: str, item: dict, orig: str) -> dict:
     return {
         "lote_id": str(x["id"]), "leilao_id": str(lei.get("id")), "leilao_titulo": nome or None, "url_leilao": f"{orig}/agenda-de-leiloes/{lei.get('id')}",
         "numero_lote": x.get("numero"), "titulo": x.get("descricao"), "tipo_imovel": car.get("Tipo") or (bem.get("subTipoBem") or {}).get("nome"),
-        "status_lote": x.get("status"), "status_leilao": lei.get("status"), "modalidade": nome or None, "judicial": judicial,
+        "status_lote": x.get("status"), "status_leilao": None if lei.get("status") == "Loteamento" else lei.get("status"),
+        "modalidade": nome or None, "judicial": judicial,
         "descricao": desc, "observacao": bem.get("observacao"), "debitos_texto": car.get("Débitos"),
         "cidade": car.get("Cidade") or (bem.get("cidade") or {}).get("name") or None, "uf": car.get("UF") or (bem.get("estado") or {}).get("name") or None,
         "bairro": car.get("Bairro"), "endereco": end, "matricula_texto": car.get("Matrícula"),

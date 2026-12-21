@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, ".")
 from scrapers.leiloeiros.comum import COLUNAS
-from scrapers.leiloeiros.soleon import cartoes, linha_do_lote, lote_aberto, situacao, subtipos
+from scrapers.leiloeiros.soleon import cartoes, data_passou, linha_do_lote, lote_aberto, situacao, subtipos
 
 SITE = {"dominio": "moraesleiloes.com.br", "origin": "https://www.moraesleiloes.com.br",
         "leiloeiros": "TIAGO BRUNELLI DE MORAES", "estados": "RIO GRANDE DO SUL"}
@@ -142,6 +142,14 @@ def test_situacao():
     assert not lote_aberto("sustado", "Suspenso")
     assert not lote_aberto("sem_licitante", "Sem Licitante")
     assert lote_aberto("venda_direta", "Venda Direta") and lote_aberto("em_breve", "Em Breve")
+
+
+def test_data_passou():
+    # "Divulgação" com praças de 2024 (Leilões Gold em 21/12/2026): sai; venda direta e lote sem data ficam
+    assert data_passou({"status_lote": "Divulgação", "data_encerramento": "2024-09-09T10:00:00"}, hoje="2026-12-21")
+    assert not data_passou({"status_lote": "Aberto para Lances", "data_encerramento": "2026-12-21T10:00:00"}, hoje="2026-12-21")
+    assert not data_passou({"status_lote": "Venda Direta", "data_encerramento": "2024-09-09T10:00:00"}, hoje="2026-12-21")
+    assert not data_passou({"status_lote": "Em Breve", "data_encerramento": None}, hoje="2026-12-21")
 
 
 if __name__ == "__main__":

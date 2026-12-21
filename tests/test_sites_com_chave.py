@@ -446,6 +446,12 @@ def test_mgl():
     assert x["condicoes_pagamento"].endswith("15 parcelas mensais.") and "Aviso" not in x["condicoes_pagamento"]
     assert x["url_edital"] == "https://www.mgl.com.br/preview/c78b16e2.pdf" and x["url_matricula"] is None
     assert x["fotos"] == "https://www.mgl.com.br/imagens/1300x1300/11aaa609.jpg" and x["descricao"].startswith("Lote urbano")
+    # leilão só com encerramento: a abertura vem como 1900 e a praça vale pelo encerramento
+    item = json.loads(json.dumps(lista[url]))
+    rt = item["_busca"]["GetLoteRealTime"][0]
+    rt["DataHoraAberturaPrimeiraPraca"], rt["DataHoraEncerramentoPrimeiraPraca"] = "1900-01-01T00:00:00", "2027-02-03T14:00:00"
+    x = individuais.ler_lote({"dominio": "mgl.com.br", "origin": "https://www.mgl.com.br"}, url, MGL_PAGINA, item)
+    assert (x["data_1_praca"], x["data_encerramento"]) == ("2027-02-03T14:00:00", "2027-02-03T14:00:00")
 
 
 PESTANA_LEILAO = {"id": 6448, "nome": "Leilão de Imóveis Bradesco - Lei 9.514", "data": "2026-12-22T09:00:00", "status": "Loteamento", "informacoesLei9514": {"dataLeilao2": "2026-12-29T09:00:00", "dataLeilao1": "2026-12-22T09:00:00", "pertenceLei": True, "classificacao": 1}, "documentos": [{"nome": "Edital", "link": "https://api.pestanaleiloes.com.br/sgl/v1/leiloes/6448/edital/21224209"}, {"nome": "Regulamento", "link": "https://api.pestanaleiloes.com.br/sgl/v1/leiloes/6448/regulamento/21224207"}], "subTipoBens": [{"nome": "Residencial", "id": 564, "tipoBem": 462}]}
@@ -480,6 +486,8 @@ def test_pestana():
     assert x["valor_avaliacao"] == 1100000.0
     assert x["url_matricula"].endswith("/Matricula/21224165") and x["url_edital"].endswith("/EditalLote/21225935")
     assert x["fotos"].startswith("https://ged.pestanaleiloes.com.br/ged/")
+    # "Loteamento" é a etapa interna do leilão no site, não venda sem pregão: depois da data o lote sai
+    assert x["status_leilao"] is None and not individuais.lote_aberto(x, hoje="2027-01-01")
 
 
 LEILO_BUSCA = {
