@@ -28,7 +28,7 @@ if (-not (Test-Path $Lista)) {
     Write-Host "Nao achei a lista: $Lista"
     exit 1
 }
-# Python com o Playwright instalado: o do .env (PYTHON_CAIXA) ou o do projeto de avaliacao.
+# Python com websockets e as dependencias do leitor: o do .env (PYTHON_CAIXA) ou o do projeto de avaliacao.
 $python = $env:PYTHON_CAIXA
 if (-not $python) { $python = Join-Path (Split-Path -Parent (Split-Path -Parent $raiz)) "projeto-imoveis-ia\.venv\Scripts\python.exe" }
 if (-not (Test-Path $python)) { $python = "python" }

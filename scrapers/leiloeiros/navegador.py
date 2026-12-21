@@ -1,7 +1,7 @@
 """
 Navegador de verdade (Chrome ou Edge) controlado pelo protocolo DevTools (CDP), para sites com proteção contra
 robôs que recusa requests e curl_cffi: Cloudflare ("Just a moment..."), Azion, Radware (validate.perfdrive.com).
-Usado pela SOLEON e por Sodré Santoro, MGL e Pestana (individuais).
+Usado pela SOLEON, por Sodré Santoro, MGL e Pestana (individuais) e pela CAIXA (scrapers/caixa.py).
 
 Como funciona
 -------------
@@ -344,3 +344,7 @@ class Navegador:
 
     def get(self, url: str, timeout: float = 90) -> tuple[int, str]:
         return self.pedir("GET", url, timeout=timeout)
+
+    def avaliar(self, url: str, js: str, timeout: float = 90):
+        """Roda a expressão JavaScript `js` na aba do site de `url` (a página aberta por último com abrir())."""
+        return self._avaliar(self._aba(origem(url))["sessao"], js, timeout=timeout)

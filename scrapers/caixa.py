@@ -8,9 +8,11 @@ Como funciona
    tem anti-robô (Radware) e recusa download automático. O coletor lê esse arquivo.
    Não abra o CSV no Excel antes: ele troca o nº do imóvel por notação científica. (O nº é
    tirado do link, de qualquer forma.)
-2. A PÁGINA de cada imóvel é aberta no Chrome de verdade (Playwright, channel="chrome"),
-   com a janela fora da tela. O modo invisível (headless) é barrado pelo anti-robô; a janela
-   normal passa (100 de 100 no teste de 06/12/2026). Pausa de 2,5 a 4,5 s entre páginas.
+2. A PÁGINA de cada imóvel é aberta no Chrome de verdade (leiloeiros/navegador.py: Chrome
+   instalado controlado pelo protocolo DevTools, sem --enable-automation), com a janela fora da
+   tela. O modo invisível (headless) é barrado pelo anti-robô. Até 06/12/2026 era o Playwright,
+   mas em 21/12/2026 a Radware passou a barrá-lo (3 de 3 bloqueados) e a deixar passar o
+   navegador.py. Pausa de 2,5 a 4,5 s entre páginas.
 3. A página é lida pelo MESMO leitor do projeto de avaliação
    (projeto-imoveis-ia/services/caixa_pagina.py). Melhorou lá, melhora aqui.
    O texto inteiro da página também é guardado (texto_pagina), para extrair de novo depois.
@@ -123,6 +125,9 @@ def ler_lista(caminho: str) -> tuple[str, list[dict]]:
 
 # --- Página ----------------------------------------------------------------------------
 
+JS_TEXTO = "document.body ? document.body.innerText : ''"
+JS_HTML = "document.documentElement.outerHTML"
+
 JS_CRONOMETRO = """() => ['dias0','horas0','minutos0'].map(id => {
     const e = document.getElementById(id);
     return e && e.childNodes[0] ? e.childNodes[0].textContent.replace(/\\D/g, '') : '' })"""
@@ -176,59 +181,56 @@ def _texto(v):
 class CaixaColetor:
     """Coleta a lista da CAIXA inteira. storage=None grava em pasta local (teste)."""
 
-    def __init__(self, storage=None, pasta_local: str = "saida_caixa", perfil: str | None = None):
+    def __init__(self, storage=None, pasta_local: str = "saida_caixa"):
         self.storage = storage
         self.pasta_local = Path(pasta_local)
-        self.perfil = perfil or str(Path(os.getenv("LOCALAPPDATA", ".")) / "scraper-caixa-perfil-chrome")
         self.ler_pagina = _leitor()
-        self._pw = self._ctx = self._page = None
+        self._nav = None
         self._abertas = 0
 
     # -- navegador --
     def _abrir(self):
-        from playwright.sync_api import sync_playwright
+        from scrapers.leiloeiros.navegador import Navegador
         self._fechar()
-        self._pw = sync_playwright().start()
-        self._ctx = self._pw.chromium.launch_persistent_context(
-            self.perfil, channel="chrome", headless=False, locale="pt-BR",
-            viewport={"width": 1280, "height": 900}, args=["--window-position=-32000,-32000"])
-        self._page = self._ctx.pages[0] if self._ctx.pages else self._ctx.new_page()
+        self._nav = Navegador().iniciar()
         self._abertas = 0
 
     def _fechar(self):
         try:
-            if self._ctx:
-                self._ctx.close()
+            if self._nav:
+                self._nav.fechar()
         except Exception:
             pass
-        try:
-            if self._pw:
-                self._pw.stop()
-        except Exception:
-            pass
-        self._pw = self._ctx = self._page = None
+        self._nav = None
+
+    def _js(self, js: str):
+        return self._nav.avaliar(BASE, js)
 
     def coletar_pagina(self, im: dict) -> dict:
         """Abre a página e devolve os campos dela (prefixos sem 'pg_'; ver README)."""
-        if self._page is None or self._abertas >= REINICIAR_A_CADA:
+        from scrapers.leiloeiros.navegador import DesafioNaoPassou
+        if self._nav is None or not self._nav.vivo() or self._abertas >= REINICIAR_A_CADA:
             self._abrir()
         self._abertas += 1
-        page = self._page
-        page.goto(im["link"], wait_until="domcontentloaded", timeout=60000)
+        try:
+            _, html, final = self._nav.abrir(im["link"])
+        except DesafioNaoPassou:
+            return {"situacao_coleta": "bloqueado"}
         texto = ""
         for _ in range(15):
-            texto = page.inner_text("body")
+            texto = self._js(JS_TEXTO) or ""
             if "Valor de avalia" in texto:
                 break
             time.sleep(1)
         if "Valor de avalia" not in texto:
-            bloqueado = "radware" in page.content().lower()
+            html = self._js(JS_HTML) or ""
+            bloqueado = "radware" in html.lower() or "perfdrive" in final
             return {"situacao_coleta": "bloqueado" if bloqueado else "pagina sem dados"}
 
         agora = datetime.now()
         lido = self.ler_pagina(texto, agora=agora)
         c = lido["campos"]
-        html = page.content()
+        html = self._js(JS_HTML) or ""
         out = {
             "valor_minimo_venda": c.get("valor_minimo"),
             "lance_minimo_1": c.get("valor_minimo_1"), "data_1_leilao": _texto(c.get("data_1_leilao")),
@@ -263,7 +265,7 @@ class CaixaColetor:
         if im["modalidade"] == "Venda Online" or "Tempo restante" in texto:
             crono = None
             for _ in range(6):
-                crono = page.evaluate(JS_CRONOMETRO)
+                crono = self._js(f"({JS_CRONOMETRO})()")
                 if crono and all(crono):
                     break
                 time.sleep(0.5)
@@ -277,7 +279,7 @@ class CaixaColetor:
         out["em_disputa"] = "em disputa" in texto.lower()
         if out["em_disputa"]:
             try:
-                out.update(_lances(page.evaluate(JS_LANCES, im["numero_imovel"])))
+                out.update(_lances(self._js(f"({JS_LANCES})({json.dumps(im['numero_imovel'])})")))
             except Exception as e:
                 out["avisos_leitor"] = ((out["avisos_leitor"] or "") + f" | lances: {type(e).__name__}").strip(" |")
         out["situacao_coleta"] = "ok"
@@ -294,12 +296,20 @@ class CaixaColetor:
 
         # Linhas reaproveitadas da coleta anterior trazem pd.NA/NaN: tudo vira None aqui.
         df = pd.DataFrame([{k: (None if vazio(v) else v) for k, v in l.items()} for l in linhas])
+        booleanas = ("indica_condominio", "gravame", "em_disputa", "aceita_financiamento")
+
+        def booleano(v):                          # numpy.bool_ e "True"/"False" também (pandas 3 recusa string)
+            if vazio(v):                          # inclui NaN da linha que não tem a coluna
+                return None
+            if isinstance(v, str):
+                return v.strip().lower() in ("true", "1", "sim", "s")
+            return bool(v)
+
         for col in df.columns:
-            if df[col].dtype == object:
+            if col in booleanas:
+                df[col] = pd.array([booleano(v) for v in df[col]], dtype="boolean")
+            elif df[col].dtype == object:
                 df[col] = df[col].map(lambda v: None if v is None else (v if isinstance(v, bool) else str(v)))
-        for col in ("indica_condominio", "gravame", "em_disputa", "aceita_financiamento"):
-            if col in df.columns:
-                df[col] = df[col].astype("boolean")
         for col in ("quartos", "vagas", "salas", "quartos_pagina", "banheiros", "vagas_pagina", "qtd_fotos",
                     "lances_qtd"):
             if col in df.columns:

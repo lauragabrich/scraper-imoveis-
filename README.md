@@ -120,7 +120,7 @@ python main.py --portal caixa --lista Lista_imoveis_geral.csv --sem-s3 --limit 2
 1. **A lista é baixada à mão**, no site, pelo navegador (1 minuto). O site tem anti-robô (Radware) e
    recusa o download automático. Não abra o CSV no Excel antes: ele estraga o nº do imóvel (o coletor
    tira o nº do link, de qualquer forma).
-2. **A página de cada imóvel** é aberta no Chrome de verdade (Playwright), com a janela **fora da tela**.
+2. **A página de cada imóvel** é aberta no Chrome de verdade (`scrapers/leiloeiros/navegador.py`, protocolo DevTools; o Playwright passou a ser barrado pela Radware em 21/12/2026), com a janela **fora da tela**.
    O modo invisível (headless) é barrado pelo anti-robô; a janela normal passou em 100 de 100 páginas no
    teste. Pausa de 2,5 a 4,5 s entre páginas: a primeira lista leva **~25 h**. Se parar, continua de onde
    parou (`progress/caixa/<coleta>.json`). 3 bloqueios seguidos: para e o script tenta de novo em 10 min.
