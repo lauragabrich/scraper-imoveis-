@@ -213,7 +213,7 @@ def lote_de_bem_movel(titulo: str | None) -> bool:
     """Objeto ou máquina que o site pôs junto dos imóveis ("LOTE COM UTENSILIOS DE CASA", "RARO PRATO PORCELANA...",
     "Equipamento - Máquina Colheitadeira") e aviso sem lote ("EM ATUALIZAÇÃO IMÓVEIS E VEÍCULOS")."""
     t = titulo or ""
-    if re.search(r"\b(?:pratos?|porcelanas?|utens[íi]lios|processador(?:es)?)\b|^\W*em atualiza[çc][ãa]o\b", t, re.I):
+    if re.search(r"\b(?:pratos?|porcelanas?|utens[íi]lios|processador(?:es)?)\b|^\W*em atualiza[çc][ãa]o\b|^\W*cotas? de cons[óo]rcio\b", t, re.I):
         return True
     return bool(re.search(r"\b(?:colheitadeiras?|retroescavadeiras?|escavadeiras?|empilhadeiras?|pulverizador(?:es)?|semirreboques?|semi-reboques?)\b",
                           t, re.I)) and not _TEXTO_IMOVEL.search(re.sub(r"(?i)\bm[áa]quina\b", "", t))
