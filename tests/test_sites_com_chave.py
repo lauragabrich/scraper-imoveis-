@@ -3,7 +3,7 @@ Testes, sem rede, dos leitores de sites que usam a chave pública que mandam ao 
 Batista Leilões (Firebase), Odarli Canezin (Supabase), LeilãoWeb (Fernanda Freire) e leiloeiro.lel.br (aplicativo, sem
 chave). Lotes encurtados dos sites em 16/12/2026. Capital Leilões, Leilão Online e Leilo: trechos das páginas que ela salvou no navegador; Web Leilões: JSON do HAR
 gravado por ela em 20/12/2026 (nomes das partes trocados); Sodré Santoro: busca e página do lote do HAR de
-20/12/2026, encurtadas (nomes das partes trocados). Molgado e
+20/12/2026, encurtadas (nomes das partes trocados); MGL: idem. Molgado e
 Prosalém: lotes encerrados, os únicos que havia (as datas foram trocadas para o futuro).
 
     python -m tests.test_sites_com_chave
@@ -393,6 +393,59 @@ def test_sodresantoro():
     assert (x["data_1_praca"], x["data_2_praca"], x["maior_lance"], x["comissao_pct"], x["qtd_fotos"]) == \
         ("2026-12-02T11:30:00", "2027-01-21T11:30:00", None, 5.0, 2)
     assert x["url_edital"].endswith("30182.pdf") and x["url_matricula"].endswith("30175.pdf") and x["ocupado"] is True
+
+
+MGL_LOTE_BUSCA = {
+    "ID_Leilao": 7778, "Leilao": "IMÓVEIS | MG", "CodLeilao": "ID07778", "LabelModalidade": "Judicial", "URLleilao": "leilao/imoveis-mg/7778/",
+    "URLlote": "lote/imoveis-mg/229319/", "ID_Leiloes_Lote": 229319, "Lote": "MIRAÍ/MG - Lote urbano com 2.000m² no Centro. ",
+    "LoteNumero": "Lote 022", "ValorAvaliacao": 750000.0, "ValorVendaDireta": 0.0, "ValorInicialPrimeiraPraca": 487500.0,
+    "ValorInicialSegundaPraca": 0.0, "ValorInicialTerceiraPraca": 0.0, "NumeroProcesso": "", "Vara": "", "Foro": "", "Reu": "", "Autor": "",
+    "Visitas": 2258, "Habilitacoes": 17, "Lances": 0, "Comitente": "LEILÕES JUDICIAIS", "Comissao": 5.0, "Lote_CEP": "36790-000",
+    "Lote_Endereco": "Avenida Santa Cecília", "Lote_Numero": "587", "Lote_Complemento": "", "Lote_Bairro": "Centro", "Coordenadas": "",
+    "Cidade": "Miraí", "UF": "MG", "Fotos": [{"Foto": "11aaa609.jpg"}], "CFGForms": [{"Label": "Processo", "Value": "0071700-37.2001.503.0052"}],
+    "GetLoteRealTime": [{"Lote_SubStatus_Label": "Aberto para lance", "StatusLote": "Aberto", "IsJudicial": True, "IsExtraJudicial": False,
+                         "IsVendaDireta": False, "IsLanceParcelado": 1, "ValorIncremento": 1000.0, "ValorLanceAtual": 0,
+                         "DataHoraAberturaPrimeiraPraca": "2027-01-26T10:15:00", "DataHoraEncerramentoPrimeiraPraca": "1900-01-01T00:00:00",
+                         "DataHoraAberturaSegundaPraca": "1900-01-01T00:00:00", "DataHoraEncerramentoSegundaPraca": "1900-01-01T00:00:00"}]}
+MGL_PAGINA = """<div class="dg-lote-descricao-info-item"><strong>Número do Processo: </strong><a href="">0071700-37.2001.503.0052</a></div>
+<div class="dg-lote-descricao-info-item"><strong>Comarca: </strong>CATAGUASES </div>
+<div class="dg-lote-descricao-info-item"><strong>Vara: </strong>VARA DO TRABALHO DE CATAGUASES/MG </div>
+<div class="dg-lote-descricao-info-item"><strong>Autor: </strong>Fulano de Tal </div>
+<div class="dg-lote-descricao-info-item"><strong>Réu: </strong>Empresa X LTDA </div>
+<div class="dg-desc-block"><p>Lote urbano com 2.000m&sup2; no Centro, matr&iacute;cula n&ordm; 1201 CRI de Mira&iacute;/MG.</p></div>
+<div class="dg-lote-onus-txt dg-desc-block"><h3 class="dg-lote-onus-title">Ônus</h3><p>Consta penhora.</p></div>
+<div class="dg-lote-Condicoes-txt dg-desc-block"><h3>Condições</h3><p><strong>Condi&ccedil;&otilde;es de pagamento:</strong> 25% de entrada
+e o restante em 15 parcelas mensais.</p><p><strong>Importante:</strong></p><p>Aviso padrão do site.</p></div>
+<a href="https://www.mgl.com.br/preview/c78b16e2.pdf" target="_blank" class=""><span></span> Edital do Leil&#xE3;o</a>
+<a href="https://www.mgl.com.br/preview/" target="_blank" class="dg-documento-alertlogin"><span></span> Matr&#xED;cula</a>"""
+
+
+def test_mgl():
+    sessao = individuais.Sessao("https://www.mgl.com.br")
+    pedidos = []
+    def post(caminho, dados, cab=None, **k):
+        pedidos.append((caminho, dados["Pagina"]))
+        return json.dumps({"CountTotal": 1, "Lotes": [MGL_LOTE_BUSCA] if dados["Pagina"] < 2 else []})
+    sessao.post = post
+    pausa, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, lambda s: None
+    try:
+        lista = sites_individuais_5.mgl_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = pausa
+    url = "https://www.mgl.com.br/lote/imoveis-mg/229319/"
+    assert pedidos == [("/apiplugin/GetBusca/0/1/0?", 0), ("/apiplugin/GetBusca/1/1/0?", 1)]   # a 1ª e a 2ª repetem: fica um
+    assert list(lista) == [url] and lista[url]["situacao"] == "Aberto para lance"
+    x = individuais.ler_lote({"dominio": "mgl.com.br", "origin": "https://www.mgl.com.br"}, url, MGL_PAGINA, dict(lista[url]))
+    assert set(x) == set(COLUNAS)
+    assert (x["lote_id"], x["leilao_id"], x["leilao_codigo"], x["judicial"], x["venda_direta"]) == ("229319", "7778", "ID07778", True, False)
+    assert (x["processo"], x["exequente"], x["executado"], x["comarca"]) == ("0071700-37.2001.503.0052", "Fulano de Tal", "Empresa X LTDA", "CATAGUASES")
+    assert (x["cidade"], x["uf"], x["cep"], x["tipo_padronizado"], x["url_leilao"]) == \
+        ("Miraí", "MG", "36790-000", "terreno", "https://www.mgl.com.br/leilao/imoveis-mg/7778/")
+    assert (x["data_1_praca"], x["data_2_praca"], x["lance_inicial_1"], x["lance_inicial_atual"], x["valor_avaliacao"]) == \
+        ("2027-01-26T10:15:00", None, 487500, 487500, 750000)
+    assert x["condicoes_pagamento"].endswith("15 parcelas mensais.") and "Aviso" not in x["condicoes_pagamento"]
+    assert x["url_edital"] == "https://www.mgl.com.br/preview/c78b16e2.pdf" and x["url_matricula"] is None
+    assert x["fotos"] == "https://www.mgl.com.br/imagens/1300x1300/11aaa609.jpg" and x["descricao"].startswith("Lote urbano")
 
 
 LEILO_BUSCA = {

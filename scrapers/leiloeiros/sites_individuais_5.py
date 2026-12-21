@@ -1006,6 +1006,88 @@ def sodre_ler(h: str, url: str, item: dict, orig: str) -> dict:
         "_json": x, "_pagina": f"<p>{html_lib.escape(x.get('lot_title') or '')}</p><p>{html_lib.escape(desc or '')}</p>"}
 
 
+# --- mgl.com.br ----------------------------------------------------------------------------
+# A busca de imóveis é um POST em JSON (/apiplugin/GetBusca/<página>/1/0, ID_Modelo 91 = imóveis, 24 por página, com o
+# total em CountTotal), que já traz praças, valores, endereço, processo, partes, comitente e fotos. A página do lote
+# (/lote/<nome>/<id>/) traz a descrição, os ônus, as condições de pagamento e os documentos. Os lotes do Comprei (PGFN)
+# levam ao site do governo: deles fica só o que vem na busca. O site é protegido contra robôs: escrito a partir do HAR
+# que ela gravou no navegador (20/12/2026), sem acesso do assistente ao site; só coleta se o site permitir.
+
+MGL_BUSCA = {"RangeValores": 0, "Scopo": 0, "IgnoreScopo": 0, "OrientacaoBusca": 0, "Mapa": "", "Busca": "", "ID_Categoria": 0,
+             "ID_Modelo": 91, "ID_Estado": 0, "ID_Cidade": 0, "Bairro": "", "ID_Regiao": 0, "ValorMinSelecionado": 0,
+             "ValorMaxSelecionado": 0, "CFGs": "", "sInL": "", "Ordem": 0, "QtdPorPagina": 24, "SubStatus": [],
+             "ID_Leiloes_Status": [], "PaginaIndex": 1, "BuscaProcesso": "", "NomesPartes": "", "CodLeilao": "", "TiposLeiloes": [],
+             "PracaAtual": 0, "DataAbertura": "", "DataEncerramento": "", "CamposDinamicos": [], "Filtro": {}}
+_MGL_PRACAS = ("Primeira", "Segunda", "Terceira")
+
+
+def _mgl_data(d: str | None) -> str | None:
+    return d[:19] if d and not d.startswith("1900") else None
+
+
+def mgl_listar(s: Sessao) -> dict | None:
+    out, total, pagina = {}, None, 0
+    while total is None or pagina <= total // 24 + 1:      # a 1ª página é a 0; repetidos saem pelo id
+        time.sleep(PAUSA)
+        j = json.loads(s.post(f"/apiplugin/GetBusca/{pagina}/1/0?", dict(MGL_BUSCA, Pagina=pagina),
+                              {"Origin": s.origin, "Referer": s.url("/busca/")}) or "null")
+        if not isinstance(j, dict) or "Lotes" not in j:
+            raise RuntimeError("a página da lista mudou: o leitor precisa ser revisto")
+        total = j.get("CountTotal") or 0
+        if not j["Lotes"]:
+            break
+        for x in j["Lotes"]:
+            rt = (x.get("GetLoteRealTime") or [{}])[0]
+            out[s.url("/" + x["URLlote"])] = {"titulo": x.get("Lote"), "situacao": rt.get("Lote_SubStatus_Label"), "_busca": x}
+        pagina += 1
+    if total and len(out) != total:
+        print(f"    o site diz {total} imóveis e a lista trouxe {len(out)}", flush=True)
+    return out or None
+
+
+def mgl_ler(h: str, url: str, item: dict, orig: str) -> dict:
+    x = item.pop("_busca", None) or {}
+    rt = (x.get("GetLoteRealTime") or [{}])[0]
+    info = {txt(k).rstrip(": "): txt(v) for k, v in re.findall(r'(?s)class="dg-lote-descricao-info-item">\s*<strong>(.*?)</strong>(.*?)</div>', h)}
+    bloco = lambda cl: txt(acha(rf'(?s)<div class="{cl}dg-desc-block">(.*?)</div>', h)) or None
+    desc, onus = bloco(""), re.sub(r"^Ônus\s*", "", bloco("dg-lote-onus-txt ") or "") or None
+    cond = re.sub(r"^Condições\s*|\s*Importante:.*$", "", bloco("dg-lote-Condicoes-txt ") or "") or None   # sem o aviso padrão do site
+    docs = [(txt(n), u) for u, n in re.findall(r'(?s)<a href="(https://www\.mgl\.com\.br/preview/[^"]+\.pdf)"[^>]*>(.*?)</a>', h)]
+    datas = {n: _mgl_data(rt.get(f"DataHoraAbertura{p}Praca")) for n, p in enumerate(_MGL_PRACAS, 1)}
+    valores = {n: x.get(f"ValorInicial{p}Praca") or rt.get(f"ValorMinimoLance{p}Praca") for n, p in enumerate(_MGL_PRACAS, 1)}
+    fins = {n: _mgl_data(rt.get(f"DataHoraEncerramento{p}Praca")) for n, p in enumerate(_MGL_PRACAS, 1)}
+    if x.get("ValorVendaDireta") and not valores[1]:
+        valores[1] = x["ValorVendaDireta"]
+    cfg = {f.get("Label"): f.get("Value") for f in x.get("CFGForms") or [] if f.get("Value")}
+    coord = re.findall(r"-?\d+\.\d+", x.get("Coordenadas") or "")
+    end = ", ".join(v for v in (x.get("Lote_Endereco"), x.get("Lote_Numero"), x.get("Lote_Complemento")) if v) or None
+    venda = bool(rt.get("IsVendaDireta")) or x.get("LabelModalidade") == "Venda Direta"
+    return {
+        "lote_id": str(x.get("ID_Leiloes_Lote") or acha(r"/(\d+)/?$", url)), "leilao_id": str(x.get("ID_Leilao") or "") or None,
+        "leilao_codigo": x.get("CodLeilao"), "leilao_titulo": (x.get("Leilao") or "").strip() or None,
+        "url_leilao": s_url(orig, x.get("URLleilao")), "numero_lote": x.get("LoteNumero"), "titulo": x.get("Lote") or item.get("titulo"),
+        "status_lote": rt.get("Lote_SubStatus_Label") or rt.get("StatusLote"), "modalidade": x.get("LabelModalidade"),
+        "judicial": True if rt.get("IsJudicial") else (False if rt.get("IsExtraJudicial") or rt.get("IsParticular") else None),
+        "venda_direta": venda, "descricao": desc or x.get("Lote"), "condicoes_pagamento": cond,
+        "processo": x.get("NumeroProcesso") or info.get("Número do Processo") or cfg.get("Processo"),
+        "vara": x.get("Vara") or info.get("Vara"), "comarca": x.get("Foro") or info.get("Comarca"),
+        "exequente": x.get("Autor") or info.get("Autor"), "executado": x.get("Reu") or info.get("Réu"), "comitente": x.get("Comitente"),
+        "endereco": end, "bairro": x.get("Lote_Bairro"), "cep": x.get("Lote_CEP"), "cidade": x.get("Cidade"), "uf": x.get("UF"),
+        **(dict(latitude=float(coord[0]), longitude=float(coord[1])) if len(coord) >= 2 else {}),
+        "valor_avaliacao": x.get("ValorAvaliacao") or x.get("GetValorAvaliacao"), "incremento": rt.get("ValorIncremento"),
+        "maior_lance": rt.get("ValorLanceAtual") or None, "qtd_lances": x.get("Lances"), "visitas": x.get("Visitas"),
+        "habilitados": x.get("Habilitacoes"), "comissao_pct": x.get("Comissao") or rt.get("Comissao"),
+        "aceita_parcelamento": True if rt.get("IsLanceParcelado") else None,
+        **pracas(datas, valores, fins),
+        **colunas_documentos(docs), **colunas_fotos([f"/imagens/1300x1300/{f['Foto']}" for f in x.get("Fotos") or [] if f.get("Foto")], orig),
+        "_onus": onus, "_json": x,
+        "_pagina": "".join(f"<p>{html_lib.escape(t)}</p>" for t in (x.get("Lote"), desc, onus, cond) if t)}
+
+
+def s_url(orig: str, caminho: str | None) -> str | None:
+    return f"{orig}/{caminho.lstrip('/')}" if caminho else None
+
+
 # --- leilo.com.br ------------------------------------------------------------------------
 # Leilo é sobretudo de veículos. A busca pública (api.leilo.com.br/v1/lote/busca-elastic, tipo "Imoveis") devolve os
 # imóveis com valores das praças, datas, comissão, fotos e arquivos. A descrição e o edital só vêm pela conexão ao vivo
@@ -1354,6 +1436,7 @@ SITES = {
     "leilaoonline.net": (leilaoonline_listar, leilaoonline_ler),
     "webleiloes.com.br": (webleiloes_listar, webleiloes_ler),
     "sodresantoro.com.br": (sodre_listar, sodre_ler),
+    "mgl.com.br": (mgl_listar, mgl_ler),
     "leilo.com.br": (leilo_listar, leilo_ler),
     "molgado.com.br": (molgado_listar, molgado_ler),
     "prosalemleiloes.com.br": (prosalem_listar, prosalem_ler),
