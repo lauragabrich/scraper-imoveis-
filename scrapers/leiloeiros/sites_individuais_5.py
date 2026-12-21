@@ -1494,6 +1494,117 @@ def prosalem_ler(h: str, url: str, item: dict, orig: str) -> dict:
         **colunas_fotos([u for u in re.findall(r'src="(https://static-agata[^"]+\.(?:jpe?g|png|webp))"', bloco)], orig),
         "_pagina": f"<p>{html_lib.escape(cabeca)}</p><p>{html_lib.escape(t)}</p>"}
 
+# --- arremate.lel.br (Marcos Quadros, RS) ------------------------------------------------------------------------
+# Sistema próprio (Studio317). Uma lista por tipo de leilão, com cartões ("Ordem do Leilão", "ITEM", Início/Final,
+# Valor Atual, Lance Mínimo, situação) que levam a detalhes/<id>: descrição (processo, praças, avaliação), forma de
+# pagamento, observação, edital e fotos. Nas listas há gado e veículos que os filtros comuns não reconhecem ("Lote de
+# Gado", "Fiorino", "GOLF"): só os cartões com título de imóvel são abertos. A venda direta (venda da Justiça do
+# Trabalho por iniciativa particular) não tem página de lote: cada cartão já traz título, descrição, edital e fotos.
+
+ARREMATE_LISTAS = {"leiloes-judiciais": "Leilões judiciais", "leilao/judiciais-trt4": "Leilões judiciais TRT4",
+                   "leiloes-particulares": "Leilão particular", "leiloes-governamentais": "Leilão de órgãos de governo"}
+_ORDINAL = {"primeiro": 1, "segundo": 2, "terceiro": 3}
+
+
+def _arremate_cartoes(h: str) -> list[dict]:
+    out = []
+    for c in re.split(r'<div class="meu-card', h)[1:]:
+        i = acha(r'href="detalhes/(\d+)"', c)
+        if not i:
+            continue
+        rot = {txt(k).rstrip(": "): txt(v) for k, v in re.findall(
+            r'(?s)class="card-label">(.*?)</(?:div|span)>\s*<(?:div|span) class="(?:card-value|valor|titulo-item)[^"]*">(.*?)</(?:div|span)>', c)}
+        out.append({"id": i, "titulo": rot.get("ITEM"), "situacao": txt(acha(r'(?s)class="status-[^"]*">(.*?)</span>', c)) or None,
+                    "ordem": rot.get("Ordem do Leilão"), "inicio": rot.get("Início"), "final": rot.get("Final"),
+                    "encerramento": rot.get("Encerramento"), "valor_atual": rot.get("Valor Atual"), "lance_minimo": rot.get("Lance Mínimo")})
+    return out
+
+
+def _arremate_vendas(h: str) -> dict:
+    """{id: html do cartão} da venda direta."""
+    return {acha(r'data-gallery="galeria-(\d+)"', c) or acha(r'<h4[^>]*>(.*?)</h4>', c): c
+            for c in re.split(r'<div class="col-12 mt-10 galeria">', h)[1:] if "<h4" in c}
+
+
+def arremate_listar(s: Sessao) -> dict | None:
+    out, cartoes, vazias = {}, 0, 0
+    for caminho, nome in ARREMATE_LISTAS.items():
+        h = s.get(caminho)
+        time.sleep(PAUSA)
+        vazias += "No momento não há itens" in txt(h)
+        for c in _arremate_cartoes(h):
+            cartoes += 1
+            if texto_de_imovel(c["titulo"]):
+                out[s.url(f"/detalhes/{c['id']}")] = {"titulo": c["titulo"], "situacao": c["situacao"], "lista": nome, "cartao": c}
+    h = s.get("venda-direta")
+    vendas = _arremate_vendas(h)
+    for i, c in vendas.items():
+        titulo = txt(acha(r'(?s)<h4[^>]*>(.*?)</h4>', c))
+        if texto_de_imovel(titulo, txt(c)):
+            out[s.url(f"/venda-direta#{i}")] = {"titulo": titulo, "situacao": "Venda Direta", "lista": "Venda direta", "_pedir": "venda-direta", "id": i}
+    if out:
+        return out
+    return None if cartoes + len(vendas) or vazias else {}     # nada nas listas e sem o aviso do site: o site mudou
+
+
+def _arremate_texto(t: str, titulo: str | None) -> dict:
+    """Comissão ("Taxa leiloeiro 5%", "5% pelo arrematante") e campo em hectares."""
+    comissao = acha(r"(?i)taxa\D{0,25}?(\d+(?:,\d+)?)\s*%", t) or acha(r"(?i)(\d+(?:,\d+)?)\s*%\s*(?:pelo arrematante|ao leiloeiro)", t)
+    return {"comissao_pct": num_br(comissao),
+            "tipo_imovel": "Rural" if re.search(r"(?i)\bhectares?\b|\bfra[çc][ãa]o de campo\b", f"{titulo} {t}") else None}
+
+
+def _arremate_docs_fotos(h: str, orig: str) -> dict:
+    docs = [(txt(n), html_lib.unescape(u)) for u, n in re.findall(r'(?s)<a href="([^"]+/arquivos/[^"]+)"[^>]*>(.*?)</a>', h)]
+    docs = [(n if re.search(r"(?i)edital|matr", n) else f"edital {n}" if re.search(r"(?i)edital", u) else n, u) for n, u in docs]
+    fotos = [u for u in re.findall(r'href="([^"]+/fotos/[^"]+)"', h) if "semfoto" not in u and "/thumb_" not in u]
+    return {**colunas_documentos(docs), **colunas_fotos(fotos, orig)}
+
+
+def arremate_ler(h: str, url: str, item: dict, orig: str) -> dict | None:
+    if "#" in url:                                                   # venda direta: os dados estão no cartão
+        c = _arremate_vendas(h).get(item["id"])
+        if c is None:
+            return None
+        descricao = linhas(acha(r'(?s)<div class="descricao">(.*?)</div>', c))
+        t = txt(c)
+        processo = acha(r"Processo_(\d{7}-\d{2}_\d{4}_\d_\d{2}_\d{4})", c)
+        return {
+            "lote_id": f"vd-{item['id']}", "titulo": item["titulo"], "descricao": descricao, "modalidade": "Venda Direta",
+            "venda_direta": True, "judicial": True if re.search(r"(?i)justi[çc]a do trabalho|\btrt", t) else None,
+            "processo": processo.replace("_", ".") if processo else None,
+            **_arremate_texto(t, item["titulo"]),
+            "data_limite_propostas": data_br(acha(r"(?i)prazo[^.]{0,40}?propostas?\s+(?:em|at[ée](?: o)?(?: dia)?)\s+(\d{2}/\d{2}/\d{4})", t)),
+            **_arremate_docs_fotos(c, orig),
+            "_pagina": f"<p>{html_lib.escape(item['titulo'])}</p><p>{html_lib.escape(descricao or '')}</p>"}
+    c = item["cartao"]
+    corpo = h[h.find("item-conteudo"):h.find('id="lista-lances"')]
+    descricao = linhas(acha(r'(?s)Descri\S+o:</span>(.*?)</div>', corpo))
+    pagamento = linhas(acha(r'(?s)<div class="col-md-6 text-left fs-obs-8">(.*?)</div>', corpo))
+    observacao = linhas(acha(r'(?s)Observa\S+o:</span>(.*?)</div>', corpo))
+    t = txt(descricao)
+    avaliacao = reais(r"(?i)avaliad[oa]s? em", t)
+    # "dia 08 de março de 2027 a partir das 11h o encerramento dos lances relativos ao primeiro leilão"
+    datas = {_ORDINAL[n.lower()]: data_escrita(f"{d} {hora}h") for d, hora, n in re.findall(
+        r"(?i)\bdia\s+(\d{1,2}\s+de\s+\w+\s+de\s+\d{4})(?:\s+a partir das\s+(\d{1,2})\s*h)?.{0,80}?\b(primeiro|segundo|terceiro)\s+leil", t)}
+    if not datas:
+        datas = {1: data_br(c.get("final")) or data_br(c.get("inicio"))}
+    regra = f"{t} {txt(observacao)}"
+    valores = {1: avaliacao if re.search(r"(?i)primeiro leil\S+o[^.]{0,30}?valor da avalia", regra) else None,
+               2: avaliacao / 2 if avaliacao and re.search(r"(?i)segundo leil\S+o[^.]{0,40}?(?:metade|50\s*%)", regra) else None}
+    judicial = "judicia" in item["lista"]
+    return {
+        "lote_id": c["id"], "numero_lote": c.get("ordem"), "leilao_titulo": item["lista"],
+        "modalidade": "Judicial" if judicial else item["lista"], "judicial": judicial or None,
+        "descricao": descricao, "observacao": observacao, "condicoes_pagamento": pagamento,
+        "processo": acha(PROCESSO, t), "valor_avaliacao": avaliacao,
+        "exequente": acha(r"EXEQUENTE\s*:\s*(.+?)\s+EXECUTAD", t), "executado": acha(r"EXECUTAD[OA]S?\s*:\s*(.+?)(?:\s+dia\s+\d|$)", t),
+        "incremento": num_br(acha(r"(?i)INCREMENTO.{0,30}?R\$\s*([\d.]+,\d{2})", txt(pagamento) + " " + txt(observacao))),
+        **_arremate_texto(f"{t} {txt(pagamento)} {txt(observacao)}", item["titulo"]),
+        **pracas(datas, valores),
+        **_arremate_docs_fotos(corpo, orig)}
+
+
 
 # Sites que repetem o catálogo de outro já lido: entram com o mesmo leitor e saem marcados em catalogo_repetido_de.
 REPETIDOS = {
@@ -1528,6 +1639,7 @@ SITES = {
     "leilo.com.br": (leilo_listar, leilo_ler),
     "molgado.com.br": (molgado_listar, molgado_ler),
     "prosalemleiloes.com.br": (prosalem_listar, prosalem_ler),
+    "arremate.lel.br": (arremate_listar, arremate_ler),
 }
 
 # Protegidos contra robôs (Sodré: Azion, 403; MGL: Cloudflare, 403; Pestana: Radware/perfdrive): o Chrome de verdade

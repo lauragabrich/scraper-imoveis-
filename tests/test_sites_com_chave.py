@@ -642,6 +642,265 @@ def test_prosalem():
     assert x["url_edital"] == "https://static-agata.nyc3.digitaloceanspaces.com/e03.pdf" and x["qtd_fotos"] == 1
 
 
+ARREMATE_LISTA = r"""<div class="meu-card mb-p">
+<div class="row g-0 flex-column flex-md-row">
+<div class="col-12 col-md-3">
+<img src="https://www.arremate.lel.br/fotos/semfoto.jpg" alt="Lote de Gado Bovino Uruguaiana"
+class="img-card">
+</div>
+<div class="col-12 col-md-9 p-3">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<span
+class="status-aguardando mb-2">Aguardando início do leilão</span>
+</div>
+<div class="row mb-2">
+<div class="col-md-4">
+<span class="card-label">Ordem do Leilão: </span>
+<span class="titulo-item mb-2">12</span>
+</div>
+</div>
+<div class=" mb-2">
+<span class="card-label">ITEM: </span>
+<span class="titulo-item mb-2">Lote de Gado Bovino Uruguaiana</span>
+</div>
+<div class="row mb-2">
+<div class="col-6 col-md-4">
+<div class="card-label">Início</div>
+<div class="card-value">21/01/2027 - 06:00:00</div>
+</div>
+<div class="col-6 col-md-4">
+<div class="card-label">Final</div>
+<div class="card-value">28/01/2027 - 10:10:00</div>
+</div>
+<div class="col-12 col-md-4">
+<div class="card-label">Encerramento</div>
+<div class="card-value">No horário final previsto</div>
+</div>
+</div>
+<div class="row align-items-center">
+<div class="col-6 col-md-4">
+<div class="card-label">Valor Atual</div>
+<div class="valor">R$ 64.598,90</div>
+</div>
+<div class="col-6 col-md-4">
+<div class="card-label">Lance Mínimo</div>
+<div class="card-value">R$ 100,00</div>
+</div>
+<div class="col-12  text-end mt-2 mt-md-0">
+<a href="detalhes/674" rel="noreferrer" target="_blank"
+class="btn btn-detalhes">Ver detalhes</a>
+</div></div></div></div>
+<div class="meu-card mb-p">
+<div class="row g-0 flex-column flex-md-row">
+<div class="col-12 col-md-3">
+<img src="https://www.arremate.lel.br/fotos/1794863657_fachada.jpg" alt="Apartamento 4 D em Uruguaiana"
+class="img-card">
+</div>
+<div class="col-12 col-md-9 p-3">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<span
+class="status-aguardando mb-2">Aguardando início do leilão</span>
+</div>
+<div class=" mb-2">
+<span class="card-label">ITEM: </span>
+<span class="titulo-item mb-2">Apartamento 4 D em Uruguaiana</span>
+</div>
+<div class="row mb-2">
+<div class="col-6 col-md-4">
+<div class="card-label">Início</div>
+<div class="card-value">11/02/2027 - 06:00:00</div>
+</div>
+<div class="col-6 col-md-4">
+<div class="card-label">Final</div>
+<div class="card-value">08/03/2027 - 11:15:00</div>
+</div>
+<div class="col-12 col-md-4">
+<div class="card-label">Encerramento</div>
+<div class="card-value">No horário final previsto</div>
+</div>
+</div>
+<div class="row align-items-center">
+<div class="col-6 col-md-4">
+<div class="card-label">Cidade</div>
+<div class="card-value">Uruguaiana</div>
+</div>
+<div class="col-6 col-md-4">
+<div class="card-label">Valor Atual</div>
+<div class="valor">R$ 249.000,00</div>
+</div>
+<div class="col-6 col-md-4">
+<div class="card-label">Lance Mínimo</div>
+<div class="card-value">R$ 1.000,00</div>
+</div>
+<div class="col-12  text-end mt-2 mt-md-0">
+<a href="detalhes/694" rel="noreferrer" target="_blank"
+class="btn btn-detalhes">Ver detalhes</a>
+</div></div></div></div>"""
+ARREMATE_DETALHE = r"""<div class="col-md-12 col-lg-9 item-conteudo">
+<div class="row border border-item">
+<div class="col-md-6">
+<p class="text-start">
+<span class="font-lable">Tipo de Leilão:</span> leiloes-judiciais <br>
+<span class="font-lable">Item:</span> Apartamento 4 D em Uruguaiana                            </p>
+</div>
+<div class="col-md-6">
+<p class="aguardando text-md-end">Início em 11/02/2027 às 06:00:00<br>
+</p>
+</div>
+<div class="col-md-6 text-left fs-obs-8">
+<p class="text-start fw-7 fs-8"><p class="MsoNormal" align="center"><strong><u><span>FORMA DE PAGAMENTO</span></u></strong></p>
+<p class="MsoNormal"><span>Em 24h.</span></p>
+<ol start="1" type="1">
+<li class="MsoNormal"><span>A vista.</span></li>
+<li class="MsoNormal"><span>Parcelado, com entrada m&iacute;nima de 25% da arremata&ccedil;&atilde;o e saldo em at&eacute; 30 vezes mensais corrigidos. (art 895 CPC). Deve o interessado remeter email para <a href="mailto:marcos.quadros@arremate.lel.br">marcos.quadros@arremate.lel.br</a> informando, antes do leil&atilde;o, a proposta de pagamento parcelado. A proposta n&atilde;o cancelar&aacute; o leil&atilde;o e ser&aacute; juntada no processo somente no caso de n&atilde;o haver lance a vista. </span></li>
+</ol>
+<p class="MsoNormal" align="center"><strong><u><span>TAXA DE LEIL&Atilde;O</span></u></strong></p>
+<p class="MsoNormal"><span>5% pelo arrematante.</span></p>
+<p class="MsoNormal" align="center"><strong><u><span>VALOR DO INCREMENTO (lances)</span></u></strong></p>
+<p class="MsoNormal"><span>Fixo. R$1.000,00.</span></p></p>
+</div>
+<div class="col-md-6 ">
+<div class="col-12 d-flex ">
+<div class="col-6">
+<p class="text-md-end andamento fw-7"><span class="font-lable">Valor Atual:</span> </p>
+</div>
+<div class="col-6">
+<p class="text-md-end andamento fw-7">R$ <span
+id="valor_694"></span></p>
+</div>
+</div>
+<div class="col-12 d-flex ">
+<div class="col-6">
+<p class="text-md-end andamento fw-7"><span class="font-lable">Lance Atual:</span></p>
+</div>
+<div class="col-6">
+<p class="text-md-end andamento fw-7"><span
+id="ultimolance_694"></span></p>
+</div>
+</div>
+<div class="col-md-12 d-flex  justify-content-center justify-content-md-end"
+>
+</div>
+</div>
+<div class="col-md-12 mt-3">
+<p class="text-start"><span class="font-lable">Descrição:</span>
+<p class="MsoNormal"><strong><span>EXECU&Ccedil;&Atilde;O DE T&Iacute;TULO EXTRAJUDICIAL N&ordm; 5001074-38.2017.8.21.0037/RS&nbsp; 2&ordf; vara civel de uruguaiana. </span></strong><strong><span>EXEQUENTE</span></strong><span>: CONDOMINIO RESIDENCIAL X </span><strong><span>EXECUTADO</span></strong><span>: FULANO DE TAL&nbsp;</span></p>
+<p class="MsoNormal"><span>dia 08 de mar&ccedil;o de 2027 a partir das 11h o encerramento dos lances relativos ao primeiro leil&atilde;o pelo valor da avalia&ccedil;&atilde;o. (abrem para lances no site em 11/02/27) </span></p>
+<p class="MsoNormal"><span>dia 15 de mar&ccedil;o de 2027 a partir das 11h o encerramento dos lances relativos ao segundo leil&atilde;o pelo valo m&iacute;nimo de 50% da avalia&ccedil;&atilde;o. (abrem para lances no site em 08/03/27)</span></p>
+<p class="MsoNormal"><span>Apartamento n&uacute;mero 305 do bloco II, n&uacute;mero 1669 da Rua A, com 4 quartos e demais depend&ecirc;ncias informadas na matr&iacute;cula 218 libro 2 RGI de Uruguaiana-RS. Avaliado em R$250.000,00.&nbsp;</span></p>                            </p>
+</div>
+<div class="col-md-12 mt-3">
+<p class="text-start"><span class="font-color-vermelho">Observação:</span>
+<p class="MsoNormal" align="center"><strong><u><span>VALOR MINIMO PARA HOMOLOGA&Ccedil;&Atilde;O</span></u></strong></p>
+<p class="MsoNormal"><span>Primeiro leil&atilde;o o valor da avalia&ccedil;&atilde;o.</span></p>
+<p class="MsoNormal"><span>Segundo leil&atilde;o a metade do valor da avalia&ccedil;&atilde;o.</span></p>                                </p>
+</div>
+<div class="col-md-6 mt-3">
+<p class="text-start mt-0">
+<a href="https://www.arremate.lel.br/arquivos/1794863657_edital.pdf" rel="noreferrer"
+target="_blank">
+<img src="assets/img/edital.png" width="20" alt="">
+<span class="font-lable fw-7">
+1794863657_edital.pdf</span>
+</a>
+</p>
+</div>
+<div class="row g-2 galeria">
+<div class="col-12 text-left text-md-left alert alert-success">
+<p><i class="ri-alert-fill mr-2"></i><b>ATENÇÃO</b> - Todas as
+imagens são meramente ilustrativas e não indicam exatamente o local, forma, quantidade,
+qualidade ou funcionamento do bem.</p>
+</div>
+<div class="col-12 col-sm-6 col-md-4 col-lg-3 mt-5">
+<div class="galeria-item">
+<a class="glightbox" data-gallery="galeria" data-pswp-width="1326"
+data-pswp-height="641"
+href="https://www.arremate.lel.br/fotos/1794863657_fachada.jpg">
+<img src="https://www.arremate.lel.br/fotos/1794863657_fachada.jpg">
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-12 col-lg-3 item-conteudo">
+<div id="lista-lances" class="lista-lances">A"""
+ARREMATE_VENDA = r"""<div class="col-12 mt-10 galeria">
+<div class="card card-custom p-4">
+<div class="mb-1">
+<span class="text-muted">Venda Direta</span>
+<h4 class="fw-bold mb-0">20 hectares BR290 ALEGRETE RS</h4>
+</div>
+<div class="descricao">
+<p><span class="fontstyle0">Venda direta de im&oacute;vel pela Justi&ccedil;a do Trabalho &ndash; RS. TRT4</span></p><br />
+<p>&nbsp;</p><br />
+<p><span class="fontstyle0">Uma fra&ccedil;&atilde;o de campo, situada em Alegrete &ndash; RS, margem direita do Arroio Caver&aacute;, correspondente a uma faixa de terra que tem seu in&iacute;cio na estrada federal BR 290 e corre no sentido paralelo &agrave; estrada municipal que demanda ao Caver&aacute;, at&eacute; alcan&ccedil;ar o arroio do mesmo nome, fra&ccedil;&atilde;o essa com &aacute;rea de 200.000m2, com matos e aramados correspondentes e confrontando ao norte com BR 290, sul com Arroio Caver&aacute;, leste com restante da propriedade dos propriet&aacute;rios e oeste com a estrada municipal que vai ao Arroio Caver&aacute; e demais caracter&iacute;sticas e confronta&ccedil;&otilde;es de acordo com a matri&iacute;cula 6379 RGI de Alegrete &ndash; RS, avaliada em R$3.600.000,00.</span></p><br />
+<p>&nbsp;</p><br />
+<p><span class="fontstyle0">Desconto de 40% para proposta, entrada de 25% e saldo em at&eacute; 30 vezes mais SELIC, taxa de 5% ao leiloeiro.</span>&nbsp;</p><br />
+<p>Prazo de envio das propostas ate dia 10/03/2027</p>                        </div>
+<div class="mb-3">
+<div class="col-4 d-flex">
+<div class="col-1">
+</div>
+<div class="col-11">
+<a href="https://www.arremate.lel.br/arquivos/1797523899_Edital_de_Alienacao_por_Iniciativa_Particular_ID_a8ad352_Processo_0020537-17_2016_5_04_0811.pdf" target="_blank" rel="noreferrer">
+<span class="">1797523899_Edital_de_Alienacao_por_Iniciativa_Particular_ID_a8ad352_Processo_0020537-17_2016_5_04_0811.pdf</span>
+</a>
+</div>
+</div>
+</div>
+<div class="row g-3 ">
+<div class="col-6 col-md-3">
+<a href="https://www.arremate.lel.br/fotos/1797523896_3.jpg" class="glightbox" data-gallery="galeria-707">
+<img src="https://www.arremate.lel.br/fotos/thumb_1797523896_3.jpg" class="thumb-img">
+</a>
+</div>
+<div class="col-6 col-md-3">
+<a href="https://www.arremate.lel.br/fotos/1797523895_2.jpg" class="glightbox" data-gallery="galeria-707">
+<img src="https://www.arremate.lel.br/fotos/thumb_1797523895_2.jpg" class="thumb-img">
+</a>
+</div>
+</div>
+<div class="card-footer">
+Interessado, neste item? Entre em contato.<br>
+E-Mail: <a href="mailto:marcos.quadros@arremate.lel.br" rel="noreferrer" target="_blank">
+marcos.quadros@arremate.lel.br                            </a><br>
+WhatsApp: <a href="https://api.whatsapp.com/send?phone=5555999477515&text=Contato via Site" target="_blank" rel="noreferrer"> (55) 99947.7515</a><br>
+</div>
+</div>
+</div>
+</div>"""
+
+
+def test_arremate():
+    origem = "https://www.arremate.lel.br"
+    paginas = {"leiloes-judiciais": ARREMATE_LISTA, "venda-direta": ARREMATE_VENDA, "detalhes/694": ARREMATE_DETALHE}
+    sessao = individuais.Sessao(origem)
+    sessao.get = lambda caminho, *a, **k: paginas.get(caminho.lstrip("/"), "<p>No momento não há itens em leilão na categoria X.</p>")
+    guardado, sites_individuais_5.time.sleep = sites_individuais_5.time.sleep, (lambda s: None)
+    try:
+        lista = sites_individuais_5.arremate_listar(sessao)
+    finally:
+        sites_individuais_5.time.sleep = guardado
+    ap, campo = f"{origem}/detalhes/694", f"{origem}/venda-direta#707"
+    assert list(lista) == [ap, campo]                                   # o gado fica de fora
+    site = {"dominio": "arremate.lel.br", "origin": origem}
+    x = individuais.ler_lote(site, ap, ARREMATE_DETALHE, dict(lista[ap]))
+    assert set(x) == set(COLUNAS)
+    assert (x["titulo"], x["cidade"], x["uf"], x["tipo_padronizado"], x["judicial"]) == ("Apartamento 4 D em Uruguaiana", "Uruguaiana", "RS", "apartamento", True)
+    assert (x["processo"], x["exequente"], x["executado"]) == ("5001074-38.2017.8.21.0037", "CONDOMINIO RESIDENCIAL X", "FULANO DE TAL")
+    assert (x["data_1_praca"], x["data_2_praca"], x["lance_inicial_1"], x["lance_inicial_2"], x["valor_avaliacao"]) == \
+        ("2027-03-08T11:00:00", "2027-03-15T11:00:00", 250000, 125000, 250000)
+    assert (x["incremento"], x["comissao_pct"], x["parcelas_max"], x["matricula_texto"]) == (1000, 5, 30, "218")
+    assert x["url_edital"].endswith("/arquivos/1794863657_edital.pdf") and x["qtd_fotos"] == 1
+    y = individuais.ler_lote(site, campo, ARREMATE_VENDA, {k: v for k, v in lista[campo].items() if k != "_pedir"})   # como o coletor
+    assert set(y) == set(COLUNAS)
+    assert (y["lote_id"], y["venda_direta"], y["judicial"], y["tipo_padronizado"], y["cidade"], y["uf"]) == ("vd-707", True, True, "rural", "Alegrete", "RS")
+    assert (y["valor_avaliacao"], y["area_terreno_texto"], y["data_limite_propostas"], y["comissao_pct"]) == (3600000, 200000, "2027-03-10T00:00:00", 5)
+    assert y["processo"] == "0020537-17.2016.5.04.0811" and y["qtd_fotos"] == 2 and "Iniciativa_Particular" in y["url_edital"]
+    assert individuais.lote_aberto(x, hoje="2026-12-21") and individuais.lote_aberto(y, hoje="2026-12-21")
+
+
 if __name__ == "__main__":
     for nome, f in list(globals().items()):
         if nome.startswith("test_"):
