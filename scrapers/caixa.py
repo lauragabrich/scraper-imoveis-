@@ -126,6 +126,9 @@ def ler_lista(caminho: str) -> tuple[str, list[dict]]:
 # --- Página ----------------------------------------------------------------------------
 
 JS_TEXTO = "document.body ? document.body.innerText : ''"
+# O que o site mostra no lugar dos dados quando o imóvel saiu de venda (não adianta esperar mais).
+SEM_IMOVEL = re.compile(r"Nenhum im[óo]vel encontrado|n[ãa]o est[áa] mais dispon[íi]vel|"
+                        r"Ocorreu um erro ao tentar recuperar os dados do im[óo]vel", re.I)
 JS_HTML = "document.documentElement.outerHTML"
 
 JS_CRONOMETRO = """() => ['dias0','horas0','minutos0'].map(id => {
@@ -219,8 +222,8 @@ class CaixaColetor:
         texto = ""
         for _ in range(15):
             texto = self._js(JS_TEXTO) or ""
-            if "Valor de avalia" in texto:
-                break
+            if "Valor de avalia" in texto or SEM_IMOVEL.search(texto):
+                break                             # imóvel que saiu de venda: a resposta já é final
             time.sleep(1)
         if "Valor de avalia" not in texto:
             html = self._js(JS_HTML) or ""
