@@ -8,6 +8,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS imoveis.leiloeiros (
   `leiloeiros_site` string,
   `estados_site` string,
   `catalogo_repetido_de` string,
+  `grupo_repetido` string,
+  `grupo_regra` string,
   `lote_id` string,
   `numero_lote` string,
   `url_lote` string,

@@ -34,6 +34,8 @@ COLUNAS = {
     # origem
     "plataforma": "string", "site": "string", "leiloeiros_site": "string", "estados_site": "string",
     "catalogo_repetido_de": "string",    # site já lido que tem os mesmos imóveis (não contar duas vezes); ao gravar
+    "grupo_repetido": "string",          # mesmo imóvel em outros sites: mesmo código no grupo (repetidos_lotes.py)
+    "grupo_regra": "string",             # como o grupo foi formado: caixa / matricula / processo / endereco
     "lote_id": "string", "numero_lote": "string", "url_lote": "string",
     "url_leilao": "string",              # quando o site não deixa montar o link do lote
     # leilão

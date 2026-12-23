@@ -14,6 +14,7 @@ Uso:
     python main.py --portal leiloeiros --plataforma suporteleiloes               # coleta (só abertos)
     python main.py --portal leiloeiros --plataforma suporteleiloes --incluir-encerrados   # + histórico
     python main.py --portal leiloeiros --cruzar-caixa   # depois de uma coleta CAIXA: marca os lotes que são da CAIXA
+    python main.py --portal leiloeiros --marcar-repetidos   # depois da coleta: mesmo imóvel em sites diferentes
 """
 
 import argparse
@@ -96,8 +97,19 @@ def main():
     parser.add_argument("--cruzar-caixa", action="store_true",
                         help="Leiloeiros: marca os lotes que também estão na coleta CAIXA mais recente "
                              "(colunas numero_imovel_caixa e caixa_cruzamento). Rodar depois de cada coleta CAIXA")
+    parser.add_argument("--marcar-repetidos", action="store_true",
+                        help="Leiloeiros: marca o mesmo imóvel anunciado por sites diferentes (colunas grupo_repetido "
+                             "e grupo_regra). Rodar depois de cada coleta de leiloeiros")
 
     args = parser.parse_args()
+
+    if args.portal == "leiloeiros" and args.marcar_repetidos:
+        from scrapers.leiloeiros.repetidos_lotes import marcar_tudo
+        storage = None
+        if not args.sem_s3:
+            from storage.s3_storage import S3Storage
+            storage = S3Storage()
+        sys.exit(marcar_tudo(storage))
 
     if args.portal == "leiloeiros" and args.cruzar_caixa:
         from scrapers.leiloeiros.cruza_caixa import cruzar_tudo
