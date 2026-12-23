@@ -80,6 +80,20 @@ def test_quando_reabrir_a_pagina():
         assert p(dict(vd, modalidade=m), dict(ant, modalidade=m)) is True
 
 
+def test_coluna_de_texto_vazia_fica_texto():
+    """Lote em que nenhum imóvel tem edital: a coluna não pode sair como número (o Athena não lê)."""
+    import pandas as pd
+    import pyarrow.parquet as pq
+    with tempfile.TemporaryDirectory() as tmp:
+        c = CaixaColetor(pasta_local=tmp)
+        c._gravar_lote("2026-12-18", 1, [{"numero_imovel": "1", "preco": 10.0, "edital": None, "gravame": None},
+                                         {"numero_imovel": "2", "preco": float("nan")}])
+        sc = pq.read_schema(Path(tmp) / "caixa" / "coleta=2026-12-18" / "lote_00001.parquet")
+        assert str(sc.field("edital").type) in ("string", "large_string")
+        assert str(sc.field("preco").type) == "double" and str(sc.field("gravame").type) == "bool"
+        assert pd.read_parquet(Path(tmp) / "caixa" / "coleta=2026-12-18").edital.isna().all()
+
+
 if __name__ == "__main__":
     testes = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     falhas = 0

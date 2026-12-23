@@ -313,17 +313,21 @@ class CaixaColetor:
                 df[col] = pd.array([booleano(v) for v in df[col]], dtype="boolean")
             elif df[col].dtype == object:
                 df[col] = df[col].map(lambda v: None if v is None else (v if isinstance(v, bool) else str(v)))
-        for col in ("quartos", "vagas", "salas", "quartos_pagina", "banheiros", "vagas_pagina", "qtd_fotos",
-                    "lances_qtd"):
+        inteiras = ("quartos", "vagas", "salas", "quartos_pagina", "banheiros", "vagas_pagina", "qtd_fotos",
+                    "lances_qtd")
+        decimais = ("preco", "valor_avaliacao", "desconto_pct", "area_total", "area_privativa", "area_terreno",
+                    "valor_minimo_venda", "lance_minimo_1", "lance_minimo_2", "area_total_pagina",
+                    "area_privativa_pagina", "area_terreno_pagina", "maior_lance")
+        for col in inteiras:
             if col in df.columns:
                 df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")
-        for col in ("preco", "valor_avaliacao", "desconto_pct", "area_total", "area_privativa", "area_terreno",
-                    "valor_minimo_venda", "lance_minimo_1", "lance_minimo_2", "area_total_pagina",
-                    "area_privativa_pagina", "area_terreno_pagina", "maior_lance"):
+        for col in decimais:
             if col in df.columns:
                 df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
         for col in df.columns:
-            if df[col].dtype == object:
+            # coluna de texto toda vazia no lote vem como número (NaN): sem isto o Athena não lê o arquivo
+            vazia = col not in booleanas + inteiras + decimais and df[col].isna().all()
+            if df[col].dtype == object or vazia:
                 df[col] = df[col].astype("string")
         buf = io.BytesIO()
         df.to_parquet(buf, index=False, engine="pyarrow")
