@@ -13,6 +13,7 @@ Uso:
     python main.py --portal leiloeiros --plataforma suporteleiloes --descobrir   # acha os sites
     python main.py --portal leiloeiros --plataforma suporteleiloes               # coleta (só abertos)
     python main.py --portal leiloeiros --plataforma suporteleiloes --incluir-encerrados   # + histórico
+    python main.py --portal leiloeiros --cruzar-caixa   # depois de uma coleta CAIXA: marca os lotes que são da CAIXA
 """
 
 import argparse
@@ -92,8 +93,19 @@ def main():
     parser.add_argument("--incluir-encerrados", action="store_true",
                         help="Leiloeiros: coleta também os leilões/lotes encerrados (histórico). "
                              "Sem esta opção, só os abertos")
+    parser.add_argument("--cruzar-caixa", action="store_true",
+                        help="Leiloeiros: marca os lotes que também estão na coleta CAIXA mais recente "
+                             "(colunas numero_imovel_caixa e caixa_cruzamento). Rodar depois de cada coleta CAIXA")
 
     args = parser.parse_args()
+
+    if args.portal == "leiloeiros" and args.cruzar_caixa:
+        from scrapers.leiloeiros.cruza_caixa import cruzar_tudo
+        storage = None
+        if not args.sem_s3:
+            from storage.s3_storage import S3Storage
+            storage = S3Storage()
+        sys.exit(cruzar_tudo(storage))
 
     if args.portal == "leiloeiros":
         if not args.plataforma:

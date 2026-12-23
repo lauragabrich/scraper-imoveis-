@@ -82,6 +82,7 @@ COLUNAS = {
     "quartos_texto": "Int64", "suites_texto": "Int64", "banheiros_texto": "Int64", "vagas_texto": "Int64",
     "matricula_texto": "string", "cartorio": "string", "inscricao_iptu": "string",
     "numero_imovel_caixa": "string",     # "Número do bem" dos imóveis da CAIXA (liga com a coleta CAIXA)
+    "caixa_cruzamento": "string",        # como o lote foi ligado à coleta CAIXA: "numero" / "cidade_valor" (cruza_caixa.py)
     "codigo_imovel_vendedor": "string",  # código do imóvel no banco/vendedor ("Código do imóvel 924430")
     "ocupado": "boolean", "condominio_valor": "float64", "iptu_valor": "float64",
     "valor_debitos": "float64",          # total de débitos do imóvel informado pelo site (IPTU, condomínio...)
@@ -987,6 +988,8 @@ class Gravador:
         repetido = catalogos_repetidos().get(dominio)
         linhas = [{**x, "modalidade_padronizada": modalidade_padronizada(x), "catalogo_repetido_de": repetido} for x in linhas]
         df = pd.DataFrame(linhas, columns=list(COLUNAS))
+        from scrapers.leiloeiros.cruza_caixa import marcar, referencia
+        df = marcar(df, referencia(self.storage))   # mesmo imóvel na coleta CAIXA (não apaga nada)
         for col in VALORES_EM_REAIS:            # R$ 0,01 é marcador do site ("a definir"), não preço
             df[col] = pd.to_numeric(df[col], errors="coerce").mask(lambda v: v < 1)
         for col, tipo in COLUNAS.items():

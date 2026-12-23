@@ -95,6 +95,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS imoveis.leiloeiros (
   `cartorio` string,
   `inscricao_iptu` string,
   `numero_imovel_caixa` string,
+  `caixa_cruzamento` string,
   `codigo_imovel_vendedor` string,
   `ocupado` boolean,
   `condominio_valor` double,
