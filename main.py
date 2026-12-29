@@ -14,6 +14,7 @@ Uso:
     python main.py --portal leiloeiros --plataforma suporteleiloes               # coleta (só abertos)
     python main.py --portal leiloeiros --plataforma suporteleiloes --incluir-encerrados   # + histórico
     python main.py --portal leiloeiros --cruzar-caixa   # depois de uma coleta CAIXA: marca os lotes que são da CAIXA
+    python main.py --montar-interface [--gravar]        # depois das marcações: arquivo único para a interface
     python main.py --portal leiloeiros --marcar-repetidos   # depois da coleta: mesmo imóvel em sites diferentes
 """
 
@@ -101,7 +102,21 @@ def main():
                         help="Leiloeiros: marca o mesmo imóvel anunciado por sites diferentes (colunas grupo_repetido "
                              "e grupo_regra). Rodar depois de cada coleta de leiloeiros")
 
+    parser.add_argument("--montar-interface", action="store_true",
+                        help="Junta a CAIXA e os leiloeiros num arquivo só para a interface (um imóvel por linha). "
+                             "Rodar depois de --marcar-repetidos e --cruzar-caixa")
+    parser.add_argument("--gravar", action="store_true",
+                        help="Com --montar-interface: grava também no S3 (interface/imoveis.parquet)")
+
     args = parser.parse_args()
+
+    if args.montar_interface:
+        from scrapers.interface_imoveis import montar
+        storage = None
+        if not args.sem_s3:
+            from storage.s3_storage import S3Storage
+            storage = S3Storage()
+        sys.exit(montar(storage, gravar=args.gravar))
 
     if args.portal == "leiloeiros" and args.marcar_repetidos:
         from scrapers.leiloeiros.repetidos_lotes import marcar_tudo
